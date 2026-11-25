@@ -28,12 +28,10 @@ type CreateETLPostBody struct {
 func CreateEtl(c *gin.Context) {
 
 	var body CreateETLPostBody
-
 	// Call ShouldBindJSON to bind the incoming JSON to the newItem struct
 	if err := c.ShouldBindJSON(&body); err != nil {
 		// If an error occurs (e.g., invalid JSON, missing required fields),
 		// return a 400 Bad Request error
-
 		c.JSON(http.StatusBadRequest, gin.H{"status": "error", "message": fmt.Sprintf("should bind: %s", err.Error())})
 		return
 	}

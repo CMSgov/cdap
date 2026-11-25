@@ -24,4 +24,5 @@ __all__ = [
     "test_sequential_event_logging",
     "test_simulate_api",
     "wait_for_healthcheck",
+    "test_consolidate",
 ]

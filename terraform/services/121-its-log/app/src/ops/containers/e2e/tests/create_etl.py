@@ -20,34 +20,6 @@ def get_contents(filename):
 
 def create_etl(PARAMS, filename, body):
     now = datetime.now()
-
-    # if kind == "daily":
-    #     ymd = yyyymmdd()
-    #     if Y and M and D:
-    #         ymd = f"{Y}-{M:02}-{D:02}"
-    #     body = {
-    #         "consolidation_timeframe": kind,
-    #         "ymd": ymd,
-    #     }
-    # elif kind == "monthly":
-    #     body = {
-    #         "consolidation_timeframe": kind,
-    #         "month": M if M else now.month,
-    #         "year": Y if Y else now.year,
-    #     }
-    # elif kind == "yearly":
-    #     body = {
-    #         "consolidation_timeframe": kind,
-    #         "year": Y if Y else now.year,
-    #     }
-    # elif kind == "full":
-    #     body = {
-    #         "consolidation_timeframe": kind,
-    #     }
-    # else:
-    #     print("🔴 failed to find consolidation kind")
-    #     sys.exit(-1)
-
     encoded = get_contents(filename)
     language = "INVALID_DEFAULT"
     if ".sql" in filename:

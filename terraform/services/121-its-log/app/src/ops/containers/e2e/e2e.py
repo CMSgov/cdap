@@ -7,9 +7,14 @@ from tests import (
     test_pocketchange,
     wait_for_healthcheck,
     test_sequential_event_logging,
+<<<<<<< HEAD
     test_consolidate,
     test_numerical_events,
     test_simulate_api
+=======
+    test_consolidate
+
+>>>>>>> main
 )
 
 # Waits until the its-log healthcheck returns a good value.
@@ -30,6 +35,7 @@ def main(env):
     wait_for_healthcheck(PARAMS)
     # Log some events
     test_sequential_event_logging(PARAMS, 1)
+<<<<<<< HEAD
     test_numerical_events(PARAMS, 100)
 
     # Consolidate them into a daily, monthly, yearly, and full archive
@@ -40,6 +46,16 @@ def main(env):
     test_consolidate(PARAMS, "full")
     PARAMS.set("TIMEOUT", 4)
 
+=======
+    # Consolidate them into a daily, monthly, yearly, and full archive
+    PARAMS.set("TIMEOUT", 45)
+    test_consolidate(PARAMS, "daily")
+    test_consolidate(PARAMS, "monthly")
+    test_consolidate(PARAMS, "yearly")
+    test_consolidate(PARAMS, "full")
+    PARAMS.set("TIMEOUT", 4)
+
+>>>>>>> main
     test_create_etl(PARAMS, 'sql/sentinel.sql', 'daily')
     test_run_etl(PARAMS, "sentinel", {
         "consolidation_timeframe": "daily",

@@ -26,16 +26,6 @@ func getDb(app types.App, ymd string) (*metabase.Metabase, error) {
 	return id, nil
 }
 
-func anyDates(events []*types.Event) bool {
-	found := false
-	for _, e := range events {
-		if !e.Timestamp.IsZero() {
-			found = true
-		}
-	}
-	return found
-}
-
 func ManyEvents(events []*types.Event) (int64, error) {
 	counter := int64(0)
 	var app types.App

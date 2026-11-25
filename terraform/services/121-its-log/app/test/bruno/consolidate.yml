@@ -13,10 +13,15 @@ http:
     type: json
     data: |-
       {
+<<<<<<< HEAD
         "consolidation_timeframe": "monthly",
         "year": 2026,
         "month": 1,
         "day": 1
+=======
+        "consolidation_timeframe": "daily",
+        "ymd": "{{YMD}}"
+>>>>>>> main
       }
   auth: inherit
 
@@ -25,4 +30,7 @@ settings:
   timeout: 0
   followRedirects: true
   maxRedirects: 5
+<<<<<<< HEAD
   forwardAuthorizationHeader: true
+=======
+>>>>>>> main

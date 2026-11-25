@@ -53,20 +53,3 @@ def test_sequential_event_logging(PARAMS, id):
         sys.exit(-1)
 
     time.sleep(PARAMS.get("TIMEOUT"))
-
-    # run_etl(PARAMS, "count-total")
-    # js = summary_read(PARAMS, "count.total")
-    # final_events = -1
-    # if js and "data" in js and "count" in js["data"]:
-    #     final_events = js["data"]["count"]
-    #     print(f"🔵 {final_events} found")
-    # final_events = final_events - initial_events
-    # inserted = PARAMS.get("LESS_THAN_BUFFER") + \
-    #     PARAMS.get("MORE_THAN_BUFFER") + 1
-    # if final_events == inserted:
-    #     print(f"🟢 all events accounted for")
-    # else:
-    #     print(
-    #         f"🔴 FAILURE event insertion error: expected {inserted}, found {final_events}")
-
-    # There should now be 5101 events in the events table.
