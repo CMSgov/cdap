@@ -13,10 +13,11 @@ http:
     type: json
     data: |-
       {
-        "consolidation_timeframe": "daily",
+        "consolidation_timeframe": "full",
         "language": "starlark",
         "name": "global-metrics",
         "ymd": "{{YMD}}",
+        "year": 2026,
         "b64": "{{B64}}"
       }
   auth: inherit

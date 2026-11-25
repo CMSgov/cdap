@@ -172,9 +172,9 @@ func convertStarlarkList[T any](data *starlark.List) ([]T, error) {
 // things back to Golang, we have to convert them.
 // See: https://github.com/google/starlark-go/blob/master/starlark/value.go
 func StarlarkToGolang(data starlark.Value) (any, error) {
-	zap.L().Debug("StarlarkToGolang",
-		zap.Any("data", data),
-		zap.String("type", data.Type()))
+	// zap.L().Debug("StarlarkToGolang",
+	// 	zap.Any("data", data),
+	// 	zap.String("type", data.Type()))
 
 	switch data.Type() {
 	case "dict":

@@ -7,8 +7,9 @@ from tests import (
     test_pocketchange,
     wait_for_healthcheck,
     test_sequential_event_logging,
-    test_consolidate
-
+    test_consolidate,
+    test_numerical_events,
+    test_simulate_api
 )
 
 # Waits until the its-log healthcheck returns a good value.
@@ -29,6 +30,8 @@ def main(env):
     wait_for_healthcheck(PARAMS)
     # Log some events
     test_sequential_event_logging(PARAMS, 1)
+    test_numerical_events(PARAMS, 100)
+
     # Consolidate them into a daily, monthly, yearly, and full archive
     PARAMS.set("TIMEOUT", 45)
     test_consolidate(PARAMS, "daily")

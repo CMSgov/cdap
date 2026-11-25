@@ -1,7 +1,7 @@
+from .create_etl import create_etl
 from .log_create import log_create
 from .params import PARAMS
 from .run_etl import run_etl
-from .create_etl import create_etl
 from .summary_read import summary_read
 from http import HTTPStatus
 import sys
@@ -26,24 +26,15 @@ def test_sequential_event_logging(PARAMS, id):
     print(f"== test_sequential_event_logging: {id}")
 
     time.sleep(PARAMS.get("TIMEOUT"))
-    # create_etl(PARAMS, "sql/count-total.sql")
-    # run_etl(PARAMS, "count-total")
-
-    # js = summary_read(PARAMS, "count.total")
-    # initial_events = -1
-    # if js and "data" in js and "count" in js["data"]:
-    #     initial_events = js["data"]["count"]
-    #     print(f"🔵 {initial_events} found")
-    # else:
-    #     print(js)
-    create_N_events(PARAMS, 1, "", ["v1"], {"count": 1})
+    create_N_events(PARAMS, 1, "", ["version"], {"count": 1})
     print(f"🟢 created 1 event")
 
     time.sleep(PARAMS.get("TIMEOUT"))
 
     # Create 100 events, pass values
     N = PARAMS.get("LESS_THAN_BUFFER")
-    inserted = create_N_events(PARAMS, N, "", ["v2", "centi"], {"count": 1})
+    inserted = create_N_events(
+        PARAMS, N, "", ["version", "centi"], {"count": 1})
     if N == inserted:
         print(f"🟢 created {N} events")
     else:
@@ -53,7 +44,8 @@ def test_sequential_event_logging(PARAMS, id):
     # Create 5000 events, which will require 3 buffer flushes
     # Pass values and clusters
     N = PARAMS.get("MORE_THAN_BUFFER")
-    inserted = create_N_events(PARAMS, N, "", ["v2", "centi"], {"count": 1})
+    inserted = create_N_events(
+        PARAMS, N, "", ["version", "centi"], {"count": 1})
     if N == inserted:
         print(f"🟢 created {N} events")
     else:

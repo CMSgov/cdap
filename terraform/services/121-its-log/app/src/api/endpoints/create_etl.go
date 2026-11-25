@@ -1,6 +1,7 @@
 package endpoints
 
 import (
+	"errors"
 	"fmt"
 	"net/http"
 	"strings"
@@ -15,26 +16,42 @@ import (
 )
 
 type CreateETLPostBody struct {
-	Name string `json:"name" binding:"required"`
-	// Run a B64 validator that also filters the SQL for
-	// INSERT, DELETE, and UPDATE.
 	B64                    string `json:"b64" binding:"required,validateB64SQL"`
 	ConsolidationTimeframe string `json:"consolidation_timeframe" binding:"required,oneof=daily monthly yearly full"`
 	Language               string `json:"language" binding:"required,oneof=sql starlark"`
-	YYYYMMDD               string `json:"ymd" binding:"omitempty,validateYMD"`
+	Name                   string `json:"name" binding:"required"`
 	Year                   int    `json:"year" binding:"omitempty,gte=2000"`
 	Month                  int    `json:"month" binding:"omitempty,gte=1,lte=12"`
+	Day                    int    `json:"day" binding:"omitempty,gte=1,lte=31"`
 }
 
 func CreateEtl(c *gin.Context) {
 
 	var body CreateETLPostBody
+
 	// Call ShouldBindJSON to bind the incoming JSON to the newItem struct
 	if err := c.ShouldBindJSON(&body); err != nil {
 		// If an error occurs (e.g., invalid JSON, missing required fields),
 		// return a 400 Bad Request error
+
 		c.JSON(http.StatusBadRequest, gin.H{"status": "error", "message": fmt.Sprintf("should bind: %s", err.Error())})
 		return
+	}
+
+	//FIXME: CROSS FIELD VALIDATION
+	switch body.ConsolidationTimeframe {
+	case "daily":
+		if body.Year == 0 || body.Month == 0 || body.Day == 0 {
+			BadRequest(c, errors.New("missing data"), "must have year/month/day")
+		}
+	case "monthly":
+		if body.Year == 0 || body.Month == 0 {
+			BadRequest(c, errors.New("missing data"), "must have year/month")
+		}
+	case "yearly":
+		if body.Year == 0 {
+			BadRequest(c, errors.New("missing data"), "must have year")
+		}
 	}
 
 	// We need the AppId and KeyId, which the middleware attached
@@ -45,7 +62,7 @@ func CreateEtl(c *gin.Context) {
 
 	// And, pad it. DuckDB is very particular about its Base64 values.
 	etl := padToMod4(body.B64)
-	mp, err := getSummaryDbSetupParams(app, body.ConsolidationTimeframe, body.YYYYMMDD, body.Year, body.Month)
+	mp, err := getSummaryDbSetupParams(app, body.ConsolidationTimeframe, body.Year, body.Month, body.Day)
 	if err != nil {
 		BadRequest(c, err, "cannot set up database params")
 		return

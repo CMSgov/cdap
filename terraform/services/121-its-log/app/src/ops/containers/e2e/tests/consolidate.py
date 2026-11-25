@@ -6,32 +6,8 @@ from .dates import yyyymmdd
 from datetime import datetime
 
 
-def consolidate(PARAMS, kind="daily"):
+def consolidate(PARAMS, body={}):
     now = datetime.now()
-
-    if kind == "daily":
-        body = {
-            "consolidation_timeframe": kind,
-            "ymd": yyyymmdd(),
-        }
-    elif kind == "monthly":
-        body = {
-            "consolidation_timeframe": kind,
-            "month": now.month,
-            "year": now.year,
-        }
-    elif kind == "yearly":
-        body = {
-            "consolidation_timeframe": kind,
-            "year": now.year,
-        }
-    elif kind == "full":
-        body = {
-            "consolidation_timeframe": kind,
-        }
-    else:
-        print("🔴 failed to find consolidation kind")
-        sys.exit(-1)
 
     try:
         url = f'{PARAMS.base()}/v1/consolidate'
@@ -55,7 +31,7 @@ def consolidate(PARAMS, kind="daily"):
         return 408
 
 
-def test_consolidate(PARAMS, kind):
-    print(f"== test_consolidate {kind}")
-    code = consolidate(PARAMS, kind)
+def test_consolidate(PARAMS, body):
+    print(f"== test_consolidate: {body}")
+    code = consolidate(PARAMS, body)
     print(f"🟢 test_consolidate {code}")

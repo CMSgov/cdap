@@ -13,17 +13,11 @@ http:
     type: json
     data: |-
       {
-        "consolidation_timeframe": "daily",
+        "consolidation_timeframe": "full",
         "name": "global-metrics",
         "destination": "summary",
         "ymd": "{{YMD}}",
-        "params": [
-          { 
-            "name": "importantnumber",
-            "value": 8,
-            "type": "int"
-          }
-        ]
+        "year": 2026
       }
   auth: inherit
 

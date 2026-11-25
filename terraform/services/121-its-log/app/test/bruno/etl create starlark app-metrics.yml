@@ -13,7 +13,7 @@ http:
     type: json
     data: |-
       {
-        "consolidation_timeframe": "daily",
+        "consolidation_timeframe": "full",
         "language": "starlark",
         "name": "app-metrics",
         "ymd": "{{YMD}}",

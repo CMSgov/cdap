@@ -20,6 +20,17 @@ var validators = []struct {
 	{"validateArrString", validateArrString},
 }
 
+func SetupValidators() error {
+	for _, tv := range validators {
+		if v, ok := binding.Validator.Engine().(*validator.Validate); ok {
+			v.RegisterValidation(tv.name, tv.validator)
+		} else {
+			return fmt.Errorf("failed to set up %s", tv.name)
+		}
+	}
+	return nil
+}
+
 // TODO: Gin has support for this library
 // https://oneuptime.com/blog/post/2026-01-30-how-to-implement-request-validation-with-go-playground/view#custom-validators
 // We should incorporate it fully. And, improve the error messages that come back.
@@ -37,6 +48,12 @@ func validateYMD(fl validator.FieldLevel) bool {
 // Returns true if everything is fine.
 func CheckSqlIsClean(decoded string) bool {
 	lowered := strings.ToLower(string(decoded))
+	// FIXME
+	// We need a cross-field validator. (This is doable.)
+	// If it is starlark, don't do this.
+	if strings.Contains(lowered, "def summarize()") {
+		return true
+	}
 	// And, for fun: let's make sure the words "delete" or "update"
 	// do not appear anywhere in this ETL. We don't want ETLs to be able to
 	// delete data.
@@ -68,15 +85,4 @@ func validateArrString(fl validator.FieldLevel) bool {
 		return false
 	}
 	return true
-}
-
-func SetupValidators() error {
-	for _, tv := range validators {
-		if v, ok := binding.Validator.Engine().(*validator.Validate); ok {
-			v.RegisterValidation(tv.name, tv.validator)
-		} else {
-			return fmt.Errorf("failed to set up %s", tv.name)
-		}
-	}
-	return nil
 }

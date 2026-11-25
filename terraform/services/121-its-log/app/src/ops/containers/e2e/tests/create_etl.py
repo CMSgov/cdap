@@ -18,8 +18,35 @@ def get_contents(filename):
     return encoded
 
 
-def create_etl(PARAMS, filename, kind):
+def create_etl(PARAMS, filename, body):
     now = datetime.now()
+
+    # if kind == "daily":
+    #     ymd = yyyymmdd()
+    #     if Y and M and D:
+    #         ymd = f"{Y}-{M:02}-{D:02}"
+    #     body = {
+    #         "consolidation_timeframe": kind,
+    #         "ymd": ymd,
+    #     }
+    # elif kind == "monthly":
+    #     body = {
+    #         "consolidation_timeframe": kind,
+    #         "month": M if M else now.month,
+    #         "year": Y if Y else now.year,
+    #     }
+    # elif kind == "yearly":
+    #     body = {
+    #         "consolidation_timeframe": kind,
+    #         "year": Y if Y else now.year,
+    #     }
+    # elif kind == "full":
+    #     body = {
+    #         "consolidation_timeframe": kind,
+    #     }
+    # else:
+    #     print("🔴 failed to find consolidation kind")
+    #     sys.exit(-1)
 
     encoded = get_contents(filename)
     language = "INVALID_DEFAULT"
@@ -35,13 +62,9 @@ def create_etl(PARAMS, filename, kind):
         # Sending a superset of values to
         # cover all the possible `kind` values.
         "name": Path(filename).stem,
-        "consolidation_timeframe": kind,
         "language": language,
         "b64": encoded,
-        "ymd": yyyymmdd(),
-        "year": now.year,
-        "month": now.month,
-    }
+    } | body
 
     try:
         url = f'{PARAMS.base()}/v1/etl/create'

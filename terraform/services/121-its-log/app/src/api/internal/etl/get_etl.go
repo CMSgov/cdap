@@ -36,8 +36,10 @@ func RunAndInsertEtl(m *metabase.Metabase, etlb RunEtlBody) (int, error) {
 	}
 
 	// Write the rows back to the summary table.
+	m.Lock("RunAndInsertEtl")
+	defer m.Unlock("RunAndInsertEtl")
 	for _, summary := range summaries {
-		_, err := metabase.Exec(m,
+		_, err := metabase.ExecNoLock(m,
 			embedfs.EmbeddedEndpoints.GetOrPanic("create_summary"),
 			[]embedfs.EmbeddedParam{
 				{Name: "date", Value: summary["date"], Type: embedfs.EmbeddedString},

@@ -84,8 +84,8 @@ func RunStarlark(m *metabase.Metabase, etlb RunEtlBody, row types.EtlRow) ([]typ
 			}
 		}
 
-		zap.L().Debug("starlark summary",
-			zap.String("summary", fmt.Sprintf("%v", srjs)))
+		// zap.L().Debug("starlark summary",
+		// 	zap.String("summary", fmt.Sprintf("%v", srjs)))
 
 		summaries = append(summaries, srjs)
 	}
@@ -119,7 +119,7 @@ func queryFun(m *metabase.Metabase, etlb RunEtlBody) func(_ *starlark.Thread, _ 
 		rows, err := metabase.QueryNoLock(m, queryString, []embedfs.EmbeddedParam{
 			{Name: "key_id", Value: etlb.App.KeyId, Type: embedfs.EmbeddedString},
 			{Name: "app_id", Value: etlb.App.AppId, Type: embedfs.EmbeddedString},
-			{Name: "date", Value: etlb.YMD, Type: embedfs.EmbeddedString},
+			{Name: "date", Value: fmt.Sprintf("%04d-%02d-%02d", etlb.Year, etlb.Month, etlb.Day), Type: embedfs.EmbeddedString},
 		})
 		// m.Unlock(lockMsg)
 		if err != nil {
