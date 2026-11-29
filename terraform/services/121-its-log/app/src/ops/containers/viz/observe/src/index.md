@@ -1,25 +1,37 @@
-# cms claims apis
+# blue button at a glance
 
+&nbsp;
 
-What's going on with the Awesome Claims APIs that Yurena works on?
+<!-- INSTALL aws; LOAD aws;
 
+CREATE OR REPLACE SECRET (
+    TYPE s3,
+    ENDPOINT '0.0.0.0:4566',
+    URL_STYLE 'path',
+    USE_SSL false,
+    PROVIDER credential_chain,
+    CHAIN 'env;config',
+    REGION 'us-east-1'
+); -->
 
 ```js
 const db = await DuckDBClient.of();
 
 await db.sql`
-LOAD httpfs;
-ATTACH 'http://localhost:8080/pupper_monthly_2026-01.duckdb' as evt (READ_ONLY);
+INSTALL httpfs; LOAD httpfs;
+
+ATTACH IF NOT EXISTS 'http://localhost:8080/archive/pupper_full.duckdb' AS pupper_full (READ_ONLY);
+ATTACH IF NOT EXISTS 'http://localhost:8080/archive/pupper_monthly_2026-01.duckdb' AS january (READ_ONLY);
 `;
 ```
 
-
+## v3 adoption
 
 
 ```js
 var count_v1v2 = (await db.sql`
 SELECT sum(cast(data AS INTEGER)) as count
-FROM evt.summary 
+FROM pupper_full.summary
 WHERE 
   (operation LIKE '%v1%' 
   OR
@@ -30,14 +42,12 @@ WHERE
 
 var count_v3 = (await db.sql`
 SELECT sum(cast(data AS INTEGER)) as count
-FROM evt.summary 
+FROM pupper_full.summary 
 WHERE 
   operation LIKE '%v3%'
   AND
   json_contains(tags, '"global"')
 `).get(0).count[0];
-
-console.log(count_v3)
 ```
 
 <div class="grid grid-cols-2">
@@ -51,83 +61,118 @@ console.log(count_v3)
   </div>
 </div>
 
-<!-- 
+## v3 adoption month-over-month
+
 ```js
-var bbapi_count = (await db.sql`SELECT count(*) as count from evt.event`).get(0).count
-var dpc_count = (await db.sql`SELECT  floor(random()*100000) as count`).get(0).count
-var bcda_count = (await db.sql`SELECT  floor(random()*100000) as count`).get(0).count
-var ab2d_count = (await db.sql`SELECT  floor(random()*100000) as count`).get(0).count
+var v1v2 = (await db.sql`
+SELECT id, dayofyear(cast(date AS TIMESTAMP))::INTEGER as date
+FROM pupper_full.summary
+WHERE 
+  (operation LIKE '%v1%' 
+  OR
+  operation LIKE '%v2%')
+  AND
+  json_contains(tags, '"global"')
+`);
+var v3 = await db.sql`
+SELECT dayofyear(cast(date AS TIMESTAMP))::INTEGER as date
+FROM pupper_full.summary 
+WHERE 
+  operation LIKE '%v3%'
+  AND
+  json_contains(tags, '"global"')
+`;
+var combo = (await db.sql`
+create or replace view combo AS
+select v1.date, v1.data as v1, v3.data as v3 from
+(SELECT dayofyear(cast(date AS TIMESTAMP))::INTEGER as date, sum(data::INTEGER) as data, 'v1' as version
+FROM pupper_full.summary
+WHERE 
+  (operation LIKE '%v1%' 
+  OR
+  operation LIKE '%v2%')
+  AND
+  json_contains(tags, '"global"')
+GROUP BY date)
+as v1
+LEFT JOIN
+(SELECT dayofyear(cast(date AS TIMESTAMP))::INTEGER as date, sum(data::INTEGER) as data, 'v3' as version
+FROM pupper_full.summary
+WHERE 
+  operation LIKE '%v3%' 
+  AND
+  json_contains(tags, '"global"')
+GROUP BY date) as v3
+on v1.date = v3.date
+`);
+
+var show = (await db.sql`select * from combo`);
+console.log(show);
 ```
-<div class="grid grid-cols-4">
-  <div class="card">
-    <h2>Blue Button 🔵</h2>
-    <span class="big">${bbapi_count}</span>
-  </div>
-  <div class="card">
-    <h2>DPC 👩🏽‍⚕️</h2>
-    <span class="big">${dpc_count}</span>
-  </div>
-  <div class="card">
-    <h2>BCDA 🩺</h2>
-    <span class="big">${bcda_count}</span>
-  </div>
-  <div class="card">
-    <h2>AB2D 💈</h2>
-    <span class="big">${ab2d_count}</span>
-  </div>
-</div>
--->
+
+```js
+Inputs.table(show);
+```
+
+```js
+var day_by_day = await db.sql`
+FROM pupper_full.summary
+SELECT dayofyear(cast(date AS TIMESTAMP))::INTEGER as date
+ORDER BY date
+`;
+```
+
+```js
+display(
+//   Plot.plot({
+//   y: {grid: true, label: "Hits"},
+//   x: {label: "Date"},
+//   marks: [
+//     Plot.rectY(combo, Plot.barY({x: "date", y:"data", fill: "version"})),
+//     Plot.ruleY([0])
+//   ]
+// })
+Plot.plot({
+  aspectRatio: 1,
+  x: {label: "Age (years)"},
+  y: {
+    grid: true,
+    label: "← Women · Men →",
+    labelAnchor: "center",
+    tickFormat: Math.abs
+  },
+  marks: [
+    Plot.dot(
+      show,
+      Plot.stackY2({
+        x: (d) => combo.date,
+        y: (d) => combo.version === "v1" ? 1 : -1,
+        fill: "version",
+      })
+    ),
+    Plot.ruleY([0])
+  ]
+})
+);
+// display(
+//   Plot
+//   .rect(day_by_day, Plot.barY({x: "date", y:"data", fill: "data"}))
+//   .plot({color: {scheme: "YlGnBu"}})
+// );
+```
+
+
 
 ## We can embed data tables
 
 ```js
 var all = await db.sql`
-SELECT *
-FROM evt.summary 
-ORDER BY id LIMIT 30
+SELECT inserted, cast(date as TEXT) as date, operation, tags, data
+FROM pupper_full.summary 
+ORDER BY id LIMIT 300
 `;
-Inputs.table(all)
 ```
 
 ```js
 Inputs.table(all)
-```
-
-## This is a heading
-
-```js
-display(
-Plot.plot({
-  marks: [
-    Plot.line(all, {x: "id", y: "data"})
-  ]
-})
-);
-```
-
-## Another heading
-
-> And a quote
-
-```js
-display(
-Plot.plot({
-  marks: [
-    Plot.ruleX(all, {x: "id", stroke: "data"}), 
-    Plot.crosshair(all, {x: "id", y: "data"}),
-  ]
-})
-);
-
-https://observablehq.github.io/plot/interactions/crosshair
-
-display(
-Plot.plot({
-  marks: [
-    Plot.dot(all, Plot.pointer({x: "id", y: "data", fill: "red", r: 8})),
-Plot.dot(all, {x: "id", y: "data"}),
-
-  ]
-})
-);
 ```
