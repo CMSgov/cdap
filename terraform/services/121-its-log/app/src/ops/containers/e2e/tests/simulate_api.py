@@ -106,19 +106,19 @@ generators = {
 fhir_generators = {
 
     "ExplanationOfBenefit": lambda: {
-        "type": "ExplanationOfBenefit",
+        "type": "request_response_middleware",
         "path": f"/v{random.choice([1, 2, 3])}/fhir/ExplanationOfBenefit/",
         "request_method": "GET",
         "response_code": 200
     } | random.choice(apps) | random.choice(benes),
     "Patient": lambda: {
-        "type": "Patient",
+        "type": "request_response_middleware",
         "path": f"/v{random.choice([1, 2, 3])}/fhir/Patient/{random.choice(benes)["fhir_id_v2"]}",
         "request_method": "GET",
         "response_code": 200
     } | random.choice(apps) | random.choice(benes),
     "Coverage": lambda: {
-        "type": "Coverage",
+        "type": "request_response_middleware",
         "path": f"/v{random.choice([1, 2, 3])}/fhir/Coverage/",
         "request_method": "GET",
         "response_code": 200
