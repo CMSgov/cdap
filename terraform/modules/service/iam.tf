@@ -304,6 +304,23 @@ data "aws_iam_policy_document" "task" {
     ]
     resources = [var.platform.kms_alias_primary.target_key_arn]
   }
+
+  dynamic "statement" {
+    for_each = [for v in coalesce(var.volumes, []) : v.s3files_volume_configuration if v.s3files_volume_configuration != null]
+    content {
+      sid    = "AllowS3FilesClientAccess"
+      effect = "Allow"
+      actions = [
+        "s3files:ClientMount",
+        "s3files:ClientWrite",
+        "s3files:ClientRootAccess",
+      ]
+      resources = distinct(compact([
+        statement.value.file_system_arn,
+        statement.value.access_point_arn,
+      ]))
+    }
+  }
   # -------------------------------------------------------
   # Future: RDS IAM Authentication
   # Uncomment and fill in db-cluster-resource-id when ready
