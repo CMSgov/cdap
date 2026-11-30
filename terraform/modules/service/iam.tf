@@ -263,6 +263,15 @@ resource "aws_iam_role_policy" "task" {
   policy = data.aws_iam_policy_document.task.json
 }
 
+locals {
+  s3files_arns = distinct(compact(flatten([
+    for v in coalesce(var.volumes, []) : [
+      v.s3files_volume_configuration.file_system_arn,
+      v.s3files_volume_configuration.access_point_arn,
+    ] if v.s3files_volume_configuration != null
+  ])))
+}
+
 data "aws_iam_policy_document" "task" {
   dynamic "statement" {
     for_each = local.enable_mtls_sidecar ? [1] : []
@@ -306,7 +315,7 @@ data "aws_iam_policy_document" "task" {
   }
 
   dynamic "statement" {
-    for_each = [for v in coalesce(var.volumes, []) : v.s3files_volume_configuration if v.s3files_volume_configuration != null]
+    for_each = length(local.s3files_arns) > 0 ? [1] : []
     content {
       sid    = "AllowS3FilesClientAccess"
       effect = "Allow"
@@ -315,10 +324,7 @@ data "aws_iam_policy_document" "task" {
         "s3files:ClientWrite",
         "s3files:ClientRootAccess",
       ]
-      resources = distinct(compact([
-        statement.value.file_system_arn,
-        statement.value.access_point_arn,
-      ]))
+      resources = local.s3files_arns
     }
   }
   # -------------------------------------------------------

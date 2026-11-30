@@ -369,7 +369,7 @@ resource "aws_ecs_task_definition" "this" {
   }
 
   dynamic "volume" {
-    for_each = var.volumes != null ? toset(var.volumes) : toset([])
+    for_each = { for v in coalesce(var.volumes, []) : v.name => v }
 
     content {
       name                = volume.value.name
