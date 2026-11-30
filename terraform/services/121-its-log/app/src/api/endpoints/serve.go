@@ -20,29 +20,43 @@ import (
 	"go.uber.org/zap"
 )
 
-func SetupRouter(params types.ServeParams) *gin.Engine {
+func SetupRouter(params types.ServeParams) (*gin.Engine, []context.CancelFunc) {
 	buffer_length := viper.GetInt("buffer.length")
 	buffer_flushwaitsec := viper.GetInt("buffer.flushwaitsec")
 	log.Printf("buffer length: %d flushwaitsec: %d\n", buffer_length, buffer_flushwaitsec)
 
 	// Build the process network for buffering and
 	// saving events that come in via the API
-	ch_eb := make(chan types.EventBuffer)
-	ch_evt := make(chan *types.Event)
+	ch_eb := make(chan types.EventBuffer, 1)
+	ch_evt := make(chan *types.Event, 1)
 
-	go csp.Enqueue(context.Background(), ch_evt, ch_eb, buffer_length, buffer_flushwaitsec)
-	go csp.FlushBuffers(ch_eb)
-
-	engine := PourGin(ch_evt)
-	if params.Mode == "debug" {
-		pprof.Register(engine, "dev/pprof")
+	NUM_CONTEXTS := 2
+	ctxes := make([]context.Context, NUM_CONTEXTS)
+	cancels := make([]context.CancelFunc, NUM_CONTEXTS)
+	for i := range NUM_CONTEXTS {
+		ctx, cancel := context.WithCancel(context.Background())
+		ctxes[i] = ctx
+		cancels[i] = cancel
 	}
 
-	return engine
+	go csp.Enqueue(ctxes[0], ch_evt, ch_eb, buffer_length, buffer_flushwaitsec)
+	go csp.FlushBuffers(ctxes[1], ch_eb)
+
+	engine := PourGin(ch_evt)
+
+	// If we're in debug mode, include the profiling tools.
+	// Note these are wide open. Do not run in production.
+	if params.Mode == "debug" {
+		pprof.Register(engine, "debug/pprof")
+	}
+
+	// Return the context cancelation functions so the serve function
+	// can defer their cancelation. Part of leak prevention.
+	return engine, cancels
 }
 
 func Serve(params types.ServeParams) {
-	engine := SetupRouter(params)
+	engine, cancels := SetupRouter(params)
 	err := base.SetupValidators()
 	if err != nil {
 		zap.L().Error("validator setup failure", zap.Error(err))
@@ -50,6 +64,13 @@ func Serve(params types.ServeParams) {
 	}
 	host := viper.GetString("serve.host")
 	port := viper.GetString("serve.port")
+
+	// We have some contexts for the channels that handle log events.
+	// Those need to be canceled before exiting to prevent leaks.
+	// Handle that here before launching the engine.
+	for _, cancelFunc := range cancels {
+		defer cancelFunc()
+	}
 
 	_ = engine.Run(fmt.Sprintf("%s:%s", host, port))
 }

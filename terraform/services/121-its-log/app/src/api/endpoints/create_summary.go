@@ -16,7 +16,6 @@ type SummaryPostBody struct {
 	ConsolidationTimeframe string   `json:"consolidation_timeframe" binding:"required,oneof=daily monthly yearly full"`
 	Operation              string   `json:"operation" binding:"required"`
 	Tags                   []string `json:"tags"`
-	Name                   string   `json:"name" binding:"required"`
 	Year                   int      `json:"year" binding:"omitempty,gte=2000"`
 	Month                  int      `json:"month" binding:"omitempty,gte=1,lte=12"`
 	Day                    int      `json:"day" binding:"omitempty,gte=1,lte=31"`

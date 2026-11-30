@@ -8,6 +8,7 @@ import (
 	"github.com/CMSgov/cdap/terraform/services/121-its-log/app/src/api/internal/metabase"
 	"github.com/CMSgov/cdap/terraform/services/121-its-log/app/src/api/internal/testsupport"
 	"github.com/CMSgov/cdap/terraform/services/121-its-log/app/src/api/internal/types"
+	"go.uber.org/goleak"
 )
 
 // SummaryCreate
@@ -26,10 +27,11 @@ var scts = []struct {
 		types.M{
 			"data":                    42,
 			"consolidation_timeframe": "daily",
-			"language":                "sql",
 			"operation":               "just.42",
 			"tags":                    []string{"a"},
-			"ymd":                     types.NewYYYYMMDD().String(),
+			"year":                    now.Year(),
+			"month":                   now.Month(),
+			"day":                     now.Day(),
 		},
 	},
 	// Good call, creates DB
@@ -40,10 +42,11 @@ var scts = []struct {
 		types.M{
 			"data":                    types.M{"count": 42},
 			"consolidation_timeframe": "daily",
-			"language":                "sql",
 			"operation":               "map.42",
 			"tags":                    []string{"a", "b"},
-			"ymd":                     types.NewYYYYMMDD().String(),
+			"year":                    now.Year(),
+			"month":                   now.Month(),
+			"day":                     now.Day(),
 		},
 	},
 	// Empty object is OK
@@ -54,18 +57,25 @@ var scts = []struct {
 		types.M{
 			"data":                    types.M{},
 			"consolidation_timeframe": "daily",
-			"language":                "sql",
 			"operation":               "empty.object",
 			"tags":                    []string{"x", "y", "z"},
-			"ymd":                     types.NewYYYYMMDD().String(),
+			"year":                    now.Year(),
+			"month":                   now.Month(),
+			"day":                     now.Day(),
 		},
 	},
 }
 
 func TestSummaryCreate(t *testing.T) {
+	defer goleak.VerifyNone(t)
+
 	testsupport.SetupTestEnv(t, testsupport.TestStorageHomeDirectory)
 
-	engine := testsupport.SetupTestRouter(t, SetupRouter)
+	engine, cancels := testsupport.SetupTestRouter(t, SetupRouter)
+	for _, cancel := range cancels {
+		defer cancel()
+	}
+
 	app := types.App{
 		AppId: "pupper",
 		KeyId: "pupper_create_key_123",

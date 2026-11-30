@@ -7,11 +7,17 @@ import (
 
 	"github.com/CMSgov/cdap/terraform/services/121-its-log/app/src/api/internal/testsupport"
 	testify "github.com/stretchr/testify/assert"
+	"go.uber.org/goleak"
 )
 
 // health
 func TestHealth(t *testing.T) {
-	engine := testsupport.SetupTestRouter(t, SetupRouter)
+	defer goleak.VerifyNone(t)
+
+	engine, cancels := testsupport.SetupTestRouter(t, SetupRouter)
+	for _, cancel := range cancels {
+		defer cancel()
+	}
 
 	w := httptest.NewRecorder()
 	req, _ := http.NewRequest("GET", "/v1/health", nil)

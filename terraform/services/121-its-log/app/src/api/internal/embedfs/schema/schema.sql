@@ -30,10 +30,10 @@ CREATE TABLE IF NOT EXISTS summary (
     id INTEGER PRIMARY KEY default nextval('summary_id_seq') NOT NULL,
     inserted DATETIME DEFAULT now() NOT NULL,
     key_id TEXT NOT NULL,
-    date DATE DEFAULT now() NOT NULL,
+    "date" DATE DEFAULT now() NOT NULL,
     operation TEXT NOT NULL,
     tags JSON,
-    data JSON NOT NULL,
+    "data" JSON NOT NULL,
     UNIQUE (date, operation, tags)
 );
 

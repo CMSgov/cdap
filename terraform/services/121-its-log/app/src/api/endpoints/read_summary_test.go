@@ -6,12 +6,14 @@ import (
 	"reflect"
 	"slices"
 	"testing"
+	"time"
 
 	"github.com/CMSgov/cdap/terraform/services/121-its-log/app/src/api/internal/consolidate"
 	"github.com/CMSgov/cdap/terraform/services/121-its-log/app/src/api/internal/metabase"
 	"github.com/CMSgov/cdap/terraform/services/121-its-log/app/src/api/internal/testsupport"
 	"github.com/CMSgov/cdap/terraform/services/121-its-log/app/src/api/internal/types"
 	"github.com/stretchr/testify/assert"
+	"go.uber.org/goleak"
 )
 
 // SummaryRead
@@ -19,6 +21,8 @@ import (
 // Note that all numbers come back from JSON unmarshaling as
 // float64 values. Therefore, for testing, we need to check that
 // we are getting values as floats.
+var now = time.Now()
+
 var srts = []struct {
 	key      string
 	path     string
@@ -35,7 +39,9 @@ var srts = []struct {
 			"consolidation_timeframe": "daily",
 			"operation":               "just.%",
 			"tags":                    []string{"a"},
-			"ymd":                     types.NewYYYYMMDD().String(),
+			"year":                    now.Year(),
+			"month":                   now.Month(),
+			"day":                     now.Day(),
 		},
 		float64(42),
 	},
@@ -48,7 +54,9 @@ var srts = []struct {
 			"consolidation_timeframe": "daily",
 			"operation":               "map.42",
 			"tags":                    []string{"a"},
-			"ymd":                     types.NewYYYYMMDD().String(),
+			"year":                    now.Year(),
+			"month":                   now.Month(),
+			"day":                     now.Day(),
 		},
 		types.M{
 			"count": float64(42),
@@ -65,7 +73,9 @@ var srts = []struct {
 			"consolidation_timeframe": "daily",
 			"operation":               "map.42",
 			"tags":                    "bad-tags",
-			"ymd":                     types.NewYYYYMMDD().String(),
+			"year":                    now.Year(),
+			"month":                   now.Month(),
+			"day":                     now.Day(),
 		},
 		nil,
 	},
@@ -77,7 +87,9 @@ var srts = []struct {
 			"consolidation_timeframe": "daily",
 			"operation":               "map.42",
 			"tags":                    []string{"a"},
-			"ymd":                     types.NewYYYYMMDD().String(),
+			"year":                    now.Year(),
+			"month":                   now.Month(),
+			"day":                     now.Day(),
 		},
 		map[string]any{
 			"count": float64(42),
@@ -92,15 +104,22 @@ var srts = []struct {
 			"language":                "sql",
 			"operation":               "empty.object",
 			"tags":                    []string{"x", "y", "z"},
-			"ymd":                     types.NewYYYYMMDD().String(),
+			"year":                    now.Year(),
+			"month":                   now.Month(),
+			"day":                     now.Day(),
 		},
 		types.M{},
 	},
 }
 
 func TestSummaryRead(t *testing.T) {
+	defer goleak.VerifyNone(t)
+
 	testsupport.SetupTestEnv(t, testsupport.TestStorageHomeDirectory)
-	engine := testsupport.SetupTestRouter(t, SetupRouter)
+	engine, cancels := testsupport.SetupTestRouter(t, SetupRouter)
+	for _, cancel := range cancels {
+		defer cancel()
+	}
 
 	// Create some test DBs
 	app := types.App{

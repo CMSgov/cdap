@@ -113,7 +113,7 @@ fhir_generators = {
     } | random.choice(apps) | random.choice(benes),
     "Patient": lambda: {
         "type": "request_response_middleware",
-        "path": f"/v{random.choice([1, 2, 3])}/fhir/Patient/{random.choice(benes)["fhir_id_v2"]}",
+        "path": f"/v{random.choice([1, 2, 3])}/fhir/Patient/{random.choice(benes)['fhir_id_v2']}",
         "request_method": "GET",
         "response_code": 200
     } | random.choice(apps) | random.choice(benes),

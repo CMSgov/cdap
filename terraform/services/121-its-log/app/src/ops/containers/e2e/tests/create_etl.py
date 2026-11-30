@@ -31,8 +31,6 @@ def create_etl(PARAMS, filename, body):
         sys.exit(-1)
 
     body = {
-        # Sending a superset of values to
-        # cover all the possible `kind` values.
         "name": Path(filename).stem,
         "language": language,
         "b64": encoded,
@@ -57,7 +55,7 @@ def create_etl(PARAMS, filename, body):
         print(e)
 
 
-def test_create_etl(PARAMS, filename, kind):
+def test_create_etl(PARAMS, filename, body):
     print(f"== test_create_etl {filename}")
-    code = create_etl(PARAMS, filename, kind)
+    code = create_etl(PARAMS, filename, body)
     print(f"🟢 test_create_etl {code}")

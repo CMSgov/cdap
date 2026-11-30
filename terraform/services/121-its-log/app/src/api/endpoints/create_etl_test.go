@@ -4,11 +4,13 @@ import (
 	"encoding/base64"
 	"net/http"
 	"testing"
+	"time"
 
 	"github.com/CMSgov/cdap/terraform/services/121-its-log/app/src/api/internal/consolidate"
 	"github.com/CMSgov/cdap/terraform/services/121-its-log/app/src/api/internal/metabase"
 	"github.com/CMSgov/cdap/terraform/services/121-its-log/app/src/api/internal/testsupport"
 	"github.com/CMSgov/cdap/terraform/services/121-its-log/app/src/api/internal/types"
+	"go.uber.org/goleak"
 )
 
 var cett = []struct {
@@ -28,8 +30,14 @@ var cett = []struct {
 }
 
 func TestCreateEtl(t *testing.T) {
+	defer goleak.VerifyNone(t)
+
 	testsupport.SetupTestEnv(t, testsupport.TestStorageHomeDirectory)
-	engine := testsupport.SetupTestRouter(t, SetupRouter)
+	engine, cancels := testsupport.SetupTestRouter(t, SetupRouter)
+	for _, cancel := range cancels {
+		defer cancel()
+	}
+
 	app := types.App{
 		AppId: "pupper",
 		KeyId: "pupper_create_key_123",
@@ -46,11 +54,14 @@ func TestCreateEtl(t *testing.T) {
 		t.Error(err)
 	}
 
+	now := time.Now()
 	for ndx, tt := range cett {
 		t.Logf("%d | %s", ndx, tt.name)
 		encoded := base64.StdEncoding.EncodeToString([]byte(tt.sql))
 		body := types.M{
-			"ymd":                     types.NewYYYYMMDD().String(),
+			"year":                    now.Year(),
+			"month":                   now.Month(),
+			"day":                     now.Day(),
 			"consolidation_timeframe": "daily",
 			"language":                "sql",
 			"name":                    tt.name,

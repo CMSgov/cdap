@@ -24,6 +24,7 @@ import (
 	"time"
 
 	"github.com/CMSgov/cdap/terraform/services/121-its-log/app/src/api/internal/types"
+	"go.uber.org/zap"
 )
 
 func Enqueue(ctx context.Context, ch_evt_in <-chan *types.Event, ch_flush_out chan<- types.EventBuffer, bufferLength int, timeout int) {
@@ -37,6 +38,7 @@ func Enqueue(ctx context.Context, ch_evt_in <-chan *types.Event, ch_flush_out ch
 		case <-ctx.Done():
 			// We will typically run forever; in the case of unit tests, we may want to terminate the
 			// infinite loop early. A context lets us do that.
+			zap.L().Info("canceling Enqueue via context cancellation")
 			return
 		case e := <-ch_evt_in:
 			is_full := event_buffers.AddEvent(e)
