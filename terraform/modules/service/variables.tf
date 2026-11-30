@@ -140,6 +140,18 @@ variable "service_connect_enabled" {
   type        = bool
 }
 
+variable "service_connect_iam_role_name_override" {
+  default     = null
+  description = <<-EOT
+    Override to avoid renaming service connect IAM role during service module 
+    adoption. When the service connect role is renamed the ECS deployment rollout
+    state does not progress beyond 'In Progress' since ECS is not able to delete
+    the previous taskset, with errors indicating that the IAM role used by that
+    taskset no longer exists (i.e. has been renamed).
+  EOT
+  type        = string
+}
+
 variable "service_discovery_namespace_name_override" {
   type        = string
   default     = null

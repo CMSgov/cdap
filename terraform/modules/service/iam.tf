@@ -91,8 +91,7 @@ data "aws_iam_policy_document" "execution" {
 
 resource "aws_iam_role" "service_connect" {
   count = var.service_connect_enabled ? 1 : 0
-  name  = "${local.service_name_full}-service-connect"
-
+  name  = coalesce(var.service_connect_iam_role_name_override, "${local.service_name_full}-service-connect")
   assume_role_policy = jsonencode({
     Version = "2012-10-17"
     Statement = [
