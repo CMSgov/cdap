@@ -108,7 +108,6 @@ variable "alb_security_group_id" {
   validation {
     condition = !(
       var.mtls_cert_arn != null &&
-      var.enable_alb_integration &&
       var.alb_configuration.alb_listener_arn != null &&
       var.alb_security_group_id == null
     )
@@ -265,16 +264,6 @@ variable "load_balancers" {
 #--------------------
 # ALB Connection
 #--------------------
-
-variable "enable_alb_integration" {
-  type        = bool
-  default     = false
-  description = <<-EOT
-    Enable ALB integration. Must be set to true when alb_configuration is provided.
-    Required as a separate flag because count on data sources and resources
-    must be determinable at plan time, before the listener ARN is known.
-  EOT
-}
 
 variable "alb_configuration" {
   type = map(object({
