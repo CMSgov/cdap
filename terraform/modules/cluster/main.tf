@@ -6,6 +6,7 @@ locals {
 module "ecs_container_insights_logs" {
   source             = "../cloudwatch_log_group"
   name               = "/aws/ecs/containerinsights/${local.cluster_name}/performance"
+  env                = var.platform.env
   log_retention_days = var.log_retention_days
   kms_key_id         = var.platform.kms_alias_primary.target_key_arn
 }
@@ -28,4 +29,14 @@ resource "aws_ecs_cluster" "this" {
       kms_key_id                           = var.platform.kms_alias_primary.target_key_arn
     }
   }
+}
+
+# Possible risk with this being dedicated per cluster is for shared endpoints
+# If any services become shared across the APIs for one backend, we 
+# will need to add a VPC per environment and consolidate all namespaces
+
+resource "aws_service_discovery_http_namespace" "this" {
+  count       = var.supports_service_connect ? 1 : 0
+  name        = "sc.${local.cluster_name}.internal.cms.gov"
+  description = "${local.cluster_name} Service Connect namespace."
 }

@@ -79,10 +79,10 @@ variable "proxy_listen_port" {
     Port the mTLS proxy sidecar listens on.
 
     Traffic flow when enable_mtls_sidecar = true:
-      ALB --> proxy container :proxy_listen_port (mTLS)
+      NLB --> proxy container :proxy_listen_port (mTLS)
           --> app container   :first port in port_mappings (plain HTTP, localhost)
 
-    The ALB target group is automatically pointed at this port.
+    The NLB target group is automatically pointed at this port.
     The caller does not need to set alb_port_name.
   EOT
 }
@@ -100,7 +100,7 @@ variable "proxy_sidecar_upstream_port" {
 }
 
 variable "alb_security_group_id" {
-  description = "Security group ID of the ALB. Required when enable_alb_integration and mtls_cert_arn are both set. Used to create security group rules allowing ALB traffic to reach the mTLS proxy."
+  description = "Security group ID of the ALB. Required for enable_alb_integration are both set. Used to create security group rules allowing ALB traffic to reach the mTLS proxy."
   type        = string
   default     = null
 
@@ -119,40 +119,38 @@ variable "alb_security_group_id" {
 # -------------------------------------------------------
 # ECS Service Connect (optional)
 # -------------------------------------------------------
-variable "enable_ecs_service_connect" {
-  description = "Enables ECS Service Connect so other services in the namespace can reach this one."
-  type        = bool
+
+variable "service_connect" {
+  default     = []
+  description = "List of ports this service exposes via Service Connect."
+  type = list(object({
+    port      = number
+    port_name = string
+  }))
+
+  validation {
+    condition     = length(distinct([for sc in var.service_connect : sc.port_name])) == length(var.service_connect)
+    error_message = "port_name must be unique within a single service's service_connect list."
+  }
+}
+
+variable "service_connect_enabled" {
   default     = false
+  description = "Boolean value determining whether service connect is enabled"
+  type        = bool
 }
 
-variable "service_connect_namespace_arn" {
+variable "service_discovery_namespace_name_override" {
   type        = string
   default     = null
   description = <<-EOT
-    ARN of the Cloud Map HTTP namespace to use for ECS Service Connect.
-    When null, Service Connect will not be configured for this service.
-  EOT
-}
-
-variable "service_connect_port" {
-  type        = number
-  default     = null
-  description = "Optional. Defaults to the first containerPort in port_mappings. Override this for port remapping (e.g. expose on :80 while container listens on :8080)."
-}
-
-variable "service_connect_port_name" {
-  type        = string
-  default     = null
-  description = "Optional. Defaults to the first named port in port_mappings. Name of the port mapping to use for Service Connect."
-}
-
-variable "service_connect_client_port" {
-  type        = number
-  default     = null
-  description = <<-EOT
-    Override the port clients use to call this service via Service Connect.
-    Defaults to the containerPort of the named port mapping.
-    Use this for port remapping (e.g. container listens on 8080, clients call on 80 for easy calls by name without port).
+    Override the Service Connect namespace name this service looks up.
+    Defaults to the shared sc.<env>.<app>.internal.cms.gov namespace.
+    Use only for a dedicated/isolated namespace (e.g. a test stack with its
+    own cluster) that intentionally does not share the app+env namespace or a 
+    broader namespace we may move to for shared backend.
+    Misuse risk: a service pointed at the wrong namespace will silently fail
+    to resolve its Service Connect peers rather than erroring at plan time.
   EOT
 }
 
@@ -263,7 +261,6 @@ variable "load_balancers" {
   }))
   default = null
 }
-
 
 #--------------------
 # ALB Connection
@@ -376,6 +373,7 @@ variable "platform" {
   description = "Object representing the CDAP plaform module."
   type = object({
     app                = string
+    cdap_env           = string
     env                = string
     kms_alias_primary  = object({ target_key_arn = string })
     primary_region     = object({ name = string })
@@ -423,6 +421,7 @@ variable "health_check" {
   default = null
 }
 
+# FIXME Remove option for external security groups in PLT-1824
 variable "security_groups" {
   description = <<-EOT
     For most use cases, leave this empty. List of additional security group IDs to attach to the ECS task alongside the
@@ -463,6 +462,12 @@ variable "volumes" {
       root_directory     = optional(string)
       transit_encryption = optional(string) # deprecated: accepted but ignored, always ENABLED
     }))
+    s3files_volume_configuration = optional(object({
+      access_point_arn        = optional(string)
+      file_system_arn         = string
+      root_directory          = optional(string)
+      transit_encryption_port = optional(number)
+    }))
     host_path = optional(string)
     name      = string
   }))
@@ -496,6 +501,7 @@ variable "additional_task_role_policies" {
   EOT
 }
 
+
 ## Monitoring
 variable "enable_datadog_agent" {
   description = "Whether to include the Datadog agent sidecar container. Disable for batch/job tasks, tasks with tight resource limits, or tasks without Datadog network access."
@@ -513,4 +519,13 @@ variable "dd_version" {
   description = "Version of the application reported to Datadog APM"
   type        = string
   default     = "1.0.0"
+}
+
+variable "additional_dd_environment" {
+  default     = []
+  description = "A list of additional environment variables to append to the default Datadog environment."
+  type = list(object({
+    name  = string,
+    value = string
+  }))
 }

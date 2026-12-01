@@ -70,19 +70,22 @@ data "aws_iam_policy_document" "github_actions_compute" {
     #        uses an opaque ID. Consider tagging as compensating control.
   }
 
-  # EC2 - Security Groups & VPC inspection only (no instance launching)
+  # EC2 - Security Groups, Network Interfaces & VPC inspection only (no instance launching)
   statement {
     actions = [
       "ec2:AuthorizeSecurityGroupEgress",
       "ec2:AuthorizeSecurityGroupIngress",
       "ec2:CreateLaunchTemplateVersion",
+      "ec2:CreateNetworkInterface",
       "ec2:CreateSecurityGroup",
       "ec2:CreateTags",
-      "ec2:DeleteTags",
+      "ec2:DeleteNetworkInterface",
       "ec2:DeleteSecurityGroup",
+      "ec2:DeleteTags",
       "ec2:Describe*",
       "ec2:GetManagedPrefixListEntries",
       "ec2:GetSecurityGroupsForVpc",
+      "ec2:ModifyNetworkInterfaceAttribute",
       "ec2:RevokeSecurityGroupEgress",
       "ec2:RevokeSecurityGroupIngress",
     ]
@@ -106,11 +109,13 @@ data "aws_iam_policy_document" "github_actions_compute" {
       "ecr:Describe*",
       "ecr:GetDownloadUrlForLayer",
       "ecr:GetLifecyclePolicy",
+      "ecr:GetRepositoryPolicy",
       "ecr:List*",
     ]
     resources = [
       "arn:aws:ecr:*:*:repository/${var.app}*",
       "arn:aws:ecr:*:*:repository/cdap-mtls-sidecar",
+      "arn:aws:ecr:*:*:repository/cdap-crowdstrike-falcon",
     ]
   }
 
@@ -121,9 +126,11 @@ data "aws_iam_policy_document" "github_actions_compute" {
       "ecr:CompleteLayerUpload",
       "ecr:CreateRepository",
       "ecr:DeleteLifecyclePolicy",
+      "ecr:DeleteRepositoryPolicy",
       "ecr:InitiateLayerUpload",
       "ecr:PutImage",
       "ecr:PutLifecyclePolicy",
+      "ecr:SetRepositoryPolicy",
       "ecr:TagResource",
       "ecr:UnTagResource",
       "ecr:UploadLayerPart",
@@ -140,9 +147,26 @@ data "aws_iam_policy_document" "github_actions_compute" {
       "ecs:Describe*",
       "ecs:List*",
       "servicediscovery:GetNamespace",
+      "servicediscovery:ListNamespaces",
       "servicediscovery:ListTagsForResource",
     ]
     resources = ["*"] # Describe*/List* cannot be resource-scoped
+  }
+
+  statement {
+    sid = "NamespaceWrite"
+    actions = [
+      "servicediscovery:CreateHttpNamespace",
+      "servicediscovery:CreatePrivateDnsNamespace",
+      "servicediscovery:DeleteNamespace",
+      "servicediscovery:GetNamespace",
+      "servicediscovery:UpdateHttpNamespace",
+      "servicediscovery:UpdatePrivateDnsNamespace",
+      "servicediscovery:GetOperation",
+      "servicediscovery:TagResource",
+      "servicediscovery:UntagResource",
+    ]
+    resources = ["*"]
   }
 
   # ECS Write — scoped to app/env

@@ -2,30 +2,28 @@ locals {
   service_name      = coalesce(var.service_name_override, var.platform.service)
   service_name_full = "${var.platform.app}-${var.platform.env}-${local.service_name}"
 
+  app_log_group_name     = "/aws/ecs/fargate/${var.platform.app}-${var.platform.env}/${local.service_name}"
+  datadog_log_group_name = "${local.app_log_group_name}/datadog-agent"
+
   ###############
   # Networking
   ###############
 
+  cluster_name = element(split("/", var.cluster_arn), length(split("/", var.cluster_arn)) - 1)
+
+  service_discovery_namespace_name = coalesce(
+    var.service_discovery_namespace_name_override,
+    "sc.${local.cluster_name}.internal.cms.gov"
+  )
+
   enable_alb_integration = var.enable_alb_integration && var.alb_listener_arn != null
 
-  # When mTLS is enabled the target group must use HTTPS — proxy is a TLS server
-  effective_tg_protocol = coalesce(
-    local.enable_mtls_sidecar ? "HTTPS" : null,
-    var.alb_target_group_protocol,
-    "HTTP"
-  )
+  effective_tg_protocol = coalesce(var.alb_target_group_protocol, "HTTP")
 
-  # ALB health check hits the plain HTTP health port — not the mTLS port
-  effective_health_check_protocol = local.enable_mtls_sidecar ? "HTTP" : coalesce(
-    var.alb_health_check.protocol,
-    "HTTP"
-  )
+  effective_health_check_protocol = coalesce(var.alb_health_check.protocol, "HTTP")
 
   # ALB health check targets the dedicated plain HTTP health port
-  effective_health_check_port = local.enable_mtls_sidecar ? tostring(var.proxy_healthcheck_port) : coalesce(
-    var.alb_health_check.port,
-    "traffic-port"
-  )
+  effective_health_check_port = coalesce(var.alb_health_check.port, "traffic-port")
 
   proxy_upstream_port = var.enable_mtls_sidecar ? try(
     [for pm in coalesce(var.port_mappings, []) : pm.containerPort
@@ -55,8 +53,17 @@ locals {
     local.proxy_port_mapping
   )
 
-  effective_alb_port_name     = local.enable_mtls_sidecar ? "proxy" : var.alb_port_name
-  alb_container_port          = local.enable_alb_integration && local.effective_alb_port_name != null ? try(local.port_map[local.effective_alb_port_name], null) : null
+  service_connect_services = [
+    for sc in var.service_connect : {
+      discovery_name = sc.port_name
+      dns_name       = sc.port_name
+      port           = sc.port
+      port_name      = sc.port_name
+    }
+  ]
+
+  alb_container_port          = local.enable_alb_integration && var.alb_port_name != null ? try(local.port_map[var.alb_port_name], null) : null
+  alb_ingress_port            = local.enable_mtls_sidecar ? var.proxy_listen_port : local.alb_container_port
   use_external_load_balancers = var.load_balancers != null && !local.enable_alb_integration
 
   ###############
@@ -72,7 +79,7 @@ locals {
 
   sc_port_name = try(
     coalesce(
-      var.service_connect_port_name,
+      var.service_connect[0].port_name,
       local.enable_mtls_sidecar ? "proxy" : try(
         [for pm in coalesce(var.port_mappings, []) : pm.name if pm.name != null][0],
         null
@@ -124,7 +131,7 @@ locals {
     logConfiguration = {
       logDriver = "awslogs"
       options = {
-        awslogs-group         = aws_cloudwatch_log_group.app.name
+        awslogs-group         = module.app_logs.this.name
         awslogs-region        = var.platform.primary_region.name
         awslogs-stream-prefix = "${var.platform.app}-${var.platform.env}"
       }
@@ -181,7 +188,7 @@ locals {
     logConfiguration = {
       logDriver = "awslogs"
       options = {
-        awslogs-group         = aws_cloudwatch_log_group.app.name
+        awslogs-group         = module.app_logs.this.name
         awslogs-region        = var.platform.primary_region.name
         awslogs-stream-prefix = "proxy"
       }
@@ -219,7 +226,7 @@ locals {
     logConfiguration = {
       logDriver = "awslogs"
       options = {
-        awslogs-group         = var.enable_datadog_agent ? aws_cloudwatch_log_group.datadog[0].name : ""
+        awslogs-group         = var.enable_datadog_agent ? module.datadog_logs[0].this.name : ""
         awslogs-region        = var.platform.primary_region.name
         awslogs-stream-prefix = "${var.platform.app}-${var.platform.env}"
       }
@@ -248,23 +255,27 @@ locals {
       }
     ]
 
-    environment = [
-      { name = "ECS_FARGATE", value = "true" },
-      { name = "DD_APM_ENABLED", value = "true" },
-      { name = "DD_APM_NON_LOCAL_TRAFFIC", value = "true" },
-      { name = "DD_APM_RECEIVER_PORT", value = "8126" },
-      { name = "DD_APM_TELEMETRY_ENABLED", value = "false" },
-      { name = "DD_DATA_STREAMS_ENABLED", value = "false" },
-      { name = "DD_DOGSTATSD_NON_LOCAL_TRAFFIC", value = "true" },
-      { name = "DD_DOGSTATSD_PORT", value = "8125" }, # Default
-      { name = "DD_ECS_TASK_COLLECTION_ENABLED", value = "true" },
-      { name = "DD_ENV", value = var.platform.env },
-      { name = "DD_LOGS_ENABLED", value = "false" }, # DD logging is currently not approved
-      { name = "DD_PROCESS_AGENT_ENABLED", value = "true" },
-      { name = "DD_SERVICE", value = local.service_name },
-      { name = "DD_SITE", value = "ddog-gov.com" },
-      { name = "DD_TAGS", value = "application:${var.platform.app}, service:${local.service_name}" },
-    ]
+    environment = concat(
+      [
+        { name = "ECS_FARGATE", value = "true" },
+        { name = "DD_APM_ENABLED", value = "true" },
+        { name = "DD_APM_NON_LOCAL_TRAFFIC", value = "true" },
+        { name = "DD_APM_RECEIVER_PORT", value = "8126" },
+        { name = "DD_APM_TELEMETRY_ENABLED", value = "false" },
+        { name = "DD_DATA_STREAMS_ENABLED", value = "false" },
+        { name = "DD_DOGSTATSD_NON_LOCAL_TRAFFIC", value = "true" },
+        { name = "DD_DOGSTATSD_PORT", value = "8125" }, # Default
+        { name = "DD_ECS_TASK_COLLECTION_ENABLED", value = "true" },
+        { name = "DD_ENV", value = var.platform.env },
+        { name = "DD_LOGS_ENABLED", value = "false" }, # DD logging is currently not approved
+        { name = "DD_PROCESS_AGENT_ENABLED", value = "true" },
+        { name = "DD_SERVICE", value = local.service_name },
+        { name = "DD_SITE", value = "ddog-gov.com" },
+        { name = "DD_TAGS", value = "application:${var.platform.app}, service:${local.service_name}" },
+      ],
+      var.additional_dd_environment
+    )
+
     secrets = [{ name = "DD_API_KEY", valueFrom = data.aws_ssm_parameter.datadog_api_key.name }]
   }
 }
@@ -272,24 +283,30 @@ locals {
 ##################
 # Cloudwatch
 ##################
-resource "aws_cloudwatch_log_group" "app" {
-  name              = "/aws/ecs/fargate/${var.platform.app}-${var.platform.env}/${local.service_name}"
-  retention_in_days = var.log_retention_days
-  kms_key_id        = var.platform.kms_alias_primary.target_key_arn
+module "app_logs" {
+  source = "../cloudwatch_log_group"
+
+  name               = local.app_log_group_name
+  env                = var.platform.env
+  kms_key_id         = var.platform.kms_alias_primary.target_key_arn
+  log_retention_days = var.log_retention_days
 
   tags = {
-    Name = "/aws/ecs/fargate/${var.platform.app}-${var.platform.env}/${local.service_name}"
+    Name = local.app_log_group_name
   }
 }
 
-resource "aws_cloudwatch_log_group" "datadog" {
-  count             = var.enable_datadog_agent ? 1 : 0
-  name              = "/aws/ecs/fargate/${var.platform.app}-${var.platform.env}/${local.service_name}/datadog-agent"
-  retention_in_days = var.log_retention_days
-  kms_key_id        = var.platform.kms_alias_primary.target_key_arn
+module "datadog_logs" {
+  count  = var.enable_datadog_agent ? 1 : 0
+  source = "../cloudwatch_log_group"
+
+  name               = local.datadog_log_group_name
+  env                = var.platform.env
+  kms_key_id         = var.platform.kms_alias_primary.target_key_arn
+  log_retention_days = var.log_retention_days
 
   tags = {
-    Name = "/aws/ecs/fargate/${var.platform.app}-${var.platform.env}/${local.service_name}/datadog-agent"
+    Name = local.datadog_log_group_name
   }
 }
 
@@ -352,7 +369,7 @@ resource "aws_ecs_task_definition" "this" {
   }
 
   dynamic "volume" {
-    for_each = var.volumes != null ? toset(var.volumes) : toset([])
+    for_each = { for v in coalesce(var.volumes, []) : v.name => v }
 
     content {
       name                = volume.value.name
@@ -374,6 +391,17 @@ resource "aws_ecs_task_definition" "this" {
           file_system_id     = efs_volume_configuration.value.file_system_id
           root_directory     = efs_volume_configuration.value.root_directory
           transit_encryption = "ENABLED"
+        }
+      }
+
+      dynamic "s3files_volume_configuration" {
+        for_each = volume.value.s3files_volume_configuration != null ? [volume.value.s3files_volume_configuration] : []
+
+        content {
+          access_point_arn        = s3files_volume_configuration.value.access_point_arn
+          file_system_arn         = s3files_volume_configuration.value.file_system_arn
+          root_directory          = s3files_volume_configuration.value.root_directory
+          transit_encryption_port = s3files_volume_configuration.value.transit_encryption_port
         }
       }
     }
@@ -416,10 +444,8 @@ resource "aws_ecs_service" "this" {
     for_each = local.enable_alb_integration ? [1] : []
     content {
       target_group_arn = aws_lb_target_group.this[0].arn
-      container_name = local.enable_mtls_sidecar ? "proxy" : (
-        var.service_name_override != null ? var.service_name_override : local.service_name
-      )
-      container_port = local.alb_container_port
+      container_name   = var.service_name_override != null ? var.service_name_override : local.service_name
+      container_port   = local.alb_container_port
     }
   }
 
@@ -434,43 +460,59 @@ resource "aws_ecs_service" "this" {
   }
 
   dynamic "service_connect_configuration" {
-    for_each = var.enable_ecs_service_connect ? [1] : []
+    for_each = var.service_connect_enabled ? [1] : []
+
     content {
-      enabled   = true
-      namespace = var.service_connect_namespace_arn
+      enabled   = var.service_connect_enabled ? true : false
+      namespace = data.aws_service_discovery_http_namespace.service_discovery_namespace[0].arn
 
-      service {
-        discovery_name = local.service_name
-        port_name      = local.sc_port_name
-
-        client_alias {
-          port = coalesce(
-            var.service_connect_client_port,
-            local.sc_port_name != null ? try(local.port_map[local.sc_port_name], null) : null
-          )
-          dns_name = local.service_name
+      log_configuration {
+        log_driver = "awslogs"
+        options = {
+          "awslogs-group"         = module.app_logs.this.name
+          "awslogs-stream-prefix" = "service-connect"
+          "awslogs-region"        = "us-east-1"
         }
+      }
 
-        tls {
-          kms_key  = var.platform.kms_alias_primary.target_key_arn
-          role_arn = aws_iam_role.service_connect[0].arn
+      access_log_configuration {
+        format                   = "TEXT"
+        include_query_parameters = "ENABLED"
+      }
 
-          issuer_cert_authority {
-            aws_pca_authority_arn = one(data.aws_ram_resource_share.pace_ca.resource_arns)
+      dynamic "service" {
+        for_each = local.service_connect_services
+
+        content {
+          discovery_name = service.value.discovery_name
+          port_name      = service.value.port_name
+
+          client_alias {
+            dns_name = service.value.dns_name
+            port     = service.value.port
+          }
+
+          tls {
+            kms_key  = var.platform.kms_alias_primary["target_key_arn"]
+            role_arn = aws_iam_role.service_connect[0].arn
+
+            issuer_cert_authority {
+              aws_pca_authority_arn = one(data.aws_ram_resource_share.pace_ca.resource_arns)
+            }
           }
         }
       }
     }
   }
+
   deployment_minimum_healthy_percent = var.deployment_minimum_healthy_percent
   deployment_maximum_percent         = var.deployment_maximum_percent
   health_check_grace_period_seconds  = var.health_check_grace_period_seconds
 
   depends_on = [
-    aws_cloudwatch_log_group.app,
-    aws_cloudwatch_log_group.datadog,
+    module.app_logs,
+    module.datadog_logs,
     aws_lb_listener_rule.this,
-    aws_iam_role_policy_attachment.service_connect,
     aws_iam_role.service_connect
   ]
 
@@ -515,16 +557,12 @@ resource "aws_lb_target_group" "this" {
   lifecycle {
     create_before_destroy = true
     precondition {
-      condition     = local.enable_mtls_sidecar || var.alb_port_name != null
-      error_message = "alb_port_name is required when alb_listener_arn is set and enable_mtls_sidecar is false."
+      condition     = var.alb_port_name != null
+      error_message = "alb_port_name is required when alb_listener_arn is set."
     }
 
     precondition {
-      condition = (
-        local.enable_mtls_sidecar ||
-        var.alb_port_name == null ||
-        contains(keys(local.port_map), var.alb_port_name)
-      )
+      condition     = var.alb_port_name == null || contains(keys(local.port_map), var.alb_port_name)
       error_message = "alb_port_name '${coalesce(var.alb_port_name, "(null)")}' does not match any named port in port_mappings."
     }
 
@@ -532,6 +570,11 @@ resource "aws_lb_target_group" "this" {
     precondition {
       condition     = !local.enable_mtls_sidecar || local.effective_tg_protocol == "HTTPS"
       error_message = "Target group protocol must be HTTPS when mtls_cert_arn is set."
+    }
+
+    precondition {
+      condition     = !local.enable_mtls_sidecar || var.alb_target_group_protocol == null
+      error_message = "enable_mtls_sidecar is not supported with this ALB-integration path. The mTLS sidecar requires raw TLS pass-through, which only an NLB provides — an ALB terminates TLS before the container ever sees it. Front this service with an NLB target group instead."
     }
   }
 }

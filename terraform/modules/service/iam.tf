@@ -26,7 +26,6 @@ resource "aws_iam_role_policy" "execution" {
   policy = data.aws_iam_policy_document.execution[0].json
 }
 
-
 data "aws_iam_policy_document" "execution" {
   count = var.execution_role_arn != null ? 0 : 1
   statement {
@@ -35,7 +34,7 @@ data "aws_iam_policy_document" "execution" {
       "ecr:BatchCheckLayerAvailability",
       "ecr:GetDownloadUrlForLayer",
       "ecr:BatchGetImage",
-      "logs:CreateLogGroup",
+      # No logs:CreateLogGroup. Log groups are Terraform managed to ensure long term storage compliance
       "logs:CreateLogStream",
       "logs:PutLogEvents"
     ]
@@ -77,7 +76,7 @@ data "aws_iam_policy_document" "execution" {
   }
 
   dynamic "statement" {
-    for_each = var.enable_ecs_service_connect ? [1] : []
+    for_each = (length(var.service_connect) > 0) ? [1] : []
     content {
       sid       = "AllowPassServiceConnectRole"
       actions   = ["iam:PassRole"]
@@ -91,7 +90,7 @@ data "aws_iam_policy_document" "execution" {
 #---------------------------
 
 resource "aws_iam_role" "service_connect" {
-  count = var.enable_ecs_service_connect ? 1 : 0
+  count = var.service_connect_enabled ? 1 : 0
   name  = "${local.service_name_full}-service-connect"
 
   assume_role_policy = jsonencode({
@@ -111,66 +110,42 @@ resource "aws_iam_role" "service_connect" {
   })
 }
 
-resource "aws_iam_policy" "service_connect" {
-  count       = var.enable_ecs_service_connect ? 1 : 0
-  name        = "${local.service_name_full}-service-connect"
-  description = "Base permissions for ECS Service Connect TLS lifecycle"
-  policy      = data.aws_iam_policy_document.service_connect.json
-}
-
-resource "aws_iam_role_policy_attachment" "service_connect" {
-  count      = var.enable_ecs_service_connect ? 1 : 0
-  role       = aws_iam_role.service_connect[0].name
-  policy_arn = aws_iam_policy.service_connect[0].arn
-}
-
-data "aws_iam_policy_document" "service_connect" {
+# -------------------------------------------------------
+# Service Connect Base Policy — for client and publishing services
+# -------------------------------------------------------
+data "aws_iam_policy_document" "service_connect_base" {
   statement {
-    sid = "AllowPCAUse"
+    sid = "AllowPCATrustChainRefad"
     actions = [
-      "acm-pca:GetCertificate",
       "acm-pca:GetCertificateAuthorityCertificate",
-      "acm-pca:DescribeCertificateAuthority",
-      "acm-pca:IssueCertificate"
+      "acm-pca:DescribeCertificateAuthority"
     ]
     resources = data.aws_ram_resource_share.pace_ca.resource_arns
   }
 
-  dynamic "statement" {
-    for_each = var.enable_ecs_service_connect ? [1] : []
-    content {
-      sid = "AllowCertManagement"
-      actions = [
-        "acm:ExportCertificate",
-        "acm:DescribeCertificate",
-        "acm:GetCertificate"
-      ]
-      resources = ["arn:aws:acm:${var.platform.primary_region.name}:${var.platform.account_id}:certificate/*"]
+  statement {
+    sid    = "AllowCertRead"
+    effect = "Allow"
+    actions = [
+      "acm:DescribeCertificate",
+      "acm:GetCertificate"
+    ]
+    resources = ["arn:aws:acm:${var.platform.primary_region.name}:${var.platform.account_id}:certificate/*"]
 
-      condition {
-        test     = "StringLike"
-        variable = "acm:DomainName"
-        values   = ["*.${var.platform.app}-${var.platform.env}.sc.internal.cms.gov"]
-      }
+    condition {
+      test     = "StringLike"
+      variable = "acm:DomainName"
+      values   = ["*.${local.service_discovery_namespace_name}"]
     }
   }
 
-  # Scoped to ECS Service Connect-managed secrets only (ecs-sc! prefix)
   statement {
-    sid = "AllowSecretsManagerForTLS"
+    sid = "AllowSecretsManagerReadForTLS"
     actions = [
-      "secretsmanager:CreateSecret",
       "secretsmanager:GetSecretValue",
-      "secretsmanager:DescribeSecret",
-      "secretsmanager:UpdateSecret",
-      "secretsmanager:DeleteSecret",
-      "secretsmanager:PutSecretValue",
-      "secretsmanager:TagResource",
-      "secretsmanager:RotateSecret"
+      "secretsmanager:DescribeSecret"
     ]
-    resources = [
-      "arn:aws:secretsmanager:${var.platform.primary_region.name}:${var.platform.account_id}:secret:ecs-sc!*"
-    ]
+    resources = ["arn:aws:secretsmanager:${var.platform.primary_region.name}:${var.platform.account_id}:secret:ecs-sc!*"]
   }
 
   statement {
@@ -182,6 +157,75 @@ data "aws_iam_policy_document" "service_connect" {
     ]
     resources = [var.platform.kms_alias_primary.target_key_arn]
   }
+}
+
+resource "aws_iam_policy" "service_connect_base" {
+  count       = var.service_connect_enabled ? 1 : 0
+  name        = "${local.service_name_full}-service-connect-base"
+  description = "Base permissions for ECS Service Connect TLS — client and server"
+  policy      = data.aws_iam_policy_document.service_connect_base.json
+}
+
+resource "aws_iam_role_policy_attachment" "service_connect_base" {
+  count      = var.service_connect_enabled ? 1 : 0
+  role       = aws_iam_role.service_connect[0].name
+  policy_arn = aws_iam_policy.service_connect_base[0].arn
+}
+
+# -------------------------------------------------------
+# Service Connect Policy — for services publishing ports
+# -------------------------------------------------------
+data "aws_iam_policy_document" "service_connect_publisher" {
+  count = length(var.service_connect) > 0 ? 1 : 0
+
+  statement {
+    sid = "AllowPCAIssue"
+    actions = [
+      "acm-pca:IssueCertificate"
+    ]
+    resources = data.aws_ram_resource_share.pace_ca.resource_arns
+  }
+
+  statement {
+    sid = "AllowCertExport"
+    actions = [
+      "acm:ExportCertificate"
+    ]
+    resources = ["arn:aws:acm:${var.platform.primary_region.name}:${var.platform.account_id}:certificate/*"]
+
+    condition {
+      test     = "StringLike"
+      variable = "acm:DomainName"
+      values   = ["*.${local.service_discovery_namespace_name}"]
+    }
+  }
+
+  statement {
+    sid = "AllowSecretsManagerLifecycleForTLS"
+    actions = [
+      "secretsmanager:CreateSecret",
+      "secretsmanager:UpdateSecret",
+      "secretsmanager:UpdateSecretVersionStage",
+      "secretsmanager:DeleteSecret",
+      "secretsmanager:PutSecretValue",
+      "secretsmanager:TagResource",
+      "secretsmanager:RotateSecret"
+    ]
+    resources = ["arn:aws:secretsmanager:${var.platform.primary_region.name}:${var.platform.account_id}:secret:ecs-sc!*"]
+  }
+}
+
+resource "aws_iam_policy" "service_connect_publisher" {
+  count       = length(var.service_connect) > 0 ? 1 : 0
+  name        = "${local.service_name_full}-service-connect-publisher"
+  description = "Publisher-only permissions for ECS Service Connect — cert issuance and secret lifecycle"
+  policy      = data.aws_iam_policy_document.service_connect_publisher[0].json
+}
+
+resource "aws_iam_role_policy_attachment" "service_connect_publisher" {
+  count      = length(var.service_connect) > 0 ? 1 : 0
+  role       = aws_iam_role.service_connect[0].name
+  policy_arn = aws_iam_policy.service_connect_publisher[0].arn
 }
 
 # -------------------------------------------------------
@@ -217,6 +261,15 @@ resource "aws_iam_role_policy" "task" {
   name   = "${local.service_name_full}-task-policy"
   role   = aws_iam_role.task.name
   policy = data.aws_iam_policy_document.task.json
+}
+
+locals {
+  s3files_arns = distinct(compact(flatten([
+    for v in coalesce(var.volumes, []) : [
+      v.s3files_volume_configuration.file_system_arn,
+      v.s3files_volume_configuration.access_point_arn,
+    ] if v.s3files_volume_configuration != null
+  ])))
 }
 
 data "aws_iam_policy_document" "task" {
@@ -260,6 +313,20 @@ data "aws_iam_policy_document" "task" {
     ]
     resources = [var.platform.kms_alias_primary.target_key_arn]
   }
+
+  dynamic "statement" {
+    for_each = length(local.s3files_arns) > 0 ? [1] : []
+    content {
+      sid    = "AllowS3FilesClientAccess"
+      effect = "Allow"
+      actions = [
+        "s3files:ClientMount",
+        "s3files:ClientWrite",
+        "s3files:ClientRootAccess",
+      ]
+      resources = local.s3files_arns
+    }
+  }
   # -------------------------------------------------------
   # Future: RDS IAM Authentication
   # Uncomment and fill in db-cluster-resource-id when ready
@@ -279,11 +346,10 @@ data "aws_iam_policy_document" "task" {
 # -------------------------------------------------------
 resource "aws_iam_policy" "ecs_exec" {
   count       = var.enable_execute_command ? 1 : 0
-  name        = "${var.platform.app}-${var.platform.env}-tftesting-ecs-exec"
+  name        = "${var.platform.app}-${var.platform.env}-${var.platform.service}-ecs-exec"
   description = "Allows ECS Exec (execute-command) for interactive debugging. Test environments only."
   policy      = data.aws_iam_policy_document.ecs_exec.json
 }
-
 
 data "aws_iam_policy_document" "ecs_exec" {
   statement {
@@ -296,4 +362,10 @@ data "aws_iam_policy_document" "ecs_exec" {
     ]
     resources = ["*"]
   }
+}
+
+resource "aws_iam_role_policy_attachment" "ecs_exec" {
+  count      = var.enable_execute_command ? 1 : 0
+  role       = aws_iam_role.task.name
+  policy_arn = aws_iam_policy.ecs_exec[0].arn
 }
