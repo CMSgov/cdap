@@ -53,7 +53,7 @@ func ManyEvents(events []*types.Event) (int64, error) {
 			// But, it might be an event that had a date set.
 			// Is it the same as the last event we saw? If so, do nothing.
 			if e.Timestamp.Format("2006-01-02") == currentTimestamp.Format("2006-01-02") {
-				zap.L().Debug("FOUND SAME DATE", zap.String("date", e.Timestamp.Format("2006-01-02")))
+				// zap.L().Debug("FOUND SAME DATE", zap.String("date", e.Timestamp.Format("2006-01-02")))
 				// This might be the first time we've seen this date, though.
 				if id == nil {
 					id, err = getDb(app, e.Timestamp.Format("2006-01-02"))
@@ -71,7 +71,7 @@ func ManyEvents(events []*types.Event) (int64, error) {
 					id.Close()
 				}
 				currentTimestamp = e.Timestamp
-				zap.L().Debug("FOUND NEW DATE", zap.String("date", e.Timestamp.Format("2006-01-02")))
+				// zap.L().Debug("FOUND NEW DATE", zap.String("date", e.Timestamp.Format("2006-01-02")))
 				id, err = getDb(app, e.Timestamp.Format("2006-01-02"))
 				if err != nil {
 					return -1, err

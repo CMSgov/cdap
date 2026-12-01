@@ -14,6 +14,7 @@
                 "serve"
             ],
             "env": {
+                // "GODEBUG": "gctrace=1",
                 "ITSLOG_SERVE_HOST": "localhost",
                 "ITSLOG_SERVE_PORT": "8888",
                 "ITSLOG_APIKEY_PUPPERLOG": "{\"app_id\": \"pupper\", \"key_id\": \"pup_logging\", \"permission\": \"log\", \"key\": \"1234567890123456123456789012345612345678901234561234567890123456\"}",

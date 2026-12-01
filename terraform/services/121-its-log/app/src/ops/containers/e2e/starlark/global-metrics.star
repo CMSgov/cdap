@@ -85,9 +85,14 @@ def summarize():
     current_date = "{}-{}-{}".format(now.year, padded_month, padded_day)
 
     summaries = []
-    date_query = "SELECT date FROM summary WHERE date IS NOT NULL LIMIT 1;"
+    date_query = 'SELECT "date" FROM summary WHERE "date" IS NOT NULL LIMIT 1;'
     date_rows = query('summary', date_query)
-    valid_date = date_rows[0]["date"]
+    if len(date_rows) < 1:
+        print("date_rows", date_rows)
+        print("NO ROWS IN SUMMARY WITH NOT NULL DATE!")
+        return []
+    else:
+        valid_date = date_rows[0]["date"]
     
     for value in APP_GLOBAL_METRIC_KEYS:
         # Grab all summary records for specific app-level value
@@ -106,7 +111,7 @@ def summarize():
                 summary_values_for_specific_metric.append(row.get("data"))
 
         total = sum_total(summary_values_for_specific_metric)
-        print(app_value, total)
+        # print(app_value, total)
 
         # Construct the global summary record and append it to the list that will be returned
         global_summary = {

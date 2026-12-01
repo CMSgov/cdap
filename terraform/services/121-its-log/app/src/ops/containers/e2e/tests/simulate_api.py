@@ -10,6 +10,9 @@ import json
 from faker import Faker
 import itertools
 import uuid
+from .consolidate import test_consolidate
+from .create_etl import test_create_etl
+from .run_etl import test_run_etl
 
 fake = Faker()
 
@@ -141,6 +144,7 @@ def test_simulate_api(PARAMS, kv: KV):
         for day in range(1, days_in_month+1):
             print(f"{month:02}-{day:02}")
             the_day = datetime(2026, month, day, 0, 0, 0, 0, None)
+            # Start daily inserts
             for _ in range(random.randint(kv.get("daily_lower_bound"), kv.get("daily_upper_bound"))):
                 key = random.choice(list(generators.keys()))
                 event = generators[key]()
@@ -180,4 +184,31 @@ def test_simulate_api(PARAMS, kv: KV):
                         print("🔴 test_simulate_api:", res.text)
                         res.close()
                         sys.exit(-1)
+            # end of daily inserts
+            # Sleep so buffers flush
+            time.sleep(1.5)
+            test_consolidate(PARAMS, {
+                "consolidation_timeframe": "daily",
+                "year": 2026,
+                "month": month,
+                "day": day,
+            })
+            for script in ["app-metrics", "global-metrics"]:
+                test_create_etl(PARAMS,
+                                "starlark/" + script + ".star",
+                                {
+                                    "consolidation_timeframe": "daily",
+                                    "year": 2026,
+                                    "month": month,
+                                    "day": day,
+                                })
+            for script in ["app-metrics", "global-metrics"]:
+                PARAMS.set("TIMEOUT", 20)
+                test_run_etl(PARAMS, script, {
+                    "consolidation_timeframe": "daily",
+                    "year": 2026,
+                    "month": month,
+                    "day": day,
+                })
+                PARAMS.set("TIMEOUT", 4)
     return created

@@ -499,11 +499,11 @@ def summarize():
     # Grab the date from the event(s)
     
     if len(events) > 0:
-        print(events[0])
+        # print(events[0])
         event_date = events[0]["inserted"]
-        print("event_date:", event_date)
+        # print("event_date:", event_date)
     else:
-        print("COULD NOT GET AN EVENT DATE")
+        # print("COULD NOT GET AN EVENT DATE")
         now = time.now()
         padded_month = ("00" + str(now.month))[-2:]
         padded_day = ("00" + str(now.day))[-2:]

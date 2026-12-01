@@ -3,6 +3,7 @@ package endpoints
 import (
 	"errors"
 	"fmt"
+	"runtime"
 
 	"github.com/CMSgov/cdap/terraform/services/121-its-log/app/src/api/internal/base"
 	"github.com/CMSgov/cdap/terraform/services/121-its-log/app/src/api/internal/constants"
@@ -69,5 +70,6 @@ func RunEtl(c *gin.Context) {
 	case "csv":
 		// pass
 	}
+	runtime.GC()
 	StatusOk(c, "etl ran")
 }

@@ -42,31 +42,10 @@ def main(env, daily_lower, daily_upper, start_month, end_month):
     time.sleep(PARAMS.get("TIMEOUT"))
 
     # Consolidate everything
-    for M in range(kv.get("start_month"), kv.get("end_month")):
-        days_in_month = calendar.monthrange(2026, M)[1]
-        for D in range(1, days_in_month+1):
-            print(f"🔵 consolidating 2026-{M:02}-{D:02}")
-            test_consolidate(PARAMS, {
-                "consolidation_timeframe": "daily",
-                "year": 2026,
-                "month": M,
-                "day": D,
-            })
-            for script in ["app-metrics", "global-metrics"]:
-                test_create_etl(PARAMS,
-                                "starlark/" + script + ".star",
-                                {
-                                    "consolidation_timeframe": "daily",
-                                    "year": 2026,
-                                    "month": M,
-                                    "day": D,
-                                })
-                test_run_etl(PARAMS, script, {
-                    "consolidation_timeframe": "daily",
-                    "year": 2026,
-                    "month": M,
-                    "day": D,
-                })
+    # for M in range(kv.get("start_month"), kv.get("end_month")):
+    #     days_in_month = calendar.monthrange(2026, M)[1]
+    #     for D in range(1, days_in_month+1):
+    #         print(f"🔵 consolidating 2026-{M:02}-{D:02}")
 
     # Run a monthly consolidation
     for M in range(kv.get("start_month"), kv.get("end_month")):

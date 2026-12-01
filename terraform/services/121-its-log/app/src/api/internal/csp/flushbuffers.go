@@ -3,6 +3,7 @@ package csp
 import (
 	"context"
 	"errors"
+	"runtime"
 	"time"
 
 	"github.com/CMSgov/cdap/terraform/services/121-its-log/app/src/api/internal/types"
@@ -17,6 +18,7 @@ func FlushBuffers(ctx context.Context, ch_flush_in <-chan types.EventBuffer) {
 		if err != nil {
 			return
 		}
+		runtime.GC()
 	}
 }
 

@@ -83,10 +83,6 @@ func RunStarlark(m *metabase.Metabase, etlb RunEtlBody, row types.EtlRow) ([]typ
 				srjs[s] = data
 			}
 		}
-
-		// zap.L().Debug("starlark summary",
-		// 	zap.String("summary", fmt.Sprintf("%v", srjs)))
-
 		summaries = append(summaries, srjs)
 	}
 

@@ -52,7 +52,7 @@ func Enqueue(ctx context.Context, ch_evt_in <-chan *types.Event, ch_flush_out ch
 			// writing this buffer to the DB.
 			if is_full {
 				// DEBUG LOG
-				// log.Println("flushing full buffers")
+				zap.L().Info("flushing full buffers")
 				ch_flush_out <- event_buffers
 				event_buffers = types.NewEventBuffer(bufferLength)
 			}
