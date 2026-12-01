@@ -75,6 +75,31 @@ data "aws_iam_policy_document" "execution" {
     effect    = "Allow"
   }
 
+  # CrowdStrike Falcon CID and provisioning token, injected as container secrets at task start
+  dynamic "statement" {
+    for_each = var.enable_crowdstrike_falcon ? [1] : []
+    content {
+      sid     = "AllowCrowdStrikeFalconSSM"
+      effect  = "Allow"
+      actions = ["ssm:GetParameters"]
+      resources = [
+        data.aws_ssm_parameter.crowdstrike_cid[0].arn,
+        data.aws_ssm_parameter.crowdstrike_provisioning_token[0].arn,
+      ]
+    }
+  }
+
+  # Those parameters are encrypted with the cdap KMS key, not the app's own key
+  dynamic "statement" {
+    for_each = var.enable_crowdstrike_falcon ? [1] : []
+    content {
+      sid       = "AllowCrowdStrikeFalconKMSDecrypt"
+      effect    = "Allow"
+      actions   = ["kms:Decrypt"]
+      resources = [data.aws_kms_alias.cdap[0].target_key_arn]
+    }
+  }
+
   dynamic "statement" {
     for_each = (length(var.service_connect) > 0) ? [1] : []
     content {
