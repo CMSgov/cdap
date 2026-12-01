@@ -16,8 +16,6 @@ locals {
     "sc.${local.cluster_name}.internal.cms.gov"
   )
 
-  enable_alb_integration = var.enable_alb_integration && var.alb_configuration.listener_arn != null
-
   effective_alb_configuration = {
     for k, v in var.alb_configuration : k => merge(v, {
       target_group_protocol = coalesce(v.target_group_protocol, "HTTP")
@@ -27,6 +25,8 @@ locals {
       })
     })
   }
+
+  enable_alb_integration = var.enable_alb_integration && length(local.effective_alb_configuration) > 0
 
   proxy_upstream_port = var.enable_mtls_sidecar ? try(
     [for pm in coalesce(var.port_mappings, []) : pm.containerPort
@@ -595,7 +595,7 @@ resource "aws_lb_target_group" "this" {
 }
 
 resource "aws_lb_listener_rule" "this" {
-  for_each = var.enable_alb_integration ? var.alb_configuration : {}
+  for_each = var.enable_alb_integration ? local.effective_alb_configuration : {}
 
   listener_arn = each.value.alb_listener_arn
   priority     = each.value.alb_priority
