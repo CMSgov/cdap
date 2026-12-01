@@ -10,17 +10,17 @@ resource "aws_vpc_security_group_egress_rule" "https" {
 
 # ALB
 resource "aws_vpc_security_group_ingress_rule" "alb_to_task" {
-  count = (
+  for_each = (
     var.enable_alb_integration &&
     length(var.security_groups) == 0
-  ) ? 1 : 0
+  ) ? local.effective_alb_configuration : {}
 
   security_group_id            = aws_security_group.task[0].id
-  referenced_security_group_id = var.alb_security_group_id
-  from_port                    = local.alb_ingress_port
-  to_port                      = local.alb_ingress_port
+  referenced_security_group_id = each.value.security_group_id
+  from_port                    = local.alb_ingress_ports[each.key]
+  to_port                      = local.alb_ingress_ports[each.key]
   ip_protocol                  = "tcp"
-  description                  = "Allow ALB to reach service on port ${local.alb_ingress_port}"
+  description                  = "Allow ALB to reach service on port ${local.alb_ingress_ports[each.key]}"
 }
 
 # Datadog

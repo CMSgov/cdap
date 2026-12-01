@@ -109,7 +109,7 @@ variable "alb_security_group_id" {
     condition = !(
       var.mtls_cert_arn != null &&
       var.enable_alb_integration &&
-      var.alb_listener_arn != null &&
+      var.alb_configuration.alb_listener_arn != null &&
       var.alb_security_group_id == null
     )
     error_message = "alb_security_group_id is required when mtls_cert_arn and alb_listener_arn are both set."
@@ -270,81 +270,68 @@ variable "enable_alb_integration" {
   type        = bool
   default     = false
   description = <<-EOT
-    Enable ALB integration. Must be set to true when alb_listener_arn is provided.
+    Enable ALB integration. Must be set to true when alb_configuration is provided.
     Required as a separate flag because count on data sources and resources
     must be determinable at plan time, before the listener ARN is known.
   EOT
 }
 
-variable "alb_listener_arn" {
-  type        = string
-  default     = null
-  description = <<-EOT
-    ARN of the ALB HTTPS listener to attach a listener rule to.
-    When set, the module creates an aws_lb_target_group and aws_lb_listener_rule
-    and wires the ECS service to the ALB.
-    When null, no ALB integration is created.
-  EOT
+variable "alb_configuration" {
+  type = map(object({
+    listener_arn          = string
+    port_name             = string
+    priority              = number
+    path_patterns         = optional(list(string), ["/*"])
+    target_group_protocol = optional(string, "HTTP")
+    security_group_id     = optional(string, null)
 
-  validation {
-    condition     = !var.enable_alb_integration || var.alb_listener_arn != null
-    error_message = "alb_listener_arn is required when enable_alb_integration = true."
-  }
-}
+    health_check = optional(object({
+      path                = optional(string, "/health")
+      port                = optional(string, "traffic-port")
+      protocol            = optional(string, null)
+      matcher             = optional(string, "200-299")
+      interval            = optional(number, 30)
+      timeout             = optional(number, 5)
+      healthy_threshold   = optional(number, 2)
+      unhealthy_threshold = optional(number, 3)
+    }), {})
+  }))
 
-variable "alb_port_name" {
-  type        = string
-  default     = null
-  description = "Name of the port mapping to route ALB traffic to. Must match a name in var.port_mappings. Required when alb_listener_arn is set."
-}
-
-variable "alb_health_check" {
-  description = <<-EOT
-    Health check configuration for the ALB target group.
-
-    path                - HTTP path to probe (default: /health)
-    port                - Port to probe. Use "traffic-port" to match the target group port
-    matcher             - HTTP response codes considered healthy (default: "200-299")
-    interval            - Seconds between health checks (default: 30)
-    timeout             - Seconds before a check times out (default: 5)
-    healthy_threshold   - Consecutive successes to mark healthy (default: 2)
-    unhealthy_threshold - Consecutive failures to mark unhealthy (default: 3)
-  EOT
-  type = object({
-    path                = optional(string, "/health")
-    port                = optional(string, "traffic-port")
-    protocol            = optional(string, null)
-    matcher             = optional(string, "200-299")
-    interval            = optional(number, 30)
-    timeout             = optional(number, 5)
-    healthy_threshold   = optional(number, 2)
-    unhealthy_threshold = optional(number, 3)
-  })
   default = {}
-}
 
-variable "alb_priority" {
-  type    = number
-  default = null
+  description = <<-EOT
+    Map of ALB integrations.
+    Each entry creates an aws_lb_target_group and aws_lb_listener_rule and wires
+    one ECS service port mapping to that listener. Leave empty ({}) for no ALB
+    integration.
+
+    listener_arn           - ARN of the ALB HTTPS listener to attach a rule to
+    port_name               - Name of the entry in var.port_mappings to route to
+    priority                - Listener rule priority (1-50000), unique per entry
+    path_patterns           - Path pattern conditions for the listener rule
+    target_group_protocol - Protocol for the target group (HTTP or HTTPS)
+    health_check            - Target group health check settings
+  EOT
 
   validation {
-    condition     = var.alb_priority == null || (var.alb_priority >= 1 && var.alb_priority <= 50000)
-    error_message = "alb_priority must be between 1 and 50000."
+    condition = alltrue([
+      for k, v in var.alb_configuration : v.priority >= 1 && v.priority <= 50000
+    ])
+    error_message = "Each alb_configuration[*].priority must be between 1 and 50000."
   }
 
-  description = "Listener rule priority (1–50000). Required when alb_listener_arn is set."
-}
+  validation {
+    condition     = length(distinct([for k, v in var.alb_configuration : v.priority])) == length(var.alb_configuration)
+    error_message = "alb_configuration priorities must be unique across all entries."
+  }
 
-variable "alb_path_patterns" {
-  type        = list(string)
-  default     = ["/*"]
-  description = "Path pattern conditions for the ALB listener rule. Required when alb_listener_arn is set."
-}
-
-variable "alb_target_group_protocol" {
-  type        = string
-  default     = "HTTP"
-  description = "Protocol for the ALB target group. Use HTTPS if the container expects TLS traffic."
+  validation {
+    condition = alltrue([
+      for k, v in var.alb_configuration :
+      !(var.mtls_cert_arn != null && v.security_group_id == null)
+    ])
+    error_message = "security_group_id is required for every alb_configuration entry when mtls_cert_arn is set."
+  }
 }
 
 # reference:  https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task_definition_parameters.html#task_size
