@@ -31,9 +31,6 @@ func SetupValidators() error {
 	return nil
 }
 
-// TODO: Gin has support for this library
-// https://oneuptime.com/blog/post/2026-01-30-how-to-implement-request-validation-with-go-playground/view#custom-validators
-// We should incorporate it fully. And, improve the error messages that come back.
 func validateYMD(fl validator.FieldLevel) bool {
 	ymd := fl.Field().String()
 	// Simple check: must start with + and be 10-15 chars
