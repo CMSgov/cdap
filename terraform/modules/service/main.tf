@@ -369,7 +369,7 @@ resource "aws_ecs_task_definition" "this" {
   }
 
   dynamic "volume" {
-    for_each = var.volumes != null ? toset(var.volumes) : toset([])
+    for_each = { for v in coalesce(var.volumes, []) : v.name => v }
 
     content {
       name                = volume.value.name
@@ -391,6 +391,17 @@ resource "aws_ecs_task_definition" "this" {
           file_system_id     = efs_volume_configuration.value.file_system_id
           root_directory     = efs_volume_configuration.value.root_directory
           transit_encryption = "ENABLED"
+        }
+      }
+
+      dynamic "s3files_volume_configuration" {
+        for_each = volume.value.s3files_volume_configuration != null ? [volume.value.s3files_volume_configuration] : []
+
+        content {
+          access_point_arn        = s3files_volume_configuration.value.access_point_arn
+          file_system_arn         = s3files_volume_configuration.value.file_system_arn
+          root_directory          = s3files_volume_configuration.value.root_directory
+          transit_encryption_port = s3files_volume_configuration.value.transit_encryption_port
         }
       }
     }
