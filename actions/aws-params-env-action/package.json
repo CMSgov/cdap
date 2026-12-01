@@ -50,6 +50,8 @@
     "typescript": "~5.8.0"
   },
   "overrides": {
-    "undici": "^8.12.3"
+    "undici": "^8.12.3",
+    "glob": ">14.0.5",
+    "minimatch": ">11.0.0"
   }
 }
