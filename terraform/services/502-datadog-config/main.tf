@@ -13,7 +13,7 @@ resource "datadog_sensitive_data_scanner_group" "main" {
   filter {
     query = "*"
   }
-  is_enabled   = true
+  is_enabled   = false
   product_list = ["rum", "events", "apm"]
 
   samplings {

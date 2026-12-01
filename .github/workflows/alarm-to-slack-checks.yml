@@ -17,5 +17,5 @@ jobs:
     uses: ./.github/workflows/checks-reusable.yml
     secrets: inherit
     with:
-      source_path: terraform/services/alarm-to-slack
+      source_path: terraform/services/201-alarm-to-slack
       sonar_project_key: cdap-alarm-to-slack
