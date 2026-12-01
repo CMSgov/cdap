@@ -22,7 +22,7 @@ module "privatelink_endpoint" {
   ssm_parameter_name = "/${module.platform.app}/${module.platform.env}/privatelink-target/privatelink" # This should reference the other app and its named service being consumed 
   target_domain_name = module.acm_internal[0].internal_domain                                          # this can be constructed predictably as ${target_service}.${var.platform.env}.${target_app}.internal.cms.gov
 
-  depends_on = [module.lb] # the target side privatelink service has to exist before the consumer can set up an endpoint, no circular dependency if the principal granted access to endpoint service is broad 
+  depends_on = [module.target_lb] # the target side privatelink service has to exist before the consumer can set up an endpoint, no circular dependency if the principal granted access to endpoint service is broad 
 }
 
 # -----------------------------------------------------
@@ -86,7 +86,7 @@ module "acm_internal" {
 }
 
 
-module "lb" {
+module "target_lb" {
   count  = local.infra_enabled ? 1 : 0
   source = "../../modules/lb"
 
@@ -112,7 +112,7 @@ module "lb" {
 }
 
 # -----------------------------------------------------
-# Target service — fronted by ALB --> NLB --> PrivateLink.
+# Target service — fronted by Privatelink --> NLB --> ALB --> <target service>
 # -----------------------------------------------------
 module "service_target" {
   count                           = local.services_enabled ? 1 : 0
@@ -149,15 +149,13 @@ module "service_target" {
     { name = "http", containerPort = 8080, protocol = "tcp" }
   ]
 
-  enable_alb_integration = true
-
   alb_configuration = {
     internal = {
-      listener_arn      = module.lb[0].https_listener_arns["default"]
+      listener_arn      = module.target_lb[0].https_listener_arns["default"]
       port_name         = "http"
       priority          = 100
       path_patterns     = ["/*"]
-      security_group_id = module.lb[0].alb_security_group_id
+      security_group_id = module.target_lb[0].alb_security_group_id
       health_check = {
         path = "/health"
       }

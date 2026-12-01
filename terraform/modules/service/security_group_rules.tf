@@ -10,10 +10,7 @@ resource "aws_vpc_security_group_egress_rule" "https" {
 
 # ALB
 resource "aws_vpc_security_group_ingress_rule" "alb_to_task" {
-  for_each = (
-    var.enable_alb_integration &&
-    length(var.security_groups) == 0
-  ) ? local.effective_alb_configuration : {}
+  for_each = length(var.security_groups) == 0 ? local.effective_alb_configuration : {}
 
   security_group_id            = aws_security_group.task[0].id
   referenced_security_group_id = each.value.security_group_id

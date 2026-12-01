@@ -26,7 +26,7 @@ locals {
     })
   }
 
-  enable_alb_integration = var.enable_alb_integration && length(local.effective_alb_configuration) > 0
+  enable_alb_integration = length(local.effective_alb_configuration) > 0
 
   proxy_upstream_port = var.enable_mtls_sidecar ? try(
     [for pm in coalesce(var.port_mappings, []) : pm.containerPort
@@ -65,7 +65,7 @@ locals {
     }
   ]
 
-  alb_container_ports = local.enable_alb_integration && local.effective_alb_configuration.port_name != null ? {
+  alb_container_ports = local.effective_alb_configuration.port_name != null ? {
     for k, v in local.effective_alb_configuration : k => try(local.port_map[v.port_name], null)
   } : {}
   alb_ingress_ports = local.enable_mtls_sidecar ? {
@@ -457,7 +457,7 @@ resource "aws_ecs_service" "this" {
   }
 
   dynamic "load_balancer" {
-    for_each = local.enable_alb_integration ? local.effective_alb_configuration : {}
+    for_each = local.effective_alb_configuration
     content {
       target_group_arn = aws_lb_target_group.this[load_balancer.key].arn
       container_name   = var.service_name_override != null ? var.service_name_override : local.service_name
@@ -551,7 +551,7 @@ locals {
 }
 
 resource "aws_lb_target_group" "this" {
-  for_each    = var.enable_alb_integration ? local.effective_alb_configuration : {}
+  for_each    = local.effective_alb_configuration
   name        = local.target_group_name
   port        = local.alb_container_ports[each.key]
   protocol    = each.value.target_group_protocol
@@ -595,7 +595,7 @@ resource "aws_lb_target_group" "this" {
 }
 
 resource "aws_lb_listener_rule" "this" {
-  for_each = var.enable_alb_integration ? local.effective_alb_configuration : {}
+  for_each = local.effective_alb_configuration
 
   listener_arn = each.value.alb_listener_arn
   priority     = each.value.alb_priority
