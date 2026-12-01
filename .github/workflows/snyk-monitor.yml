@@ -92,7 +92,7 @@ jobs:
         run: |
           ./gradlew clean publishToMavenLocal -x test --write-locks
     
-      - name: Run Snyk Code
+      - name: Run snyk monitor
         env:
           PROJECT_NAME: 'Snyk monitor'
           CLI_ARGS: ${{ inputs.cli_args }}
