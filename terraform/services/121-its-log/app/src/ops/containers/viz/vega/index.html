@@ -3,18 +3,24 @@
 
 <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1"
+    />
     <title>USWDS + Tailwind</title>
-    <script type="module" src="./src/main.js"></script>
+    <script
+        type="module"
+        src="./src/main.js"
+    ></script>
     <script src="https://cdn.jsdelivr.net/npm/vega@6.4.0"></script>
     <script src="https://cdn.jsdelivr.net/npm/vega-lite@6.5.0"></script>
     <script src="https://cdn.jsdelivr.net/npm/vega-embed@7.3.0"></script>
 </head>
 
-<body class="font-source-sans">
-    <main class="mx-auto max-w-prose p-6">
-        <h1 class="text-6xl font-bold mb-4">Blue Button at a Glance</h1>
-        <div class="space-y-4">
+<body class="font-source-sans bg-gray-2">
+    <main class="mx-auto max-w-7xl py-12">
+        <h1 class="text-4xl font-bold mb-4">Blue Button at a Glance</h1>
+        <div class="grid grid-cols-12 gap-4">
             <!-- <div class="grid grid-cols-12">
                 <div class="col-span-12">
                     <div data-scope="date-picker" data-part="root" id="date-picker-1">
@@ -127,18 +133,26 @@
             </div>
  -->
 
-            <div class="grid grid-cols-12">
-                <div class="col-span-6">
-                    <div id="vis2"></div>
-                </div>
-                <div class="col-span-6">
-                    <div id="vis3"></div>
-                </div>
+            <div class="border-2 border-gray-10 rounded-lg p-4 bg-white col-span-6">
+                <div
+                    id="vis2"
+                    class="w-full h-160"
+                ></div>
             </div>
+            <div class="border-2 border-gray-10 rounded-lg p-4 bg-white col-span-6">
+                <div
+                    id="vis3"
+                    class="w-full h-160"
+                ></div>
+            </div>
+        </div>
         </div>
 
 
-        <script type="module" src="src/main.js"></script>
+        <script
+            type="module"
+            src="src/main.js"
+        ></script>
 
         <script type="module">
             import { Init, RunQuery, Cleanup } from './src/main.js';
