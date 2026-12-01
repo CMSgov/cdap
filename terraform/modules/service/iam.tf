@@ -288,6 +288,15 @@ resource "aws_iam_role_policy" "task" {
   policy = data.aws_iam_policy_document.task.json
 }
 
+locals {
+  s3files_arns = distinct(compact(flatten([
+    for v in coalesce(var.volumes, []) : [
+      v.s3files_volume_configuration.file_system_arn,
+      v.s3files_volume_configuration.access_point_arn,
+    ] if v.s3files_volume_configuration != null
+  ])))
+}
+
 data "aws_iam_policy_document" "task" {
   dynamic "statement" {
     for_each = local.enable_mtls_sidecar ? [1] : []
@@ -328,6 +337,20 @@ data "aws_iam_policy_document" "task" {
       "kms:GenerateDataKey"
     ]
     resources = [var.platform.kms_alias_primary.target_key_arn]
+  }
+
+  dynamic "statement" {
+    for_each = length(local.s3files_arns) > 0 ? [1] : []
+    content {
+      sid    = "AllowS3FilesClientAccess"
+      effect = "Allow"
+      actions = [
+        "s3files:ClientMount",
+        "s3files:ClientWrite",
+        "s3files:ClientRootAccess",
+      ]
+      resources = local.s3files_arns
+    }
   }
   # -------------------------------------------------------
   # Future: RDS IAM Authentication
