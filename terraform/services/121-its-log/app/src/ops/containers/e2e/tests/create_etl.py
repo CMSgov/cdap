@@ -1,57 +1,63 @@
-from pathlib import Path
-from .params import PARAMS
 import base64
-import requests
 import sys
+from datetime import datetime
+from pathlib import Path
+
+import requests
+
+from .dates import yyyymmdd
+from .params import PARAMS
 
 
 def get_contents(filename):
-    contents = open(filename, 'r').read()
+    contents = open(filename, "r").read()
     encoded = base64.b64encode(contents.encode("utf-8")).decode("ascii")
     if len(encoded) % 4 != 0:
         the_length = len(encoded)
         mod = the_length % 4
-        encoded = encoded + "="*mod
+        encoded = encoded + "=" * mod
     return encoded
 
 
-def create_etl(PARAMS, filename):
+def create_etl(PARAMS, filename, body):
+    now = datetime.now()
     encoded = get_contents(filename)
-
+    language = "INVALID_DEFAULT"
     if ".sql" in filename:
-        kind = "sql"
+        language = "sql"
     elif ".star" in filename:
-        kind = "starlark"
+        language = "starlark"
     else:
-        kind = "BAD_ETL_TYPE"
+        print("Bad ETL type")
+        sys.exit(-1)
 
     body = {
         "name": Path(filename).stem,
-        "kind": kind,
-        "body": encoded,
-        "date": "today"
-    }
+        "language": language,
+        "b64": encoded,
+    } | body
 
     try:
-        url = f'{PARAMS.base()}/v1/etl/create'
-        res: requests.Response = PARAMS.session().post(url,
-                                                       headers=PARAMS.headers(
-                                                           "PUPPERADMIN"),
-                                                       json=body,
-                                                       timeout=PARAMS.get("TIMEOUT"))
+        url = f"{PARAMS.base()}/v1/etl/create"
+        res: requests.Response = PARAMS.session().post(
+            url,
+            headers=PARAMS.headers("PUPPERADMIN"),
+            json=body,
+            timeout=PARAMS.get("TIMEOUT"),
+        )
         if res.status_code > 399:
             print("create_etl:", res.status_code)
             print(res.text)
             res.close()
             sys.exit(-1)
-        if res.status_code == 201:
+        if res.status_code >= 200 and res.status_code <= 299:
             return res.status_code
         res.close()
     except requests.exceptions.Timeout as e:
         print(e)
 
 
-def test_create_etl(PARAMS, filename):
+def test_create_etl(PARAMS, filename, body):
     print(f"== test_create_etl {filename}")
-    code = create_etl(PARAMS, filename)
+    code = create_etl(PARAMS, filename, body)
     print(f"🟢 test_create_etl {code}")

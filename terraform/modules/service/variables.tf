@@ -474,6 +474,12 @@ variable "volumes" {
       root_directory     = optional(string)
       transit_encryption = optional(string) # deprecated: accepted but ignored, always ENABLED
     }))
+    s3files_volume_configuration = optional(object({
+      access_point_arn        = optional(string)
+      file_system_arn         = string
+      root_directory          = optional(string)
+      transit_encryption_port = optional(number)
+    }))
     host_path = optional(string)
     name      = string
   }))
