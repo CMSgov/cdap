@@ -2,7 +2,7 @@ from .consolidate import test_consolidate
 from .create_etl import test_create_etl
 from .log_create import log_create
 from .numerical_events import test_numerical_events
-from .params import Params, PARAMS, KV
+from .params import KV, PARAMS, Params
 from .pocketchange import test_pocketchange
 from .run_etl import test_run_etl
 from .sequential_events import test_sequential_event_logging
@@ -17,7 +17,7 @@ __all__ = [
     "KV",
     "summary_read",
     "test_consolidate",
-    "test_create_etl"
+    "test_create_etl",
     "test_numerical_events",
     "test_pocketchange",
     "test_run_etl",

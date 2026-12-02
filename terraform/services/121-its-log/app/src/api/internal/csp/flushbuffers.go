@@ -12,9 +12,9 @@ import (
 )
 
 // For use in infinite contexts
-func FlushBuffers(ctx context.Context, ch_flush_in <-chan types.EventBuffer) {
+func FlushBuffers(ctx context.Context, chFlushIn <-chan types.EventBuffer) {
 	for {
-		err := FlushBuffersOnce(ctx, ch_flush_in)
+		err := FlushBuffersOnce(ctx, chFlushIn)
 		if err != nil {
 			return
 		}
@@ -22,7 +22,7 @@ func FlushBuffers(ctx context.Context, ch_flush_in <-chan types.EventBuffer) {
 	}
 }
 
-func FlushBuffersOnce(ctx context.Context, ch_flush_in <-chan types.EventBuffer) error {
+func FlushBuffersOnce(ctx context.Context, chFlushIn <-chan types.EventBuffer) error {
 	var eventBuffer types.EventBuffer
 
 	// Handle context via cancelation
@@ -30,7 +30,7 @@ func FlushBuffersOnce(ctx context.Context, ch_flush_in <-chan types.EventBuffer)
 	case <-ctx.Done():
 		zap.L().Info("exiting FlushBuffersOnce via context cancellation")
 		return errors.New("exiting via context")
-	case eventBuffer = <-ch_flush_in:
+	case eventBuffer = <-chFlushIn:
 		// Do nothing
 	}
 
