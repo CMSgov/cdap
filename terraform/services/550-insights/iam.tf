@@ -62,8 +62,8 @@ data "aws_iam_policy_document" "aurora_export_kms" {
     resources = ["*"]
   }
 
-  # External writers: genuinely different AWS accounts (e.g. bfd-legacy for
-  # BB)
+  # External writers: genuinely different AWS accounts (e.g. bfd-legacy and
+  # bb-prod for BB). One statement per app covering all of its writer roles.
   dynamic "statement" {
     for_each = local.external_writers
     content {
@@ -71,7 +71,8 @@ data "aws_iam_policy_document" "aurora_export_kms" {
       principals {
         type = "AWS"
         identifiers = [
-          data.aws_ssm_parameter.external_writer_role[statement.value.external_role_path].value
+          for w in statement.value.external_writers :
+          data.aws_ssm_parameter.external_writer_role[w.role_path].value
         ]
       }
       actions = [

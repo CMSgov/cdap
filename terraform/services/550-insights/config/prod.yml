@@ -8,6 +8,10 @@ insights_exports:
     envs: [prod]
   bb:
     envs: [prod]
-    external_writer:
-      account_ssm_path: "external/bfd-legacy/sensitive/aws_account_id"
-      role_ssm_path: "external/bfd-legacy/sensitive/insights/lambda_role_arn"
+    external_writers:
+      # BFD legacy pipeline, remove once the migration to bb-prod is complete
+      - account_ssm_path: "external/bfd-legacy/sensitive/aws_account_id"
+        role_ssm_path: "external/bfd-legacy/sensitive/insights/lambda_role_arn"
+      # BB prod pipeline (bb-prod-insights-weekly-tables role)
+      - account_ssm_path: "external/bb/sensitive/aws_account_id"
+        role_ssm_path: "external/bb/sensitive/insights/weekly_tables_role_arn"
