@@ -215,7 +215,7 @@ locals {
     ) : var.mount_points
     linuxParameters = var.enable_crowdstrike_falcon ? { capabilities = { add = ["SYS_PTRACE"] } } : null
     # SUCCESS (exit 0), not COMPLETE: the app never starts if the sensor setup failed (fail closed).
-    dependsOn       = var.enable_crowdstrike_falcon ? [{ containerName = local.falcon_init_name, condition = "SUCCESS" }] : null
+    dependsOn = var.enable_crowdstrike_falcon ? [{ containerName = local.falcon_init_name, condition = "SUCCESS" }] : null
     secrets = concat(local.app_container.secrets, var.enable_crowdstrike_falcon ? [
       { name = local.falcon_env_cid, valueFrom = data.aws_ssm_parameter.crowdstrike_cid[0].arn },
       { name = local.falcon_env_token, valueFrom = data.aws_ssm_parameter.crowdstrike_provisioning_token[0].arn },
