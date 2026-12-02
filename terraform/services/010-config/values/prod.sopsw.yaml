@@ -1,5 +1,6 @@
 /cdap/${env}/external/bb/sensitive/aws_account_id: ENC[AES256_GCM,data:zVSb+yiqyydsszMn,iv:tmuzm8FY0DjiaUsyMqPnsDU/i0MCo6Nh8XElmvfidsI=,tag:GHG+ngh526ZT2jNnFyY6xQ==,type:int]
 /cdap/${env}/external/bfd-legacy/sensitive/insights/lambda_role_arn: ENC[AES256_GCM,data:eTYVsreWR9ZX9hgBrqDhPQT8l2HRWdsHCEIPJWQcNHrmiQOzaGHsgfcwUDs3r/Vh6LOypm+TMDX9kQ3kXbZ9ZMNJEtB2smIDpVb82vJPWtj7mlSRrI5TpBNq49afqMYvUA==,iv:BUlfrH/7me2qFjikpmZWq1AZrkPddGCQz0YqlhYDwyo=,tag:UTo0wWzNiA+NoVVRslUbYQ==,type:str]
+/cdap/${env}/external/bb/sensitive/insights/weekly_tables_role_arn: ENC[AES256_GCM,data:gA21EOZrOgm94CJPR8sleKm3urSGor53BsPfHasb19+Ql7jwk9V5FOmbjOMEYeOu/I/zVXd9xav7m5N7SSXRj14w+tdS+2mznpdYgH6F9uVU09dEar0=,iv:aSremMlJgmCrCnUj9XSmZA6OSvcdwj7XrKbS41OyxnA=,tag:9TQfUlk7FEUfEg4wcH6Kng==,type:str]
 /cdap/${env}/external/bfd/sensitive/aws_account_id: ENC[AES256_GCM,data:Rdiz2fsHLRPYvqU2,iv:kAYpgfFk8Bsa5oJVjzaMujzIOUcnlwP97aB7NUqu+sQ=,tag:cfHRNT25KcxJ52Q8RHV3Ew==,type:int]
 /cdap/${env}/external/bfd-legacy/sensitive/aws_account_id: ENC[AES256_GCM,data:/sxCF3sf5dFlTg7n,iv:d2MTjdD6O9KFGAv+vqeXErvyv/nIFULB0yFTv5iGIvM=,tag:aPNd/FZ8VBy8pFtI/uxufw==,type:int]
 /cdap/${env}/external/dasg_insights/sensitive/aws_account_id: ENC[AES256_GCM,data:8SbF5dFD0pxIN7ZB,iv:06ncSCNzTIq9Z9G2zYqtvbzpqKnUjc0B0Rk8yV/tuls=,tag:JRNYTUwGSJF+uTRU6ZPmzQ==,type:int]
