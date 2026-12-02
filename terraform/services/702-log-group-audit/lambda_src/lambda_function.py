@@ -273,7 +273,7 @@ def write_results(grouped, run_date, generated_at):
     partition plus an account-wide summary.
     """
     s3 = get_client('s3')
-    bucket = os.environ['RESULTS_BUCKET']
+    bucket = os.environ['LOG_GROUP_AUDIT_BUCKET']
     prefix = os.environ.get('RESULTS_PREFIX', 'results/')
     account_env = os.environ['ENV']
 
@@ -333,7 +333,7 @@ def publish_findings(grouped, run_date, generated_at):
     """
     notify_apps = get_notification_apps()
     topic_arn = os.environ['SNS_TOPIC_ARN']
-    bucket = os.environ['RESULTS_BUCKET']
+    bucket = os.environ['LOG_GROUP_AUDIT_BUCKET']
     prefix = os.environ.get('RESULTS_PREFIX', 'results/')
     region = os.environ.get('AWS_REGION', 'us-east-1')
 
@@ -375,7 +375,7 @@ def handle_liveness_event():
     Firehose ARN parameter is readable. Raises RuntimeError on failure, which
     surfaces as a function error and fails the Tofu apply.
     """
-    missing = [var for var in ('ENV', 'RESULTS_BUCKET', 'SNS_TOPIC_ARN',
+    missing = [var for var in ('ENV', 'LOG_GROUP_AUDIT_BUCKET', 'SNS_TOPIC_ARN',
                                'FIREHOSE_ARN_SSM_PARAM')
                if not os.environ.get(var)]
     if missing:

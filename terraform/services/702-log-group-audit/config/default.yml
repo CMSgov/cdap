@@ -7,6 +7,7 @@ audit:
   # Apps whose findings alerts are published to Slack. Remove the key to
   # alert every team, set [] to alert none. The audit always runs and writes
   # full results to S3, and suppressed alerts are logged. <env>.yml overrides this value.
+  
   # notification_apps: ["cdap"]
 
   # Exact log group names exempt from the audit. Entries accumulate across

@@ -1,32 +1,4 @@
 locals {
-  default_config  = yamldecode(file("${path.module}/config/default.yml"))
-  env_config_file = "${path.module}/config/${var.env}.yml"
-  env_config      = fileexists(local.env_config_file) ? yamldecode(file(local.env_config_file)) : {}
-
-  default_audit = try(local.default_config.audit, {})
-  env_audit     = try(local.env_config.audit, {})
-
-  # exceptions accumulate across default and env, deduplicated
-  exceptions = distinct(concat(
-    try(local.default_audit.exceptions, []),
-    try(local.env_audit.exceptions, [])
-  ))
-
-  # name prefixes excluded from the audit entirely, accumulated the same way
-  exception_prefixes = distinct(concat(
-    try(local.default_audit.exception_prefixes, []),
-    try(local.env_audit.exception_prefixes, [])
-  ))
-
-  # Apps whose findings alerts are published to the alarm topic. null (key
-  # absent in yml) alerts every app, [] alerts none. The audit always runs
-  # and writes results to S3. env.yml wins over default.yml.
-  notification_apps = try(
-    local.env_audit.notification_apps,
-    local.default_audit.notification_apps,
-    null
-  )
-
   # CDAP SSM namespace, derived from the platform module
   ssm_prefix = "/${module.platform.app}/${module.platform.env}"
 
@@ -41,7 +13,7 @@ data "aws_ssm_parameter" "alarms_topic_arn" {
   name = "${local.ssm_prefix}/cdap-alarm-topic/nonsensitive/alarms-topic-arn"
 }
 
-module "results_bucket" {
+module "log_group_audit_bucket" {
   # Results are point-in-time snapshots regenerated weekly
   source = "../../modules/bucket"
 
@@ -90,7 +62,7 @@ module "log_group_audit_function" {
     EXCEPTIONS             = jsonencode(local.exceptions)
     EXCEPTION_PREFIXES     = jsonencode(local.exception_prefixes)
     NOTIFICATION_APPS      = jsonencode(local.notification_apps)
-    RESULTS_BUCKET         = module.results_bucket.id
+    log_group_audit_bucket = module.log_group_audit_bucket.id
     RESULTS_PREFIX         = local.results_prefix
     SNS_TOPIC_ARN          = data.aws_ssm_parameter.alarms_topic_arn.value
     FIREHOSE_ARN_SSM_PARAM = local.firehose_arn_ssm_param

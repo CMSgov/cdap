@@ -137,9 +137,9 @@ No requirements.
 
 | Name | Source | Version |
 | ---- | ------ | ------- |
+| <a name="module_log_group_audit_bucket"></a> [log\_group\_audit\_bucket](#module\_log\_group\_audit\_bucket) | ../../modules/bucket | n/a |
 | <a name="module_log_group_audit_function"></a> [log\_group\_audit\_function](#module\_log\_group\_audit\_function) | ../../modules/function | n/a |
 | <a name="module_platform"></a> [platform](#module\_platform) | ../../modules/platform | n/a |
-| <a name="module_results_bucket"></a> [results\_bucket](#module\_results\_bucket) | ../../modules/bucket | n/a |
 
 <!--WARNING: GENERATED CONTENT with terraform-docs, e.g.
      'terraform-docs --config "$(git rev-parse --show-toplevel)/.terraform-docs.yml" .'
@@ -166,5 +166,5 @@ No requirements.
 | Name | Description |
 | ---- | ----------- |
 | <a name="output_function_name"></a> [function\_name](#output\_function\_name) | Name of the log group audit Lambda function |
-| <a name="output_results_bucket"></a> [results\_bucket](#output\_results\_bucket) | Bucket holding audit results, partitioned by app and env |
+| <a name="output_log_group_audit_bucket"></a> [log\_group\_audit\_bucket](#output\_log\_group\_audit\_bucket) | Bucket holding audit results, partitioned by app and env |
 <!-- END_TF_DOCS -->

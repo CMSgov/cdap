@@ -19,7 +19,7 @@ data "aws_iam_policy_document" "results_write" {
   statement {
     sid       = "ResultsWrite"
     actions   = ["s3:PutObject"]
-    resources = ["${module.results_bucket.arn}/${local.results_prefix}*"]
+    resources = ["${module.log_group_audit_bucket.arn}/${local.results_prefix}*"]
   }
 }
 

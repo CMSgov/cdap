@@ -16,7 +16,7 @@ FIREHOSE_ARN = 'arn:aws:firehose:us-east-1:123456789012:deliverystream/shared-te
 TOPIC_ARN = 'arn:aws:sns:us-east-1:123456789012:cdap-test-cdap-alarms'
 BASE_ENV = {
     'ENV': 'test',
-    'RESULTS_BUCKET': 'cdap-test-log-group-audit',
+    'LOG_GROUP_AUDIT_BUCKET': 'cdap-test-log-group-audit',
     'RESULTS_PREFIX': 'results/',
     'SNS_TOPIC_ARN': TOPIC_ARN,
     'FIREHOSE_ARN_SSM_PARAM': '/cdap/test/common/nonsensitive/log-retention/firehose-arn',
@@ -368,8 +368,8 @@ def test_liveness_check_passes():
 
 
 def test_liveness_check_fails_on_missing_env():
-    with patch.dict(os.environ, {'RESULTS_BUCKET': ''}):
-        with pytest.raises(RuntimeError, match='RESULTS_BUCKET'):
+    with patch.dict(os.environ, {'LOG_GROUP_AUDIT_BUCKET': ''}):
+        with pytest.raises(RuntimeError, match='LOG_GROUP_AUDIT_BUCKET'):
             lambda_function.lambda_handler({'RequestType': 'LivenessCheck'}, None)
 
 

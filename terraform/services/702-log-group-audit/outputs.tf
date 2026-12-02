@@ -3,7 +3,7 @@ output "function_name" {
   value       = module.log_group_audit_function.name
 }
 
-output "results_bucket" {
+output "log_group_audit_bucket" {
   description = "Bucket holding audit results, partitioned by app and env"
-  value       = module.results_bucket.id
+  value       = module.log_group_audit_bucket.id
 }
