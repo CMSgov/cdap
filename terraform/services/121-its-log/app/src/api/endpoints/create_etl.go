@@ -36,7 +36,7 @@ func CreateEtl(c *gin.Context) {
 		return
 	}
 
-	//FIXME: CROSS FIELD VALIDATION
+	// We want cross-field validation here instead of this case statement.
 	switch body.ConsolidationTimeframe {
 	case "daily":
 		if body.Year == 0 || body.Month == 0 || body.Day == 0 {

@@ -29,13 +29,6 @@ func Consolidate(c *gin.Context) {
 		return
 	}
 
-	// FIXME: this could be at the Gin framework level.
-	// validate := setupValidators()
-	// if err := validate.Struct(body); err != nil {
-	// 	BadRequest(c, err, "json does not validate")
-	// 	return
-	// }
-
 	app := types.App{
 		AppId: base.GetOrPanic(c, constants.ITSLOG_APPID),
 		KeyId: base.GetOrPanic(c, constants.ITSLOG_KEYID),

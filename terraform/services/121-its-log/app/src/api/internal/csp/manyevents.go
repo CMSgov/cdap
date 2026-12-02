@@ -9,6 +9,8 @@ import (
 	"go.uber.org/zap"
 )
 
+const GO_DATE_FORMAT string = "2006-01-02"
+
 func getDb(app types.App, ymd string) (*metabase.Metabase, error) {
 	id, err := metabase.NewInstanceDatabase(&metabase.InstanceParams{
 		App:      app,
@@ -26,9 +28,43 @@ func getDb(app types.App, ymd string) (*metabase.Metabase, error) {
 	return id, nil
 }
 
+func firstDateAppearance(app types.App, e *types.Event, id *metabase.Metabase) (*metabase.Metabase, error) {
+	if id == nil {
+		// Don't assign to `id` until we know there was no error.
+		db, err := getDb(app, e.Timestamp.Format(GO_DATE_FORMAT))
+		if err != nil {
+			return nil, err
+		}
+		id = db
+		id.Lock("ManyEvents")
+	}
+	return id, nil
+}
+
+func differentDateAppearance(app types.App, e *types.Event, id *metabase.Metabase) (*metabase.Metabase, time.Time, error) {
+	if id != nil {
+		id.Unlock("ManyEvents")
+		id.Flush()
+		id.Close()
+	}
+	currentTimestamp := e.Timestamp
+	// Don't assign to `id` until we know there was no error.
+	db, err := getDb(app, e.Timestamp.Format(GO_DATE_FORMAT))
+	if err != nil {
+		return nil, time.Now(), err
+	}
+	id = db
+	id.Lock("ManyEvents")
+
+	return id, currentTimestamp, nil
+}
+
 func ManyEvents(events []*types.Event) (int64, error) {
 	counter := int64(0)
 	var app types.App
+	var id *metabase.Metabase
+	var currentTimestamp time.Time
+
 	if len(events) > 0 {
 		app = types.App{
 			AppId: events[0].AppId,
@@ -37,10 +73,6 @@ func ManyEvents(events []*types.Event) (int64, error) {
 	} else {
 		return 0, nil
 	}
-
-	var id *metabase.Metabase
-	var err error
-	var currentTimestamp time.Time
 
 	for _, e := range events {
 		if e != nil {
@@ -52,31 +84,22 @@ func ManyEvents(events []*types.Event) (int64, error) {
 
 			// But, it might be an event that had a date set.
 			// Is it the same as the last event we saw? If so, do nothing.
-			if e.Timestamp.Format("2006-01-02") == currentTimestamp.Format("2006-01-02") {
-				// zap.L().Debug("FOUND SAME DATE", zap.String("date", e.Timestamp.Format("2006-01-02")))
+			if e.Timestamp.Format(GO_DATE_FORMAT) == currentTimestamp.Format(GO_DATE_FORMAT) {
 				// This might be the first time we've seen this date, though.
-				if id == nil {
-					id, err = getDb(app, e.Timestamp.Format("2006-01-02"))
-					if err != nil {
-						return -1, err
-					}
-					id.Lock("ManyEvents")
-				}
-			} else {
-				// We found an event with a different date.
-				// Close the currently open DB, open a new one for that date.
-				if id != nil {
-					id.Unlock("ManyEvents")
-					id.Flush()
-					id.Close()
-				}
-				currentTimestamp = e.Timestamp
-				// zap.L().Debug("FOUND NEW DATE", zap.String("date", e.Timestamp.Format("2006-01-02")))
-				id, err = getDb(app, e.Timestamp.Format("2006-01-02"))
+				db, err := firstDateAppearance(app, e, id)
 				if err != nil {
 					return -1, err
 				}
-				id.Lock("ManyEvents")
+				id = db
+			} else {
+				// We found an event with a different date.
+				// Close the currently open DB, open a new one for that date.
+				db, ts, err := differentDateAppearance(app, e, id)
+				if err != nil {
+					return -1, err
+				}
+				id = db
+				currentTimestamp = ts
 			}
 
 			_, err := metabase.ExecNoLock(id,

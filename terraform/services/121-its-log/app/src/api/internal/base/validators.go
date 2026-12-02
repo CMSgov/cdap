@@ -45,9 +45,6 @@ func validateYMD(fl validator.FieldLevel) bool {
 // Returns true if everything is fine.
 func CheckSqlIsClean(decoded string) bool {
 	lowered := strings.ToLower(string(decoded))
-	// FIXME
-	// We need a cross-field validator. (This is doable.)
-	// If it is starlark, don't do this.
 	if strings.Contains(lowered, "def summarize()") {
 		return true
 	}

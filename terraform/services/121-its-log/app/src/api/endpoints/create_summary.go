@@ -29,7 +29,7 @@ func SummaryCreate(c *gin.Context) {
 		BadRequest(c, err, "JSON did not bind")
 		return
 	}
-	//FIXME: CROSS FIELD VALIDATION
+
 	switch body.ConsolidationTimeframe {
 	case "daily":
 		if body.Year == 0 || body.Month == 0 || body.Day == 0 {

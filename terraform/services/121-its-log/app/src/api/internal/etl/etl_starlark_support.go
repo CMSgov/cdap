@@ -67,7 +67,6 @@ func GolangToStarlark(data any) (starlark.Value, error) {
 		// Starlark does not have a native time type, so it will
 		// have to become a string. There is a time module that Starlark
 		// developers can use to turn this string back into an object.
-		// FIXME: We could also go to a dictionary, with fields for year, month, etc.
 		return starlark.String(data.Format(time.RFC3339)), nil
 	case []any:
 		sl, err := golangSliceToStarlark(data)
