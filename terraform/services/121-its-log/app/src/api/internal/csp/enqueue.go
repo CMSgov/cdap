@@ -27,8 +27,8 @@ import (
 	"go.uber.org/zap"
 )
 
-func Enqueue(ctx context.Context, ch_evt_in <-chan *types.Event, ch_flush_out chan<- types.EventBuffer, bufferLength int, timeout int) {
-	event_buffers := types.NewEventBuffer(bufferLength)
+func Enqueue(ctx context.Context, chEvtIn <-chan *types.Event, chFlushOut chan<- types.EventBuffer, bufferLength int, timeout int) {
+	eventBuffers := types.NewEventBuffer(bufferLength)
 	timeoutDuration := time.Duration(timeout) * time.Second
 	timer := time.NewTimer(timeoutDuration)
 	defer timer.Stop()
@@ -40,8 +40,8 @@ func Enqueue(ctx context.Context, ch_evt_in <-chan *types.Event, ch_flush_out ch
 			// infinite loop early. A context lets us do that.
 			zap.L().Info("canceling Enqueue via context cancellation")
 			return
-		case e := <-ch_evt_in:
-			is_full := event_buffers.AddEvent(e)
+		case e := <-chEvtIn:
+			isFull := eventBuffers.AddEvent(e)
 			// We reset the timer here because we're "live" and getting
 			// events in less than timeoutDuration seconds. So, let's not flush
 			// yet. Flushing the buffer too frequently leads to bad performance
@@ -50,11 +50,11 @@ func Enqueue(ctx context.Context, ch_evt_in <-chan *types.Event, ch_flush_out ch
 			// If the buffer is full, we should flush and create a new buffer.
 			// This lets us keep grabbing events from the API handler while we are
 			// writing this buffer to the DB.
-			if is_full {
+			if isFull {
 				// DEBUG LOG
 				zap.L().Info("flushing full buffers")
-				ch_flush_out <- event_buffers
-				event_buffers = types.NewEventBuffer(bufferLength)
+				chFlushOut <- eventBuffers
+				eventBuffers = types.NewEventBuffer(bufferLength)
 			}
 		case <-timer.C:
 			// This will flush once at startup, because the timer fires.
@@ -62,9 +62,9 @@ func Enqueue(ctx context.Context, ch_evt_in <-chan *types.Event, ch_flush_out ch
 			// DEBUG LOG
 			// log.Printf("Enqueue: flushing stale buffers\n")
 			// Send the structure out for writing
-			ch_flush_out <- event_buffers
+			chFlushOut <- eventBuffers
 			// Allocate a new structure here in this process
-			event_buffers = types.NewEventBuffer(bufferLength)
+			eventBuffers = types.NewEventBuffer(bufferLength)
 			// Do not reset the timer here. Only reset if
 			// new events come through, and they might need to
 			// be flushed before the buffer is full.

@@ -1,5 +1,6 @@
-import requests
 import json
+
+import requests
 
 
 class Params:
@@ -14,12 +15,10 @@ class Params:
         self.params["session"] = requests.Session()
 
     def base(self):
-        return f'http://{self.params["ITSLOG_SERVE_HOST"]}:{self.params["ITSLOG_SERVE_PORT"]}'
+        return f"http://{self.params['ITSLOG_SERVE_HOST']}:{self.params['ITSLOG_SERVE_PORT']}"
 
     def headers(self, type):
-        return {
-            "x-api-key": self.params[f"ITSLOG_APIKEY_{type}"]["key"]
-        }
+        return {"x-api-key": self.params[f"ITSLOG_APIKEY_{type}"]["key"]}
 
     def session(self):
         return self.params["session"]

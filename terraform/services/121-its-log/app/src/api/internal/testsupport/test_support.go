@@ -70,10 +70,10 @@ func SetupTestEnv(t *testing.T, location TestStorageLocation) {
 		os.Setenv("ITSLOG_STORAGE_PATH", path.Join(tmpDir, "data"))
 		os.Setenv("ITSLOG_ARCHIVE_PATH", path.Join(tmpDir, "archive"))
 	case TestStorageHomeDirectory:
-		storage_path := path.Join(os.Getenv("HOME"), ".its-log", "unit-test", "data")
-		archive_path := path.Join(os.Getenv("HOME"), ".its-log", "unit-test", "archive")
-		os.Setenv("ITSLOG_STORAGE_PATH", storage_path)
-		os.Setenv("ITSLOG_ARCHIVE_PATH", archive_path)
+		storagePath := path.Join(os.Getenv("HOME"), ".its-log", "unit-test", "data")
+		archivePath := path.Join(os.Getenv("HOME"), ".its-log", "unit-test", "archive")
+		os.Setenv("ITSLOG_STORAGE_PATH", storagePath)
+		os.Setenv("ITSLOG_ARCHIVE_PATH", archivePath)
 	default:
 		panic("invalid test storage location")
 	}

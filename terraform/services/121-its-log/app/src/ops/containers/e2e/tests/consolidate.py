@@ -1,21 +1,24 @@
-from pathlib import Path
-from .params import PARAMS
-import requests
 import sys
-from .dates import yyyymmdd
 from datetime import datetime
+from pathlib import Path
+
+import requests
+
+from .dates import yyyymmdd
+from .params import PARAMS
 
 
 def consolidate(PARAMS, body={}):
     now = datetime.now()
 
     try:
-        url = f'{PARAMS.base()}/v1/consolidate'
-        res: requests.Response = PARAMS.session().post(url,
-                                                       headers=PARAMS.headers(
-                                                           "PUPPERADMIN"),
-                                                       json=body,
-                                                       timeout=PARAMS.get("TIMEOUT"))
+        url = f"{PARAMS.base()}/v1/consolidate"
+        res: requests.Response = PARAMS.session().post(
+            url,
+            headers=PARAMS.headers("PUPPERADMIN"),
+            json=body,
+            timeout=PARAMS.get("TIMEOUT"),
+        )
         if res.status_code > 399:
             print("consolidate:", res.status_code)
             print(res.text)
@@ -26,7 +29,7 @@ def consolidate(PARAMS, body={}):
             res.close()
             return res.status_code
         res.close()
-    except requests.exceptions.Timeout as e:
+    except requests.exceptions.Timeout:
         print("🔴 consolidate timed out")
         return 408
 
