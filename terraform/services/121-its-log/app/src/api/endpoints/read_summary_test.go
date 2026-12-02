@@ -12,6 +12,7 @@ import (
 	"github.com/CMSgov/cdap/terraform/services/121-its-log/app/src/api/internal/metabase"
 	"github.com/CMSgov/cdap/terraform/services/121-its-log/app/src/api/internal/testsupport"
 	"github.com/CMSgov/cdap/terraform/services/121-its-log/app/src/api/internal/types"
+	"github.com/gin-gonic/gin"
 	"github.com/stretchr/testify/assert"
 	"go.uber.org/goleak"
 )
@@ -112,24 +113,11 @@ var srts = []struct {
 	},
 }
 
-func TestSummaryRead(t *testing.T) {
-	defer goleak.VerifyNone(t)
-
-	testsupport.SetupTestEnv(t, testsupport.TestStorageHomeDirectory)
-	engine, cancels := testsupport.SetupTestRouter(t, SetupRouter)
-	for _, cancel := range cancels {
-		defer cancel()
-	}
-
-	// Create some test DBs
-	app := types.App{
-		AppId: "pupper",
-		KeyId: "pupper_create_key_123",
-	}
+func createTestDb(t *testing.T, app types.App) {
 	// Cleanup from other tests
 	err := testsupport.CleanupTestDirectory("storage.path", app.AppId)
 	if err != nil {
-		t.Error(err)
+		t.Error(app, err)
 	}
 	testsupport.CleanupTestDirectory("archive.path", app.AppId)
 	if err != nil {
@@ -146,6 +134,9 @@ func TestSummaryRead(t *testing.T) {
 		t.Error(err)
 	}
 
+}
+
+func createSummaries(t *testing.T, engine *gin.Engine) {
 	// First, run the table from the create_summary_test.
 	// This inserts summaries that can be read back.
 	for _, tt := range scts {
@@ -154,6 +145,23 @@ func TestSummaryRead(t *testing.T) {
 			t.Error("post failed")
 		}
 	}
+}
+
+func TestSummaryRead(t *testing.T) {
+	defer goleak.VerifyNone(t)
+	// Create some test DBs
+	app := types.App{
+		AppId: "pupper",
+		KeyId: "pupper_create_key_123",
+	}
+	createTestDb(t, app)
+
+	testsupport.SetupTestEnv(t, testsupport.TestStorageHomeDirectory)
+	engine, cancels := testsupport.SetupTestRouter(t, SetupRouter)
+	for _, cancel := range cancels {
+		defer cancel()
+	}
+	createSummaries(t, engine)
 
 	for _, tt := range srts {
 		res, w := testsupport.TestPost(t, engine, tt.key, tt.path, tt.data, tt.status)

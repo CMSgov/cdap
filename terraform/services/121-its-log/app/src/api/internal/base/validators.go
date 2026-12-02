@@ -16,7 +16,7 @@ var validators = []struct {
 	validator validator.Func
 }{
 	{"validateYMD", validateYMD},
-	{"validateB64SQL", validateB64sql},
+	{"validateB64", validateB64},
 	{"validateArrString", validateArrString},
 }
 
@@ -45,10 +45,7 @@ func validateYMD(fl validator.FieldLevel) bool {
 // Returns true if everything is fine.
 func CheckSqlIsClean(decoded string) bool {
 	lowered := strings.ToLower(string(decoded))
-	if strings.Contains(lowered, "def summarize()") {
-		return true
-	}
-	// And, for fun: let's make sure the words "delete" or "update"
+	// Let's make sure the words "delete" or "update"
 	// do not appear anywhere in this ETL. We don't want ETLs to be able to
 	// delete data.
 	for _, notAllowed := range []string{"insert", "delete", "update"} {
@@ -61,15 +58,25 @@ func CheckSqlIsClean(decoded string) bool {
 	}
 	return true
 }
-func validateB64sql(fl validator.FieldLevel) bool {
+
+func CheckB64SqlIsClean(encoded string) bool {
+	decoded, err := base64.StdEncoding.DecodeString(encoded)
+	if err != nil {
+		zap.L().Info("validateB64: could not decode", zap.String("b64", encoded))
+		return false
+	}
+	return CheckSqlIsClean(string(decoded))
+}
+
+func validateB64(fl validator.FieldLevel) bool {
 	b64 := fl.Field().String()
 	// Lets try and Base64 decode the string, to make sure it is good.
-	decoded, err := base64.StdEncoding.DecodeString(b64)
+	_, err := base64.StdEncoding.DecodeString(b64)
 	if err != nil {
 		zap.L().Info("validateB64: could not decode", zap.String("b64", b64))
 		return false
 	}
-	return CheckSqlIsClean(string(decoded))
+	return true
 }
 
 func validateArrString(fl validator.FieldLevel) bool {

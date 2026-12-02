@@ -16,7 +16,7 @@ import (
 )
 
 type CreateETLPostBody struct {
-	B64                    string `json:"b64" binding:"required,validateB64SQL"`
+	B64                    string `json:"b64" binding:"required,validateB64"`
 	ConsolidationTimeframe string `json:"consolidation_timeframe" binding:"required,oneof=daily monthly yearly full"`
 	Language               string `json:"language" binding:"required,oneof=sql starlark"`
 	Name                   string `json:"name" binding:"required"`
@@ -41,14 +41,17 @@ func CreateEtl(c *gin.Context) {
 	case "daily":
 		if body.Year == 0 || body.Month == 0 || body.Day == 0 {
 			BadRequest(c, errors.New("missing data"), "must have year/month/day")
+			return
 		}
 	case "monthly":
 		if body.Year == 0 || body.Month == 0 {
 			BadRequest(c, errors.New("missing data"), "must have year/month")
+			return
 		}
 	case "yearly":
 		if body.Year == 0 {
 			BadRequest(c, errors.New("missing data"), "must have year")
+			return
 		}
 	}
 
@@ -60,6 +63,15 @@ func CreateEtl(c *gin.Context) {
 
 	// And, pad it. DuckDB is very particular about its Base64 values.
 	etl := padToMod4(body.B64)
+	// If this is SQL, make sure it is clean.
+	if body.Language == "sql" {
+		isClean := base.CheckB64SqlIsClean(etl)
+		if !isClean {
+			BadRequest(c, errors.New("SQL contains INSERT, UPDATE, or DELETE"), "cannot modify DB in ETLs")
+			return
+		}
+	}
+
 	mp, err := getSummaryDbSetupParams(app, body.ConsolidationTimeframe, body.Year, body.Month, body.Day)
 	if err != nil {
 		BadRequest(c, err, "cannot set up database params")

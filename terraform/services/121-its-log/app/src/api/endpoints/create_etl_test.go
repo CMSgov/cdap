@@ -20,10 +20,10 @@ var cett = []struct {
 	status int
 	pass   bool
 }{
+	{"admin", "reject this", "insert into summary reject for keyword", http.StatusBadRequest, false},
 	{"admin", "sentinel", "select * from event", http.StatusOK, true},
 	{"admin", "sentinel", "replace in place", http.StatusOK, true},
 	{"admin", "space in name", "not sql but it does not matter", http.StatusOK, true},
-	{"admin", "reject this", "insert into summary reject for keyword", http.StatusBadRequest, false},
 	{"admin", "reject this 2", "update into summary reject for keyword", http.StatusBadRequest, false},
 	{"admin", "reject this 3", "delete from summary reject for keyword", http.StatusBadRequest, false},
 	{"log", "sentinel", "select * from event reject wrong key", http.StatusUnauthorized, false},

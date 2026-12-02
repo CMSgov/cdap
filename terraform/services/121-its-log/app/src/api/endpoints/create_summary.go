@@ -34,14 +34,17 @@ func SummaryCreate(c *gin.Context) {
 	case "daily":
 		if body.Year == 0 || body.Month == 0 || body.Day == 0 {
 			BadRequest(c, errors.New("missing data"), "must have year/month/day")
+			return
 		}
 	case "monthly":
 		if body.Year == 0 || body.Month == 0 {
 			BadRequest(c, errors.New("missing data"), "must have year/month")
+			return
 		}
 	case "yearly":
 		if body.Year == 0 {
 			BadRequest(c, errors.New("missing data"), "must have year")
+			return
 		}
 	}
 
