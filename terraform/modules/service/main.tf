@@ -160,8 +160,9 @@ locals {
   falcon_env_cid   = "FALCONCTL_OPT_CID"
   falcon_env_token = "FALCONCTL_OPT_PROVISIONING_TOKEN"
   falcon_env_tags  = "FALCONCTL_OPT_TAGS"
-  # Sensor tags requested by CMS: <application>,<environment>,<cluster>
-  falcon_tags = "${var.platform.app},${var.platform.env},${local.cluster_name}"
+  # Sensor tags: CMS requires <application>,<environment>,<cluster>; we add <service>
+  # (api, worker, ...) so hosts can be grouped per service in the CrowdStrike console.
+  falcon_tags = "${var.platform.app},${var.platform.env},${local.cluster_name},${local.service_name}"
 
   # Dynamic-loader prefix that starts the sensor before the app's own entrypoint, per CPU architecture.
   # Copied from the utility's output. ARM64 is null until captured from an ARM64 run
@@ -173,7 +174,12 @@ locals {
       "${local.falcon_mount_path}/rootfs/bin/bash",
       "${local.falcon_mount_path}/rootfs/entrypoint-ecs.sh",
     ]
-    ARM64 = null
+    ARM64 = [
+      "${local.falcon_mount_path}/rootfs/lib/ld-linux-aarch64.so.1",
+      "--library-path", "${local.falcon_mount_path}/rootfs/lib64",
+      "${local.falcon_mount_path}/rootfs/bin/bash",
+      "${local.falcon_mount_path}/rootfs/entrypoint-ecs.sh",
+    ]
   }
   falcon_entrypoint_prefix = lookup(local.falcon_entrypoint_prefixes, var.cpu_architecture, null)
 
@@ -208,7 +214,8 @@ locals {
       [{ sourceVolume = local.falcon_volume_name, containerPath = local.falcon_mount_path, readOnly = true }]
     ) : var.mount_points
     linuxParameters = var.enable_crowdstrike_falcon ? { capabilities = { add = ["SYS_PTRACE"] } } : null
-    dependsOn       = var.enable_crowdstrike_falcon ? [{ containerName = local.falcon_init_name, condition = "COMPLETE" }] : null
+    # SUCCESS (exit 0), not COMPLETE: the app never starts if the sensor setup failed (fail closed).
+    dependsOn       = var.enable_crowdstrike_falcon ? [{ containerName = local.falcon_init_name, condition = "SUCCESS" }] : null
     secrets = concat(local.app_container.secrets, var.enable_crowdstrike_falcon ? [
       { name = local.falcon_env_cid, valueFrom = data.aws_ssm_parameter.crowdstrike_cid[0].arn },
       { name = local.falcon_env_token, valueFrom = data.aws_ssm_parameter.crowdstrike_provisioning_token[0].arn },
@@ -456,7 +463,6 @@ resource "aws_ecs_task_definition" "this" {
   }
 
   dynamic "volume" {
-    for_each = var.volumes != null ? toset(var.volumes) : toset([])
     for_each = { for v in coalesce(var.volumes, []) : v.name => v }
 
     content {
@@ -499,6 +505,10 @@ resource "aws_ecs_task_definition" "this" {
     precondition {
       condition     = !var.enable_crowdstrike_falcon || var.entry_point != null || var.command != null
       error_message = "enable_crowdstrike_falcon requires entry_point and/or command set to the app image's original ENTRYPOINT/CMD (the Falcon wrapper replaces the entrypoint, so ECS no longer uses the image's own)."
+    }
+    precondition {
+      condition     = !var.enable_crowdstrike_falcon || can(regex("^[A-Za-z0-9_/-]+(,[A-Za-z0-9_/-]+)*$", local.falcon_tags))
+      error_message = "CrowdStrike sensor tags may contain only letters, digits, '-', '_' and '/': got '${local.falcon_tags}'."
     }
     precondition {
       condition     = !var.enable_crowdstrike_falcon || local.falcon_entrypoint_prefix != null

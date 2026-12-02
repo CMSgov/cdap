@@ -8,7 +8,8 @@ module "tftesting_service" {
   source                 = "../../modules/service/"
   enable_datadog_agent   = true
   log_retention_days     = 30
-
+  enable_crowdstrike_falcon = false
+  command                   = ["ddtrace-run", "python", "src/main.py"]
   cluster_arn = data.aws_ecs_cluster.tftesting.arn
   cpu         = 512
   memory      = 1024

@@ -89,7 +89,9 @@ data "aws_iam_policy_document" "execution" {
     }
   }
 
-  # Those parameters are encrypted with the cdap KMS key, not the app's own key
+  # The CrowdStrike parameters are encrypted with the cdap KMS key. Scope Decrypt to only those two
+  # parameters (Parameter Store's PARAMETER_ARN encryption context), and only via SSM, so services
+  # can't use the cdap key for anything else.
   dynamic "statement" {
     for_each = var.enable_crowdstrike_falcon ? [1] : []
     content {
@@ -97,6 +99,21 @@ data "aws_iam_policy_document" "execution" {
       effect    = "Allow"
       actions   = ["kms:Decrypt"]
       resources = [data.aws_kms_alias.cdap[0].target_key_arn]
+
+      condition {
+        test     = "StringEquals"
+        variable = "kms:ViaService"
+        values   = ["ssm.${var.platform.primary_region.name}.amazonaws.com"]
+      }
+
+      condition {
+        test     = "StringEquals"
+        variable = "kms:EncryptionContext:PARAMETER_ARN"
+        values = [
+          data.aws_ssm_parameter.crowdstrike_cid[0].arn,
+          data.aws_ssm_parameter.crowdstrike_provisioning_token[0].arn,
+        ]
+      }
     }
   }
 
