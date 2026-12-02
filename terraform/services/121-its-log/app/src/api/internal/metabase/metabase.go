@@ -145,7 +145,7 @@ func (M *Metabase) FullFilename() string {
 		)
 		return path.Join(M.path, filename)
 	case Monthly:
-		filename := fmt.Sprintf("%s_monthly_%d_%02d.%s",
+		filename := fmt.Sprintf("%s_monthly_%d-%02d.%s",
 			M.config.GetApp().AppId,
 			M.config.(*MonthlyParams).YearNumber,
 			M.config.(*MonthlyParams).MonthNumber,

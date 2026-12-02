@@ -9,7 +9,7 @@ import (
 	"go.uber.org/zap"
 )
 
-func CleanupTestDirectory(viperTag string, pattern string) error {
+func CleanupTestDirectory(viperTag, pattern string) error {
 	dir := viper.GetString(viperTag)
 	entries, err := os.ReadDir(dir)
 	if err != nil {

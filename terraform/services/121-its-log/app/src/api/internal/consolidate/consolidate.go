@@ -60,8 +60,6 @@ func Consolidate(cp metabase.MetaParams) error {
 		return err
 	}
 
-	// Copy the following tables with the given columns
-	// FIXME: these want to become some kind of constantls
 	zap.L().Info("consolidating",
 		zap.String("source_glob", cp.Glob()),
 		zap.String("destination_type", fmt.Sprintf("%T", cp)))

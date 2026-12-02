@@ -56,7 +56,8 @@ func serve_cmd(cmd *cobra.Command, args []string) {
 		viper.Set("instance.id", id)
 	} else {
 		if len(os.Getenv("ECS_CONTAINER_METADATA_URI_V4")) > 0 {
-			// FIXME
+			// We will want to update this to grab instance information from the container host
+			// This requires its own ticket. Adding to backlog for now.
 			// curl -s "${ECS_CONTAINER_METADATA_URI_V4}/task" | jq -r '.TaskARN' | awk -F/ '{print $NF}'
 			viper.Set("instance.id", fmt.Sprintf("%s-%d",
 				"aws-instance-", rand.IntN(64)))
@@ -68,7 +69,7 @@ func serve_cmd(cmd *cobra.Command, args []string) {
 	}
 	zap.L().Info("instance id", zap.String("instance.id", viper.GetString("instance.id")))
 
-	// FIXME: Need CTRL-C/OS signal handling
+	// Add OS signal handling; backlog.
 	endpoints.Serve(types.ServeParams{
 		Mode: viper.GetString("ginmode"),
 	})

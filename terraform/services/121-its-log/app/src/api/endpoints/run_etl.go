@@ -3,6 +3,7 @@ package endpoints
 import (
 	"errors"
 	"fmt"
+	"runtime"
 
 	"github.com/CMSgov/cdap/terraform/services/121-its-log/app/src/api/internal/base"
 	"github.com/CMSgov/cdap/terraform/services/121-its-log/app/src/api/internal/constants"
@@ -29,7 +30,7 @@ func RunEtl(c *gin.Context) {
 
 	// The destination will depend on the kind of consolidation source
 	// we are dealing with.
-	sdbsp, err := getSummaryDbSetupParams(app, body.ConsolidationTimeframe, body.YMD, body.Year, body.Month)
+	sdbsp, err := getSummaryDbSetupParams(app, body.ConsolidationTimeframe, body.Year, body.Month, body.Day)
 	if err != nil {
 		BadRequest(c, err, "could not set up database")
 		return
@@ -42,7 +43,7 @@ func RunEtl(c *gin.Context) {
 	// Open the database we created.
 	err = destination.Open(metabase.OpenExistingOnly)
 	if err != nil {
-		ServerError(c, errors.New("could not open summary database"), "cannot open summary db")
+		ServerError(c, errors.New("could not open summary database"), fmt.Sprintf("cannot open summary db: %v", body))
 		return
 	}
 	defer destination.Close()
@@ -51,12 +52,6 @@ func RunEtl(c *gin.Context) {
 	// If we're processing a daily db, the YMD is already provided.
 	// If we're processing a monthly, yearly, or full, we're going to have
 	// to use today's date for the YMD.
-	switch body.ConsolidationTimeframe {
-	case "daily":
-		// Leave YMD alone
-	default:
-		body.YMD = types.NewYYYYMMDD().String()
-	}
 	body.App = app
 
 	// We now have some choices.
@@ -75,17 +70,6 @@ func RunEtl(c *gin.Context) {
 	case "csv":
 		// pass
 	}
+	runtime.GC()
 	StatusOk(c, "etl ran")
 }
-
-// def output_to_csv():
-//   // do stuff
-//   // build a list
-//   csv_shaped_result = {
-// 	"columns": ["a", "b"]
-// 	"rows": [
-// 		[3, 5],
-// 		[8, 16]
-// 	]
-// 	return csv_shaped_result
-//   }

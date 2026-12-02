@@ -2,6 +2,7 @@ package endpoints
 
 import (
 	"errors"
+	"fmt"
 
 	"github.com/CMSgov/cdap/terraform/services/121-its-log/app/src/api/internal/base"
 	"github.com/CMSgov/cdap/terraform/services/121-its-log/app/src/api/internal/constants"
@@ -15,10 +16,10 @@ type SummaryPostBody struct {
 	ConsolidationTimeframe string   `json:"consolidation_timeframe" binding:"required,oneof=daily monthly yearly full"`
 	Operation              string   `json:"operation" binding:"required"`
 	Tags                   []string `json:"tags"`
-	Data                   any      `json:"data" binding:"required"`
-	YMD                    string   `json:"ymd" binding:"omitempty"`
 	Year                   int      `json:"year" binding:"omitempty,gte=2000"`
 	Month                  int      `json:"month" binding:"omitempty,gte=1,lte=12"`
+	Day                    int      `json:"day" binding:"omitempty,gte=1,lte=31"`
+	Data                   any      `json:"data" binding:"omitempty"`
 }
 
 func SummaryCreate(c *gin.Context) {
@@ -29,6 +30,24 @@ func SummaryCreate(c *gin.Context) {
 		return
 	}
 
+	switch body.ConsolidationTimeframe {
+	case "daily":
+		if body.Year == 0 || body.Month == 0 || body.Day == 0 {
+			BadRequest(c, errors.New("missing data"), "must have year/month/day")
+			return
+		}
+	case "monthly":
+		if body.Year == 0 || body.Month == 0 {
+			BadRequest(c, errors.New("missing data"), "must have year/month")
+			return
+		}
+	case "yearly":
+		if body.Year == 0 {
+			BadRequest(c, errors.New("missing data"), "must have year")
+			return
+		}
+	}
+
 	app := types.App{
 		AppId: base.GetOrPanic(c, constants.ITSLOG_APPID),
 		KeyId: base.GetOrPanic(c, constants.ITSLOG_KEYID),
@@ -36,7 +55,7 @@ func SummaryCreate(c *gin.Context) {
 
 	// The destination will depend on the kind of consolidation source
 	// we are dealing with.
-	sdbsp, err := getSummaryDbSetupParams(app, body.ConsolidationTimeframe, body.YMD, body.Year, body.Month)
+	sdbsp, err := getSummaryDbSetupParams(app, body.ConsolidationTimeframe, body.Year, body.Month, body.Day)
 	if err != nil {
 		BadRequest(c, err, "could not set up database")
 		return
@@ -58,7 +77,7 @@ func SummaryCreate(c *gin.Context) {
 		embedfs.EmbeddedEndpoints.GetOrPanic("create_summary"),
 		[]embedfs.EmbeddedParam{
 			{Name: "key_id", Value: app.KeyId, Type: embedfs.EmbeddedString},
-			{Name: "date", Value: body.YMD, Type: embedfs.EmbeddedString},
+			{Name: "date", Value: fmt.Sprintf("%04d-%02d-%02d", body.Year, body.Month, body.Day), Type: embedfs.EmbeddedString},
 			{Name: "operation", Value: body.Operation, Type: embedfs.EmbeddedString},
 			{Name: "tags", Value: body.Tags, Type: embedfs.EmbeddedJson},
 			{Name: "data", Value: body.Data, Type: embedfs.EmbeddedJson},
@@ -71,9 +90,10 @@ func SummaryCreate(c *gin.Context) {
 	StatusCreated(c, "summary created")
 }
 
-func getSummaryDbSetupParams(app types.App, kind string, ymd string, year int, month int) (metabase.MetaParams, error) {
+func getSummaryDbSetupParams(app types.App, kind string, year int, month int, day int) (metabase.MetaParams, error) {
 	switch kind {
 	case "daily":
+		ymd := fmt.Sprintf("%d-%02d-%02d", year, month, day)
 		if err := types.IsValidYYYYMMDD(ymd); err != nil {
 			return nil, errors.New("ymd is not yyyy-mm-dd for daily summary")
 		}

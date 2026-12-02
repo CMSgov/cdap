@@ -8,7 +8,7 @@ import (
 )
 
 type Event struct {
-	Timestamp time.Time
+	Timestamp time.Time `json:"timestamp" binding:"omitzero"`
 	AppId     string
 	KeyId     string
 	Cluster   *string  `json:"cluster"`

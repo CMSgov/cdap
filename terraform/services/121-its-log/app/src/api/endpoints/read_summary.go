@@ -18,9 +18,9 @@ type SummaryReadBody struct {
 	Operation              string `json:"operation" binding:"required"`
 	Tags                   any    `json:"tags"`
 	ConsolidationTimeframe string `json:"consolidation_timeframe" binding:"required,oneof=daily monthly yearly full"`
-	YMD                    string `json:"ymd" binding:"omitempty,validateYMD"`
 	Year                   int    `json:"year" binding:"omitempty,gte=2000"`
 	Month                  int    `json:"month" binding:"omitempty,gte=1,lte=12"`
+	Day                    int    `json:"day" binding:"omitempty,gte=1,lte=31"`
 }
 
 func SummaryRead(c *gin.Context) {
@@ -40,7 +40,7 @@ func SummaryRead(c *gin.Context) {
 
 	// The destination will depend on the kind of consolidation source
 	// we are dealing with.
-	sdbsp, err := getSummaryDbSetupParams(app, body.ConsolidationTimeframe, body.YMD, body.Year, body.Month)
+	sdbsp, err := getSummaryDbSetupParams(app, body.ConsolidationTimeframe, body.Year, body.Month, body.Day)
 	if err != nil {
 		BadRequest(c, err, "could not set up database")
 		return
@@ -58,7 +58,7 @@ func SummaryRead(c *gin.Context) {
 	}
 	defer destination.Close()
 
-	ymdDate, err := types.NewYYYYMMDDFromDate(body.YMD)
+	ymdDate, err := types.NewYYYYMMDDFromDate(fmt.Sprintf("%04d-%02d-%02d", body.Year, body.Month, body.Day))
 	if err != nil {
 		ServerError(c, err, "cannot convert date")
 		return
