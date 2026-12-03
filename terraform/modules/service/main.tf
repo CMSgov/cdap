@@ -65,9 +65,9 @@ locals {
     }
   ]
 
-  alb_container_ports = local.effective_alb_configuration.port_name != null ? {
+  alb_container_ports = {
     for k, v in local.effective_alb_configuration : k => try(local.port_map[v.port_name], null)
-  } : {}
+  }
   alb_ingress_ports = local.enable_mtls_sidecar ? {
     for k, v in local.effective_alb_configuration : k => var.proxy_listen_port
   } : local.alb_container_ports
@@ -546,27 +546,32 @@ resource "aws_ecs_service" "this" {
 # ALB and Networking
 # -------------------------------------------------------
 locals {
-  # AWS target group name limit is 32 characters
-  target_group_name = "${substr("${local.service_name_full}-tg", 0, 26)}-${substr(lower(local.effective_alb_configuration.target_group_protocol), 0, 6)}"
+  # AWS target group name limit is 32 characters.
+  # Also requires a unique name, meaning we must account
+  # for each alb_configuration passed into the module.
+  target_group_names = {
+    for k, v in local.effective_alb_configuration :
+    k => "${substr("${local.service_name_full}-${k}", 0, 26)}-${substr(lower(v.target_group_protocol), 0, 6)}"
+  }
 }
 
 resource "aws_lb_target_group" "this" {
   for_each    = local.effective_alb_configuration
-  name        = local.target_group_name
+  name        = local.target_group_names[each.key]
   port        = local.alb_container_ports[each.key]
   protocol    = each.value.target_group_protocol
   vpc_id      = var.platform.vpc_id
   target_type = "ip"
 
   health_check {
-    path                = each.value.health_check.path
-    port                = each.value.health_check.port
-    protocol            = each.value.health_check.protocol
-    matcher             = each.value.health_check.matcher
-    interval            = each.value.health_check.interval
-    timeout             = each.value.health_check.timeout
-    healthy_threshold   = each.value.health_check.healthy_threshold
-    unhealthy_threshold = each.value.health_check.unhealthy_threshold
+    path                = each.value["health_check"].path
+    port                = each.value["health_check"].port
+    protocol            = each.value["health_check"].protocol
+    matcher             = each.value["health_check"].matcher
+    interval            = each.value["health_check"].interval
+    timeout             = each.value["health_check"].timeout
+    healthy_threshold   = each.value["health_check"].healthy_threshold
+    unhealthy_threshold = each.value["health_check"].unhealthy_threshold
   }
 
   lifecycle {
@@ -597,8 +602,8 @@ resource "aws_lb_target_group" "this" {
 resource "aws_lb_listener_rule" "this" {
   for_each = local.effective_alb_configuration
 
-  listener_arn = each.value.alb_listener_arn
-  priority     = each.value.alb_priority
+  listener_arn = each.value.listener_arn
+  priority     = each.value.priority
 
   action {
     type             = "forward"
