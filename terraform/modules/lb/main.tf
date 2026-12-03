@@ -6,9 +6,11 @@ locals {
   managed_sg          = length(var.security_group_ids) == 0
   private_record_name = var.private_record_name != null ? var.private_record_name : var.platform.service
 
-  privatelink_owner_arn = sensitive("arn:aws:iam::${var.platform.account_id}:root")
+  privatelink_owner_arn = sensitive("arn:aws:iam::${var.platform.aws_caller_identity.account_id}:root")
 
   enable_alb_deletion_protection = coalesce(var.enable_deletion_protection, !var.internal)
+
+  access_logs_bucket = "cms-cloud-${var.platform.aws_caller_identity.account_id}-${var.platform.primary_region.name}"
 
   # Support explicitly provided subnets, or fall back to the platform's private subnets
   subnet_ids = var.subnet_ids != null ? var.subnet_ids : (
@@ -37,6 +39,12 @@ resource "aws_lb" "this" {
   # AWS default is "defensive"; "strictest" is the safer posture for a
   # load balancer that may take traffic from the open internet
   desync_mitigation_mode = "strictest"
+
+  access_logs {
+    bucket  = local.access_logs_bucket
+    enabled = var.enable_access_logs
+  }
+
 
   tags = { Name = local.alb_name }
 
