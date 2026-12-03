@@ -198,6 +198,7 @@ data "aws_iam_policy_document" "github_actions_storage" {
       "s3:PutBucketVersioning",
       "s3:PutEncryptionConfiguration",
       "s3:PutLifecycleConfiguration",
+      "s3:AllowVendedLogDeliveryForResource",
     ]
     resources = [
       # Conventional pattern

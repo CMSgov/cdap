@@ -154,6 +154,7 @@ data "aws_iam_policy_document" "github_actions_cdap" {
       "s3:PutEncryptionConfiguration",
       "s3:PutLifecycleConfiguration",
       "s3:PutBucketObjectLockConfiguration",
+      "s3:AllowVendedLogDeliveryForResource",
     ]
     resources = [
       "arn:aws:s3:::bucket-access-logs-*",
