@@ -7,7 +7,7 @@
 ## Providers
 
 | Name | Version |
-|------|---------|
+| ---- | ------- |
 | <a name="provider_aws"></a> [aws](#provider\_aws) | n/a |
 
 <!--WARNING: GENERATED CONTENT with terraform-docs, e.g.
@@ -27,13 +27,14 @@ No requirements.
 ## Inputs
 
 | Name | Description | Type | Default | Required |
-|------|-------------|------|---------|:--------:|
+| ---- | ----------- | ---- | ------- | :------: |
 | <a name="input_acm_certificate_arn"></a> [acm\_certificate\_arn](#input\_acm\_certificate\_arn) | ARN of the ACM certificate (private CA) for the HTTPS listener.<br/>   Pass either:<br/>     - module.acm.private\_cert\_arn  for internal/Zscaler endpoints<br/>   Required — this module enforces TLS on all listeners. | `string` | n/a | yes |
 | <a name="input_platform"></a> [platform](#input\_platform) | Object representing the CDAP platform module. | <pre>object({<br/>    account_env_suffix = string<br/>    account_id         = string<br/>    app                = string<br/>    cdap_env           = string<br/>    cdap_vpc_name      = string<br/>    env                = string<br/>    primary_region     = object({ name = string })<br/>    private_subnets    = map(object({ id = string }))<br/>    public_subnets     = map(object({ id = string }))<br/>    service            = string<br/>    vpc_cidr           = string<br/>    vpc_id             = string<br/>    security_groups = map(object({<br/>      id   = string<br/>      arn  = string<br/>      name = string<br/>    }))<br/>  })</pre> | n/a | yes |
 | <a name="input_create_alb"></a> [create\_alb](#input\_create\_alb) | Create the Application Load Balancer. | `bool` | `true` | no |
 | <a name="input_create_internal_dns_record"></a> [create\_internal\_dns\_record](#input\_create\_internal\_dns\_record) | Create a record reachable by other services in the AWS account.<br/>Creates `$private_record_name.$env.$app.internal.cms.gov` | `bool` | `false` | no |
 | <a name="input_create_nlb"></a> [create\_nlb](#input\_create\_nlb) | Create the Network Load Balancer. | `bool` | `false` | no |
 | <a name="input_create_zscaler_dns_record"></a> [create\_zscaler\_dns\_record](#input\_create\_zscaler\_dns\_record) | Create a record reachable by users in ZScaler network,<br/>if the hosted zone is registered with Zscaler team.<br/>Creates `$private_record_name.$env.$app.cmscloud.local` | `bool` | `false` | no |
+| <a name="input_enable_access_logs"></a> [enable\_access\_logs](#input\_enable\_access\_logs) | Enable ALB access logging to S3. Required for all internet-facing ALBs. | `bool` | `true` | no |
 | <a name="input_enable_datadog_synthetics_ingress"></a> [enable\_datadog\_synthetics\_ingress](#input\_enable\_datadog\_synthetics\_ingress) | When true, adds an ingress rule allowing the Datadog synthetics<br/>private location runner to reach the ALB on HTTPS:443.<br/>Use in dev/test environments where Datadog private location<br/>synthetic tests are configured against this ALB. | `bool` | `false` | no |
 | <a name="input_enable_deletion_protection"></a> [enable\_deletion\_protection](#input\_enable\_deletion\_protection) | Override deletion protection on the ALB. Leave null to default to true for external (!internal) ALBs and false for internal ones. | `bool` | `null` | no |
 | <a name="input_enable_ingress_from_codebuild_repo"></a> [enable\_ingress\_from\_codebuild\_repo](#input\_enable\_ingress\_from\_codebuild\_repo) | When set, adds an ingress rule allowing that repo's CodeBuild security group access through 443. Null disables this rule entirely. | `string` | `null` | no |
@@ -68,7 +69,7 @@ No modules.
 ## Resources
 
 | Name | Type |
-|------|------|
+| ---- | ---- |
 | [aws_lb.network](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/lb) | resource |
 | [aws_lb.this](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/lb) | resource |
 | [aws_lb_listener.http](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/lb_listener) | resource |
@@ -80,9 +81,7 @@ No modules.
 | [aws_route53_record.zscaler_alb](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/route53_record) | resource |
 | [aws_security_group.alb](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/security_group) | resource |
 | [aws_security_group.nlb](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/security_group) | resource |
-| [aws_ssm_parameter.privatelink_service_name](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/ssm_parameter) | resource |
-| [aws_vpc_endpoint_service.this](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/vpc_endpoint_service) | resource |
-| [aws_vpc_endpoint_service_private_dns_verification.this](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/vpc_endpoint_service_private_dns_verification) | resource |
+| [aws_vpc_security_group_egress_rule.https_from_nlb](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/vpc_security_group_egress_rule) | resource |
 | [aws_vpc_security_group_ingress_rule.codebuild](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/vpc_security_group_ingress_rule) | resource |
 | [aws_vpc_security_group_ingress_rule.http](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/vpc_security_group_ingress_rule) | resource |
 | [aws_vpc_security_group_ingress_rule.https_datadog](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/vpc_security_group_ingress_rule) | resource |
@@ -104,7 +103,7 @@ No modules.
 ## Outputs
 
 | Name | Description |
-|------|-------------|
+| ---- | ----------- |
 | <a name="output_alb_arn"></a> [alb\_arn](#output\_alb\_arn) | ------------------------------------------------------- ALB ------------------------------------------------------- |
 | <a name="output_alb_arn_suffix"></a> [alb\_arn\_suffix](#output\_alb\_arn\_suffix) | Used for CloudWatch metric dimensions / WAF association. |
 | <a name="output_alb_dns_name"></a> [alb\_dns\_name](#output\_alb\_dns\_name) | n/a |
@@ -117,7 +116,5 @@ No modules.
 | <a name="output_nlb_dns_name"></a> [nlb\_dns\_name](#output\_nlb\_dns\_name) | n/a |
 | <a name="output_nlb_security_group_id"></a> [nlb\_security\_group\_id](#output\_nlb\_security\_group\_id) | n/a |
 | <a name="output_nlb_zone_id"></a> [nlb\_zone\_id](#output\_nlb\_zone\_id) | n/a |
-| <a name="output_privatelink_service_name"></a> [privatelink\_service\_name](#output\_privatelink\_service\_name) | Service name consumers reference in their aws\_vpc\_endpoint. Null unless enable\_privatelink is true. |
-| <a name="output_privatelink_ssm_parameter_name"></a> [privatelink\_ssm\_parameter\_name](#output\_privatelink\_ssm\_parameter\_name) | SSM path where this service's PrivateLink service\_name is published, for cross-repo consumers. |
 | <a name="output_zscaler_dns_record_fqdn"></a> [zscaler\_dns\_record\_fqdn](#output\_zscaler\_dns\_record\_fqdn) | FQDN of the cmscloud.local alias record, if created. |
 <!-- END_TF_DOCS -->
