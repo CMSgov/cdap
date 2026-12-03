@@ -3,7 +3,7 @@ Working on "node_modules". It might take a while...
 
 ┌──────────────────────────────────────────────────────────────────────────────┐
 │                                                                              │
-│                                [1mPackages (427)[22m                                │
+│                                [1mPackages (408)[22m                                │
 │                                                                              │
 ├───────────────────────────┬────────────────┬────────────────┬────────────────┤
 │ Module name               │ package        │ License        │ README         │
@@ -67,6 +67,8 @@ Working on "node_modules". It might take a while...
 │ @babel/traverse@7.29.8    │ MIT            │ MIT            │ -              │
 │ @babel/types@7.29.8       │ MIT            │ MIT            │ -              │
 │ @bcoe/v8-coverage@0.2.3   │ MIT            │ MIT + ISC      │ MIT            │
+│ @cacheable/memory@2.2.0   │ MIT            │ MIT            │ -              │
+│ @cacheable/utils@2.5.0    │ MIT            │ MIT            │ -              │
 │ @cspotcode/source-map-sup │ MIT            │ MIT            │ MIT            │
 │ @esbuild/linux-arm64@0.28 │ MIT            │ -              │ -              │
 │ @eslint-community/eslint- │ MIT            │ MIT            │ -              │
@@ -77,43 +79,46 @@ Working on "node_modules". It might take a while...
 │ @eslint/eslintrc@3.3.6    │ MIT            │ MIT            │ MIT            │
 │ @eslint/js@10.0.1         │ MIT            │ MIT            │ -              │
 │ @eslint/object-schema@3.0 │ Apache 2.0     │ Apache 2.0     │ -              │
-│ @eslint/plugin-kit@0.7.2  │ Apache 2.0     │ Apache 2.0     │ -              │
+│ @eslint/plugin-kit@0.7.3  │ Apache 2.0     │ Apache 2.0     │ -              │
 │ @humanfs/core@0.19.2      │ Apache 2.0     │ Apache 2.0     │ -              │
 │ @humanfs/node@0.16.8      │ Apache 2.0     │ Apache 2.0     │ -              │
 │ @humanfs/types@0.15.0     │ Apache 2.0     │ -              │ DOC            │
 │ @humanwhocodes/module-imp │ Apache 2.0     │ Apache 2.0     │ -              │
 │ @humanwhocodes/retry@0.4. │ Apache 2.0     │ Apache 2.0     │ -              │
-│ @isaacs/cliui@8.0.2       │ ISC            │ ISC            │ -              │
+│ @isaacs/nonrecursive-glob │ BlueOak 1.0.0  │ -              │ -              │
 │ @istanbuljs/load-nyc-conf │ ISC            │ ISC            │ -              │
 │ @istanbuljs/schema@0.1.6  │ MIT            │ MIT            │ MIT            │
-│ @jest/console@30.4.1      │ MIT            │ MIT            │ -              │
-│ @jest/core@30.4.2         │ MIT            │ MIT            │ -              │
-│ @jest/diff-sequences@30.4 │ MIT            │ MIT            │ -              │
-│ @jest/environment@30.4.1  │ MIT            │ MIT            │ -              │
-│ @jest/expect-utils@30.4.1 │ MIT            │ MIT            │ -              │
-│ @jest/expect@30.4.1       │ MIT            │ MIT            │ -              │
-│ @jest/fake-timers@30.4.1  │ MIT            │ MIT            │ -              │
-│ @jest/get-type@30.1.0     │ MIT            │ MIT            │ -              │
-│ @jest/globals@30.4.1      │ MIT            │ MIT            │ -              │
-│ @jest/pattern@30.4.0      │ MIT            │ MIT            │ -              │
-│ @jest/reporters@30.4.1    │ MIT            │ MIT            │ -              │
-│ @jest/schemas@30.4.1      │ MIT            │ MIT            │ -              │
-│ @jest/snapshot-utils@30.4 │ MIT            │ MIT            │ -              │
-│ @jest/source-map@30.0.1   │ MIT            │ MIT            │ -              │
-│ @jest/test-result@30.4.1  │ MIT            │ MIT            │ -              │
-│ @jest/test-sequencer@30.4 │ MIT            │ MIT            │ -              │
-│ @jest/transform@30.4.1    │ MIT            │ MIT            │ -              │
-│ @jest/types@30.4.1        │ MIT            │ MIT            │ -              │
+│ @jest/console@30.5.2      │ MIT            │ MIT            │ -              │
+│ @jest/core@30.5.2         │ MIT            │ MIT            │ -              │
+│ @jest/diff-sequences@30.5 │ MIT            │ MIT            │ -              │
+│ @jest/environment@30.5.2  │ MIT            │ MIT            │ -              │
+│ @jest/expect-utils@30.5.2 │ MIT            │ MIT            │ -              │
+│ @jest/expect@30.5.2       │ MIT            │ MIT            │ -              │
+│ @jest/fake-timers@30.5.2  │ MIT            │ MIT            │ -              │
+│ @jest/get-type@30.5.0     │ MIT            │ MIT            │ -              │
+│ @jest/globals@30.5.2      │ MIT            │ MIT            │ -              │
+│ @jest/pattern@30.5.0      │ MIT            │ MIT            │ -              │
+│ @jest/reporters@30.5.2    │ MIT            │ MIT            │ -              │
+│ @jest/schemas@30.5.0      │ MIT            │ MIT            │ -              │
+│ @jest/snapshot-utils@30.5 │ MIT            │ MIT            │ -              │
+│ @jest/source-map@30.5.2   │ MIT            │ MIT            │ -              │
+│ @jest/test-result@30.5.2  │ MIT            │ MIT            │ -              │
+│ @jest/test-sequencer@30.5 │ MIT            │ MIT            │ -              │
+│ @jest/transform@30.5.2    │ MIT            │ MIT            │ -              │
+│ @jest/types@30.5.1        │ MIT            │ MIT            │ -              │
 │ @jridgewell/gen-mapping@0 │ MIT            │ MIT            │ -              │
 │ @jridgewell/remapping@2.3 │ MIT            │ MIT            │ -              │
 │ @jridgewell/resolve-uri@3 │ MIT            │ MIT            │ -              │
 │ @jridgewell/sourcemap-cod │ MIT            │ MIT            │ -              │
 │ @jridgewell/trace-mapping │ MIT            │ MIT            │ -              │
-│ @jridgewell/trace-mapping │ MIT            │ MIT            │ -              │
-│ @pkgjs/parseargs@0.11.0   │ MIT            │ Apache 2.0     │ -              │
 ├───────────────────────────┼────────────────┼────────────────┼────────────────┤
 │ Module name               │ package        │ License        │ README         │
 ├───────────────────────────┼────────────────┼────────────────┼────────────────┤
+│ @jridgewell/trace-mapping │ MIT            │ MIT            │ -              │
+│ @keyv/bigmap@1.3.1        │ MIT            │ MIT            │ -              │
+│ @keyv/serialize@1.1.1     │ MIT            │ MIT            │ -              │
+│ @parcel/watcher-linux-arm │ MIT            │ MIT            │ -              │
+│ @parcel/watcher@2.6.0     │ MIT            │ MIT            │ -              │
 │ @pkgr/core@0.3.6          │ MIT            │ -              │ -              │
 │ @sinclair/typebox@0.34.52 │ MIT            │ MIT            │ -              │
 │ @sinonjs/commons@3.0.1    │ BSD 3 Clause   │ -              │ -              │
@@ -159,40 +164,35 @@ Working on "node_modules". It might take a while...
 │ @ungap/structured-clone@1 │ ISC            │ ISC            │ -              │
 │ @unrs/resolver-binding-li │ MIT            │ -              │ -              │
 │ @vercel/ncc@0.38.4        │ MIT            │ MIT            │ -              │
+├───────────────────────────┼────────────────┼────────────────┼────────────────┤
+│ Module name               │ package        │ License        │ README         │
+├───────────────────────────┼────────────────┼────────────────┼────────────────┤
 │ acorn-jsx@5.3.2           │ MIT            │ MIT            │ MIT            │
 │ acorn-walk@8.3.5          │ MIT            │ MIT            │ MIT            │
 │ acorn@8.18.0              │ MIT            │ MIT            │ MIT            │
 │ ajv@6.15.0                │ MIT            │ MIT            │ -              │
 │ ansi-escapes@4.3.2        │ MIT            │ MIT            │ -              │
-├───────────────────────────┼────────────────┼────────────────┼────────────────┤
-│ Module name               │ package        │ License        │ README         │
-├───────────────────────────┼────────────────┼────────────────┼────────────────┤
 │ ansi-regex@5.0.1          │ MIT            │ MIT            │ -              │
-│ ansi-regex@6.2.2          │ MIT            │ MIT            │ -              │
 │ ansi-styles@4.3.0         │ MIT            │ MIT            │ -              │
 │ ansi-styles@5.2.0         │ MIT            │ MIT            │ -              │
-│ ansi-styles@6.2.3         │ MIT            │ MIT            │ -              │
 │ anymatch@3.1.3            │ ISC            │ ISC            │ -              │
 │ arg@4.1.3                 │ MIT            │ MIT            │ MIT            │
 │ argparse@1.0.10           │ MIT            │ MIT            │ MIT            │
 │ argparse@2.0.1            │ Python 2.0     │ -              │ -              │
 │ aws-sdk-client-mock@4.1.0 │ MIT            │ MIT            │ -              │
-│ babel-jest@30.4.1         │ MIT            │ MIT            │ -              │
-│ babel-plugin-istanbul@7.0 │ BSD 3 Clause   │ -              │ -              │
+│ babel-jest@30.5.2         │ MIT            │ MIT            │ -              │
+│ babel-plugin-istanbul@8.0 │ BSD 3 Clause   │ -              │ -              │
 │ babel-plugin-jest-hoist@3 │ MIT            │ MIT            │ -              │
 │ babel-preset-current-node │ MIT            │ MIT            │ -              │
-│ babel-preset-jest@30.4.0  │ MIT            │ MIT            │ -              │
-│ balanced-match@1.0.2      │ MIT            │ MIT            │ MIT            │
+│ babel-preset-jest@30.5.0  │ MIT            │ MIT            │ -              │
 │ balanced-match@4.0.4      │ MIT            │ MIT            │ -              │
 │ baseline-browser-mapping@ │ Apache 2.0     │ Apache 2.0     │ W3C            │
 │ bowser@2.14.1             │ MIT            │ MIT            │ MIT            │
-│ brace-expansion@1.1.21    │ MIT            │ MIT            │ MIT            │
-│ brace-expansion@2.1.7     │ MIT            │ MIT            │ MIT            │
-│ brace-expansion@5.0.12    │ MIT            │ MIT            │ -              │
+│ brace-expansion@5.1.2     │ MIT            │ MIT            │ -              │
 │ browserslist@4.28.7       │ MIT            │ MIT            │ -              │
 │ bs-logger@0.2.6           │ MIT            │ MIT            │ MIT            │
 │ bser@2.1.1                │ Apache 2.0     │ -              │ -              │
-│ buffer-from@1.1.2         │ MIT            │ MIT            │ -              │
+│ cacheable@2.5.0           │ MIT            │ MIT            │ -              │
 │ callsites@3.1.0           │ MIT            │ MIT            │ -              │
 │ camelcase@5.3.1           │ MIT            │ MIT            │ -              │
 │ camelcase@6.3.0           │ MIT            │ MIT            │ -              │
@@ -200,32 +200,31 @@ Working on "node_modules". It might take a while...
 │ chalk@4.1.2               │ MIT            │ MIT            │ -              │
 │ char-regex@1.0.2          │ MIT            │ MIT            │ -              │
 │ ci-info@4.4.0             │ MIT            │ MIT            │ MIT            │
-│ cjs-module-lexer@2.2.0    │ MIT            │ MIT            │ -              │
+│ cjs-module-lexer@2.3.0    │ MIT            │ MIT            │ -              │
 │ cliui@8.0.1               │ ISC            │ ISC            │ -              │
 │ co@4.6.0                  │ MIT            │ MIT            │ -              │
 │ collect-v8-coverage@1.0.3 │ MIT            │ MIT            │ -              │
 │ color-convert@2.0.1       │ MIT            │ MIT            │ MIT            │
 │ color-name@1.1.4          │ MIT            │ MIT            │ -              │
-│ concat-map@0.0.1          │ MIT            │ MIT            │ -              │
 │ convert-source-map@2.0.0  │ MIT            │ MIT            │ -              │
 │ create-require@1.1.1      │ MIT            │ MIT            │ MIT            │
-│ cross-spawn@7.0.6         │ MIT            │ MIT            │ MIT            │
+│ cross-spawn@7.1.2         │ MIT            │ MIT            │ MIT            │
 │ debug@4.4.3               │ MIT            │ MIT            │ MIT            │
 │ dedent@1.7.2              │ MIT            │ MIT            │ -              │
 │ deep-is@0.1.4             │ MIT            │ MIT            │ -              │
 │ deepmerge@4.3.1           │ MIT            │ MIT            │ -              │
+│ detect-libc@2.1.2         │ Apache 2.0     │ Apache 2.0     │ Apache + Apach │
 │ detect-newline@3.1.0      │ MIT            │ MIT            │ -              │
 │ diff@4.0.4                │ BSD 3 Clause   │ BSD 3 Clause   │ -              │
 │ diff@5.2.2                │ BSD 3 Clause   │ BSD 3 Clause   │ -              │
 ├───────────────────────────┼────────────────┼────────────────┼────────────────┤
 │ Module name               │ package        │ License        │ README         │
 ├───────────────────────────┼────────────────┼────────────────┼────────────────┤
-│ eastasianwidth@0.2.0      │ MIT            │ -              │ -              │
 │ electron-to-chromium@1.5. │ ISC            │ ISC            │ -              │
 │ emittery@0.13.1           │ MIT            │ MIT            │ -              │
 │ emoji-regex@8.0.0         │ MIT            │ -              │ MIT            │
-│ emoji-regex@9.2.2         │ MIT            │ -              │ MIT            │
 │ error-ex@1.3.4            │ MIT            │ MIT            │ MIT            │
+│ es-module-lexer@2.3.2     │ MIT            │ MIT            │ -              │
 │ esbuild@0.28.1            │ MIT            │ MIT            │ -              │
 │ escalade@3.2.0            │ MIT            │ MIT            │ -              │
 │ escape-string-regexp@2.0. │ MIT            │ MIT            │ -              │
@@ -235,7 +234,7 @@ Working on "node_modules". It might take a while...
 │ eslint-visitor-keys@3.4.3 │ Apache 2.0     │ Apache 2.0     │ -              │
 │ eslint-visitor-keys@4.2.1 │ Apache 2.0     │ Apache 2.0     │ -              │
 │ eslint-visitor-keys@5.0.1 │ Apache 2.0     │ Apache 2.0     │ -              │
-│ eslint@10.8.0             │ MIT            │ MIT            │ MIT            │
+│ eslint@10.16.0            │ MIT            │ MIT            │ MIT            │
 │ espree@10.4.0             │ BSD 2 Clause   │ BSD 2 Clause   │ -              │
 │ espree@11.2.0             │ BSD 2 Clause   │ BSD 2 Clause   │ -              │
 │ esprima@4.0.1             │ BSD 2 Clause   │ -              │ BSD 2 Clause + │
@@ -245,42 +244,40 @@ Working on "node_modules". It might take a while...
 │ esutils@2.0.3             │ BSD 2 Clause   │ -              │ MIT            │
 │ execa@5.1.1               │ MIT            │ MIT            │ -              │
 │ exit-x@0.2.2              │ MIT            │ -              │ MIT            │
-│ expect@30.4.1             │ MIT            │ MIT            │ -              │
+│ expect@30.5.2             │ MIT            │ MIT            │ -              │
 │ fast-deep-equal@3.1.3     │ MIT            │ MIT            │ -              │
 │ fast-json-stable-stringif │ MIT            │ MIT            │ -              │
 │ fast-levenshtein@2.0.6    │ MIT            │ MIT            │ -              │
 │ fb-watchman@2.0.2         │ Apache 2.0     │ -              │ -              │
 │ fdir@6.5.0                │ MIT            │ MIT            │ -              │
-│ file-entry-cache@8.0.0    │ MIT            │ MIT            │ -              │
+│ file-entry-cache@11.1.5   │ MIT            │ MIT            │ -              │
 │ find-up@4.1.0             │ MIT            │ MIT            │ -              │
 │ find-up@5.0.0             │ MIT            │ MIT            │ -              │
-│ flat-cache@4.0.1          │ MIT            │ MIT            │ -              │
-│ flatted@3.4.4             │ ISC            │ ISC            │ -              │
-│ foreground-child@3.3.1    │ ISC            │ ISC            │ -              │
-│ fs.realpath@1.0.0         │ ISC            │ ISC + MIT      │ -              │
+│ flat-cache@6.1.23         │ MIT            │ MIT            │ -              │
+│ flatted@3.5.1             │ ISC            │ ISC            │ -              │
 │ gensync@1.0.0-beta.2      │ MIT            │ MIT            │ -              │
 │ get-caller-file@2.0.5     │ ISC            │ ISC            │ -              │
 │ get-package-type@0.1.0    │ MIT            │ MIT            │ -              │
 │ get-stream@6.0.1          │ MIT            │ MIT            │ -              │
 │ glob-parent@6.0.2         │ ISC            │ ISC            │ -              │
-│ glob@10.5.0               │ ISC            │ ISC            │ -              │
-│ glob@7.2.3                │ ISC            │ ISC            │ -              │
+│ glob@15.0.0               │ BlueOak 1.0.0  │ -              │ -              │
 │ globals@14.0.0            │ MIT            │ MIT            │ -              │
 │ graceful-fs@4.2.11        │ ISC            │ ISC            │ -              │
 │ handlebars@4.7.10         │ MIT            │ MIT            │ -              │
 │ has-flag@4.0.0            │ MIT            │ MIT            │ -              │
+│ hashery@1.5.1             │ MIT            │ MIT            │ MIT            │
+│ hookified@1.15.1          │ MIT            │ MIT            │ -              │
+│ hookified@2.2.0           │ MIT            │ MIT            │ -              │
 │ html-escaper@2.0.2        │ MIT            │ MIT            │ -              │
+│ human-signals@2.1.0       │ Apache 2.0     │ Apache 2.0     │ -              │
 ├───────────────────────────┼────────────────┼────────────────┼────────────────┤
 │ Module name               │ package        │ License        │ README         │
 ├───────────────────────────┼────────────────┼────────────────┼────────────────┤
-│ human-signals@2.1.0       │ Apache 2.0     │ Apache 2.0     │ -              │
 │ ignore@5.3.2              │ MIT            │ -              │ -              │
 │ ignore@7.0.6              │ MIT            │ -              │ -              │
 │ import-fresh@3.3.1        │ MIT            │ MIT            │ -              │
 │ import-local@3.2.0        │ MIT            │ MIT            │ -              │
 │ imurmurhash@0.1.4         │ MIT            │ -              │ MIT            │
-│ inflight@1.0.6            │ ISC            │ ISC            │ -              │
-│ inherits@2.0.4            │ ISC            │ ISC            │ -              │
 │ is-arrayish@0.2.1         │ MIT            │ MIT            │ MIT            │
 │ is-extglob@2.1.1          │ MIT            │ MIT            │ MIT            │
 │ is-fullwidth-code-point@3 │ MIT            │ MIT            │ -              │
@@ -293,46 +290,43 @@ Working on "node_modules". It might take a while...
 │ istanbul-lib-report@3.0.1 │ BSD 3 Clause   │ -              │ -              │
 │ istanbul-lib-source-maps@ │ BSD 3 Clause   │ -              │ -              │
 │ istanbul-reports@3.2.0    │ BSD 3 Clause   │ -              │ -              │
-│ jackspeak@3.4.3           │ BlueOak 1.0.0  │ -              │ -              │
-│ jest-changed-files@30.4.1 │ MIT            │ MIT            │ -              │
-│ jest-circus@30.4.2        │ MIT            │ MIT            │ -              │
-│ jest-cli@30.4.2           │ MIT            │ MIT            │ -              │
-│ jest-config@30.4.2        │ MIT            │ MIT            │ -              │
-│ jest-diff@30.4.1          │ MIT            │ MIT            │ -              │
-│ jest-docblock@30.4.0      │ MIT            │ MIT            │ -              │
-│ jest-each@30.4.1          │ MIT            │ MIT            │ MIT            │
+│ jest-changed-files@30.5.1 │ MIT            │ MIT            │ -              │
+│ jest-circus@30.5.2        │ MIT            │ MIT            │ -              │
+│ jest-cli@30.5.2           │ MIT            │ MIT            │ -              │
+│ jest-config@30.5.2        │ MIT            │ MIT            │ -              │
+│ jest-diff@30.5.2          │ MIT            │ MIT            │ -              │
+│ jest-docblock@30.5.0      │ MIT            │ MIT            │ -              │
+│ jest-each@30.5.2          │ MIT            │ MIT            │ MIT            │
 │ jest-environment-node@30. │ MIT            │ MIT            │ -              │
-│ jest-haste-map@30.4.1     │ MIT            │ MIT            │ -              │
-│ jest-leak-detector@30.4.1 │ MIT            │ MIT            │ -              │
-│ jest-matcher-utils@30.4.1 │ MIT            │ MIT            │ -              │
-│ jest-message-util@30.4.1  │ MIT            │ MIT            │ -              │
-│ jest-mock@30.4.1          │ MIT            │ MIT            │ -              │
-│ jest-pnp-resolver@1.2.3   │ MIT            │ -              │ MIT            │
-│ jest-regex-util@30.4.0    │ MIT            │ MIT            │ -              │
+│ jest-haste-map@30.5.1     │ MIT            │ MIT            │ -              │
+│ jest-leak-detector@30.5.1 │ MIT            │ MIT            │ -              │
+│ jest-matcher-utils@30.5.2 │ MIT            │ MIT            │ -              │
+│ jest-message-util@30.5.1  │ MIT            │ MIT            │ -              │
+│ jest-mock@30.5.2          │ MIT            │ MIT            │ -              │
+│ jest-regex-util@30.5.0    │ MIT            │ MIT            │ -              │
 │ jest-resolve-dependencies │ MIT            │ MIT            │ -              │
-│ jest-resolve@30.4.1       │ MIT            │ MIT            │ -              │
-│ jest-runner@30.4.2        │ MIT            │ MIT            │ -              │
-│ jest-runtime@30.4.2       │ MIT            │ MIT            │ -              │
-│ jest-snapshot@30.4.1      │ MIT            │ MIT            │ -              │
-│ jest-util@30.4.1          │ MIT            │ MIT            │ -              │
-│ jest-validate@30.4.1      │ MIT            │ MIT            │ -              │
-│ jest-watcher@30.4.1       │ MIT            │ MIT            │ -              │
-│ jest-worker@30.4.1        │ MIT            │ MIT            │ -              │
-│ jest@30.4.2               │ MIT            │ MIT            │ -              │
+│ jest-resolve@30.5.1       │ MIT            │ MIT            │ -              │
+│ jest-runner@30.5.2        │ MIT            │ MIT            │ -              │
+│ jest-runtime@30.5.2       │ MIT            │ MIT            │ -              │
+│ jest-snapshot@30.5.2      │ MIT            │ MIT            │ -              │
+│ jest-util@30.5.1          │ MIT            │ MIT            │ -              │
+│ jest-validate@30.5.1      │ MIT            │ MIT            │ -              │
+│ jest-watcher@30.5.2       │ MIT            │ MIT            │ -              │
+│ jest-worker@30.5.1        │ MIT            │ MIT            │ -              │
+│ jest@30.5.2               │ MIT            │ MIT            │ -              │
 │ js-tokens@4.0.0           │ MIT            │ MIT            │ MIT            │
 │ js-yaml@3.15.2            │ MIT            │ MIT            │ -              │
 │ js-yaml@4.3.2             │ MIT            │ MIT            │ -              │
 │ jsesc@3.1.0               │ MIT            │ -              │ MIT            │
-├───────────────────────────┼────────────────┼────────────────┼────────────────┤
-│ Module name               │ package        │ License        │ README         │
-├───────────────────────────┼────────────────┼────────────────┼────────────────┤
-│ json-buffer@3.0.1         │ MIT            │ MIT            │ -              │
 │ json-parse-even-better-er │ MIT            │ MIT            │ -              │
 │ json-schema-traverse@0.4. │ MIT            │ MIT            │ -              │
 │ json-stable-stringify-wit │ MIT            │ MIT            │ -              │
 │ json5@2.2.3               │ MIT            │ MIT            │ -              │
 │ just-extend@6.2.0         │ MIT            │ MIT            │ -              │
-│ keyv@4.5.4                │ MIT            │ -              │ -              │
+├───────────────────────────┼────────────────┼────────────────┼────────────────┤
+│ Module name               │ package        │ License        │ README         │
+├───────────────────────────┼────────────────┼────────────────┼────────────────┤
+│ keyv@5.6.0                │ MIT            │ MIT            │ -              │
 │ legally@3.5.10            │ MIT            │ MIT            │ CC0 + MIT      │
 │ leven@3.1.0               │ MIT            │ MIT            │ -              │
 │ levn@0.4.1                │ MIT            │ MIT            │ MIT            │
@@ -340,28 +334,23 @@ Working on "node_modules". It might take a while...
 │ locate-path@5.0.0         │ MIT            │ MIT            │ -              │
 │ locate-path@6.0.0         │ MIT            │ MIT            │ -              │
 │ lodash.memoize@4.1.2      │ MIT            │ CC0 + MIT      │ -              │
-│ lru-cache@10.4.3          │ ISC            │ ISC            │ -              │
 │ lru-cache@5.1.1           │ ISC            │ ISC            │ -              │
 │ make-dir@4.0.0            │ MIT            │ MIT            │ -              │
 │ make-error@1.3.6          │ ISC            │ ISC            │ -              │
-│ makeerror@1.0.12          │ BSD 3 Clause   │ BSD 3 Clause   │ -              │
 │ merge-stream@2.0.0        │ MIT            │ MIT            │ W3C            │
 │ mimic-fn@2.1.0            │ MIT            │ MIT            │ -              │
-│ minimatch@10.2.6          │ BlueOak 1.0.0  │ -              │ -              │
-│ minimatch@3.1.5           │ ISC            │ ISC            │ -              │
-│ minimatch@9.0.9           │ ISC            │ ISC            │ -              │
+│ minimatch@11.0.10         │ BlueOak 1.0.0  │ -              │ -              │
 │ minimist@1.2.8            │ MIT            │ MIT            │ -              │
-│ minipass@7.1.3            │ BlueOak 1.0.0  │ -              │ -              │
 │ ms@2.1.3                  │ MIT            │ MIT            │ -              │
-│ napi-postinstall@0.3.4    │ MIT            │ MIT            │ -              │
+│ napi-postinstall@0.3.8    │ MIT            │ MIT            │ -              │
 │ natural-compare@1.4.0     │ MIT            │ -              │ MIT            │
 │ neo-async@2.6.2           │ MIT            │ MIT            │ -              │
 │ nise@6.1.5                │ BSD 3 Clause   │ BSD 2 Clause + │ -              │
+│ node-addon-api@7.1.1      │ MIT            │ MIT            │ MIT            │
 │ node-int64@0.4.0          │ MIT            │ MIT            │ -              │
 │ node-releases@2.0.52      │ MIT            │ MIT            │ -              │
 │ normalize-path@3.0.0      │ MIT            │ MIT            │ MIT            │
 │ npm-run-path@4.0.1        │ MIT            │ MIT            │ -              │
-│ once@1.4.0                │ ISC            │ ISC            │ -              │
 │ onetime@5.1.2             │ MIT            │ MIT            │ -              │
 │ optionator@0.9.4          │ MIT            │ MIT            │ MIT            │
 │ p-limit@2.3.0             │ MIT            │ MIT            │ -              │
@@ -369,16 +358,11 @@ Working on "node_modules". It might take a while...
 │ p-locate@4.1.0            │ MIT            │ MIT            │ -              │
 │ p-locate@5.0.0            │ MIT            │ MIT            │ -              │
 │ p-try@2.2.0               │ MIT            │ MIT            │ -              │
-│ package-json-from-dist@1. │ BlueOak 1.0.0  │ -              │ -              │
 │ parent-module@1.0.1       │ MIT            │ MIT            │ -              │
 │ parse-json@5.2.0          │ MIT            │ MIT            │ -              │
 │ path-exists@4.0.0         │ MIT            │ MIT            │ -              │
-│ path-is-absolute@1.0.1    │ MIT            │ MIT            │ -              │
 │ path-key@3.1.1            │ MIT            │ MIT            │ -              │
-│ path-scurry@1.11.1        │ BlueOak 1.0.0  │ -              │ -              │
-├───────────────────────────┼────────────────┼────────────────┼────────────────┤
-│ Module name               │ package        │ License        │ README         │
-├───────────────────────────┼────────────────┼────────────────┼────────────────┤
+│ path-scurry@4.1.0         │ BlueOak 1.0.0  │ -              │ -              │
 │ path-to-regexp@8.4.2      │ MIT            │ MIT            │ -              │
 │ picocolors@1.1.1          │ ISC            │ ISC            │ -              │
 │ picomatch@2.3.2           │ MIT            │ MIT            │ MIT            │
@@ -387,11 +371,15 @@ Working on "node_modules". It might take a while...
 │ pkg-dir@4.2.0             │ MIT            │ MIT            │ -              │
 │ prelude-ls@1.2.1          │ MIT            │ MIT            │ -              │
 │ prettier@3.9.6            │ MIT            │ MIT            │ -              │
-│ pretty-format@30.4.1      │ MIT            │ MIT            │ -              │
+│ pretty-format@30.5.1      │ MIT            │ MIT            │ -              │
 │ punycode@2.3.1            │ MIT            │ -              │ MIT            │
 │ pure-rand@7.0.1           │ MIT            │ MIT            │ -              │
+│ qified@0.10.1             │ MIT            │ MIT            │ -              │
 │ react-is@18.3.1           │ MIT            │ MIT            │ -              │
-│ react-is@19.2.8           │ MIT            │ MIT            │ -              │
+├───────────────────────────┼────────────────┼────────────────┼────────────────┤
+│ Module name               │ package        │ License        │ README         │
+├───────────────────────────┼────────────────┼────────────────┼────────────────┤
+│ react-is@19.3.1           │ MIT            │ MIT            │ -              │
 │ require-directory@2.1.1   │ MIT            │ MIT            │ -              │
 │ resolve-cwd@3.0.0         │ MIT            │ MIT            │ -              │
 │ resolve-from@4.0.0        │ MIT            │ MIT            │ -              │
@@ -404,24 +392,20 @@ Working on "node_modules". It might take a while...
 │ signal-exit@4.1.0         │ ISC            │ ISC            │ -              │
 │ sinon@18.0.1              │ BSD 3 Clause   │ BSD 2 Clause + │ -              │
 │ slash@3.0.0               │ MIT            │ MIT            │ -              │
-│ source-map-support@0.5.13 │ MIT            │ MIT            │ MIT            │
 │ source-map@0.6.1          │ BSD 3 Clause   │ -              │ -              │
 │ sprintf-js@1.0.3          │ BSD 3 Clause   │ -              │ BSD 2 Clause + │
 │ stack-utils@2.0.6         │ MIT            │ MIT            │ -              │
 │ string-length@4.0.2       │ MIT            │ MIT            │ -              │
 │ string-width@4.2.3        │ MIT            │ MIT            │ -              │
-│ string-width@5.1.2        │ MIT            │ MIT            │ -              │
 │ strip-ansi@6.0.1          │ MIT            │ MIT            │ -              │
-│ strip-ansi@7.2.0          │ MIT            │ MIT            │ -              │
 │ strip-bom@4.0.0           │ MIT            │ MIT            │ -              │
 │ strip-final-newline@2.0.0 │ MIT            │ MIT            │ -              │
 │ strip-json-comments@3.1.1 │ MIT            │ MIT            │ -              │
 │ supports-color@7.2.0      │ MIT            │ MIT            │ -              │
 │ supports-color@8.1.1      │ MIT            │ MIT            │ -              │
 │ synckit@0.11.13           │ MIT            │ MIT            │ -              │
-│ test-exclude@6.0.0        │ ISC            │ ISC            │ -              │
+│ test-exclude@7.0.2        │ ISC            │ ISC            │ -              │
 │ tinyglobby@0.2.17         │ MIT            │ MIT            │ -              │
-│ tmpl@1.0.5                │ BSD 3 Clause   │ BSD 3 Clause   │ -              │
 │ ts-api-utils@2.5.0        │ MIT            │ MIT            │ -              │
 │ ts-jest@29.4.12           │ MIT            │ MIT            │ MIT            │
 │ ts-node@10.9.2            │ MIT            │ MIT            │ Apache + Apach │
@@ -429,9 +413,6 @@ Working on "node_modules". It might take a while...
 │ tunnel@0.0.6              │ MIT            │ MIT            │ -              │
 │ type-check@0.4.0          │ MIT            │ MIT            │ MIT            │
 │ type-detect@4.0.8         │ MIT            │ MIT            │ -              │
-├───────────────────────────┼────────────────┼────────────────┼────────────────┤
-│ Module name               │ package        │ License        │ README         │
-├───────────────────────────┼────────────────┼────────────────┼────────────────┤
 │ type-detect@4.1.0         │ MIT            │ MIT            │ -              │
 │ type-fest@0.21.3          │ CC0 + MIT      │ MIT            │ CC0            │
 │ type-fest@4.41.0          │ CC0 + MIT      │ -              │ CC0 + MIT      │
@@ -440,18 +421,18 @@ Working on "node_modules". It might take a while...
 │ undefined@undefined       │ -              │ -              │ -              │
 │ undici-types@7.24.6       │ MIT            │ MIT            │ -              │
 │ undici@8.12.3             │ MIT            │ MIT            │ -              │
-│ unrs-resolver@1.12.2      │ MIT            │ -              │ MIT            │
+│ unrs-resolver@1.13.0      │ MIT            │ MIT            │ MIT            │
 │ update-browserslist-db@1. │ MIT            │ MIT            │ -              │
 │ uri-js@4.4.1              │ BSD 2 Clause   │ -              │ -              │
 │ v8-compile-cache-lib@3.0. │ MIT            │ MIT            │ -              │
 │ v8-to-istanbul@9.3.0      │ ISC            │ ISC            │ -              │
-│ walker@1.0.8              │ Apache 2.0     │ Apache + Apach │ -              │
 │ which@2.0.2               │ ISC            │ ISC            │ -              │
 │ word-wrap@1.2.5           │ MIT            │ MIT            │ MIT            │
 │ wordwrap@1.0.0            │ MIT            │ MIT            │ -              │
+├───────────────────────────┼────────────────┼────────────────┼────────────────┤
+│ Module name               │ package        │ License        │ README         │
+├───────────────────────────┼────────────────┼────────────────┼────────────────┤
 │ wrap-ansi@7.0.0           │ MIT            │ MIT            │ -              │
-│ wrap-ansi@8.1.0           │ MIT            │ MIT            │ -              │
-│ wrappy@1.0.2              │ ISC            │ ISC            │ -              │
 │ write-file-atomic@5.0.1   │ ISC            │ ISC            │ -              │
 │ y18n@5.0.8                │ ISC            │ ISC            │ -              │
 │ yallist@3.1.1             │ ISC            │ ISC            │ -              │
@@ -466,18 +447,18 @@ Working on "node_modules". It might take a while...
 
    ┌────────────────────────────────────────────────────────────────────────┐
    │                                                                        │
-   │                             [1mLicenses (447)[22m                             │
+   │                             [1mLicenses (426)[22m                             │
    │                                                                        │
    ├──────────────────────────────────────────┬──────────────┬──────────────┤
    │ License                                  │ Number       │ %            │
    ├──────────────────────────────────────────┼──────────────┼──────────────┤
-   │ MIT                                      │ 315          │ 70           │
-   │ Apache 2.0                               │ 43           │ 9            │
-   │ ISC                                      │ 37           │ 8            │
-   │ BSD 3 Clause                             │ 21           │ 4            │
-   │ BSD 2 Clause                             │ 13           │ 2            │
-   │ BlueOak 1.0.0                            │ 5            │ 1            │
+   │ MIT                                      │ 310          │ 72           │
+   │ Apache 2.0                               │ 42           │ 9            │
+   │ ISC                                      │ 25           │ 5            │
+   │ BSD 3 Clause                             │ 19           │ 4            │
+   │ BSD 2 Clause                             │ 13           │ 3            │
    │ CC0                                      │ 5            │ 1            │
+   │ BlueOak 1.0.0                            │ 4            │ 0            │
    │ W3C                                      │ 3            │ 0            │
    │ 0BSD                                     │ 1            │ 0            │
    │ CC BY 4.0                                │ 1            │ 0            │
@@ -494,7 +475,7 @@ Working on "node_modules". It might take a while...
    │                                [1mReports[22m                                 │
    │                                                                        │
    ├────────────────────────────────────────────────────────────────────────┤
-   │ 0% of the dependencies are unlicensed (1/427)                          │
+   │ 0% of the dependencies are unlicensed (1/408)                          │
    └────────────────────────────────────────────────────────────────────────┘
    
 
