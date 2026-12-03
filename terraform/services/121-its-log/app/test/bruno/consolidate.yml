@@ -13,8 +13,10 @@ http:
     type: json
     data: |-
       {
-        "consolidation_timeframe": "daily",
-        "ymd": "{{YMD}}"
+        "consolidation_timeframe": "monthly",
+        "year": 2026,
+        "month": 1,
+        "day": 1
       }
   auth: inherit
 
@@ -23,3 +25,4 @@ settings:
   timeout: 0
   followRedirects: true
   maxRedirects: 5
+  forwardAuthorizationHeader: true

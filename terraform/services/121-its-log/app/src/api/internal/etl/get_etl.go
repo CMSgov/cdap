@@ -20,11 +20,11 @@ func RunAndInsertEtl(m *metabase.Metabase, etlb RunEtlBody) (int, error) {
 			{Name: "name", Value: etlb.Name, Type: embedfs.EmbeddedString},
 		})
 	if row.Err() != nil {
-		return -1, fmt.Errorf("read_etl: %s", row.Err().Error())
+		return -1, fmt.Errorf("RAIE read_etl row.Err: %s", row.Err().Error())
 	}
 	scanErr := row.Scan(&er.Name, &er.Language, &er.Body)
 	if scanErr != nil {
-		return -1, scanErr
+		return -1, fmt.Errorf("RAIE read_etl scan.Err: %s", scanErr.Error())
 	}
 
 	// Now, we have the ETL. Run it.
@@ -32,12 +32,14 @@ func RunAndInsertEtl(m *metabase.Metabase, etlb RunEtlBody) (int, error) {
 	var err error
 	summaries, err = RunAndReturnRows(m, etlb, er)
 	if err != nil {
-		return -1, err
+		return -1, fmt.Errorf("RAIE RaRR: %s", err.Error())
 	}
 
 	// Write the rows back to the summary table.
+	m.Lock("RunAndInsertEtl")
+	defer m.Unlock("RunAndInsertEtl")
 	for _, summary := range summaries {
-		_, err := metabase.Exec(m,
+		_, err := metabase.ExecNoLock(m,
 			embedfs.EmbeddedEndpoints.GetOrPanic("create_summary"),
 			[]embedfs.EmbeddedParam{
 				{Name: "date", Value: summary["date"], Type: embedfs.EmbeddedString},
@@ -47,7 +49,7 @@ func RunAndInsertEtl(m *metabase.Metabase, etlb RunEtlBody) (int, error) {
 				{Name: "data", Value: summary["data"], Type: embedfs.EmbeddedJson},
 			})
 		if err != nil {
-			return -1, err
+			return -1, fmt.Errorf("RAIE ENL: %s", err.Error())
 		}
 	}
 
@@ -108,7 +110,6 @@ func RunAndReturnRows(m *metabase.Metabase, etlb RunEtlBody, row types.EtlRow) (
 		if err != nil {
 			return nil, err
 		}
-		zap.L().Info("starlark", zap.Any("result", erunres))
 	}
 
 	return erunres, nil

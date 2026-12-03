@@ -20,29 +20,43 @@ import (
 	"go.uber.org/zap"
 )
 
-func SetupRouter(params types.ServeParams) *gin.Engine {
-	buffer_length := viper.GetInt("buffer.length")
-	buffer_flushwaitsec := viper.GetInt("buffer.flushwaitsec")
-	log.Printf("buffer length: %d flushwaitsec: %d\n", buffer_length, buffer_flushwaitsec)
+func SetupRouter(params types.ServeParams) (*gin.Engine, []context.CancelFunc) {
+	bufferLength := viper.GetInt("buffer.length")
+	bufferFlushWaitSec := viper.GetInt("buffer.flushwaitsec")
+	log.Printf("buffer length: %d flushwaitsec: %d\n", bufferLength, bufferFlushWaitSec)
 
 	// Build the process network for buffering and
 	// saving events that come in via the API
-	ch_eb := make(chan types.EventBuffer)
-	ch_evt := make(chan *types.Event)
+	chEb := make(chan types.EventBuffer, 1)
+	chEvt := make(chan *types.Event, 1)
 
-	go csp.Enqueue(context.Background(), ch_evt, ch_eb, buffer_length, buffer_flushwaitsec)
-	go csp.FlushBuffers(ch_eb)
-
-	engine := PourGin(ch_evt)
-	if params.Mode == "debug" {
-		pprof.Register(engine, "dev/pprof")
+	numContexts := 2
+	ctxes := make([]context.Context, numContexts)
+	cancels := make([]context.CancelFunc, numContexts)
+	for i := range numContexts {
+		ctx, cancel := context.WithCancel(context.Background())
+		ctxes[i] = ctx
+		cancels[i] = cancel
 	}
 
-	return engine
+	go csp.Enqueue(ctxes[0], chEvt, chEb, bufferLength, bufferFlushWaitSec)
+	go csp.FlushBuffers(ctxes[1], chEb)
+
+	engine := PourGin(chEvt)
+
+	// If we're in debug mode, include the profiling tools.
+	// Note these are wide open. Do not run in production.
+	if params.Mode == "debug" {
+		pprof.Register(engine, "debug/pprof")
+	}
+
+	// Return the context cancelation functions so the serve function
+	// can defer their cancelation. Part of leak prevention.
+	return engine, cancels
 }
 
 func Serve(params types.ServeParams) {
-	engine := SetupRouter(params)
+	engine, cancels := SetupRouter(params)
 	err := base.SetupValidators()
 	if err != nil {
 		zap.L().Error("validator setup failure", zap.Error(err))
@@ -51,10 +65,17 @@ func Serve(params types.ServeParams) {
 	host := viper.GetString("serve.host")
 	port := viper.GetString("serve.port")
 
+	// We have some contexts for the channels that handle log events.
+	// Those need to be canceled before exiting to prevent leaks.
+	// Handle that here before launching the engine.
+	for _, cancelFunc := range cancels {
+		defer cancelFunc()
+	}
+
 	_ = engine.Run(fmt.Sprintf("%s:%s", host, port))
 }
 
-func PourGin(ch_evt_out chan<- *types.Event) *gin.Engine {
+func PourGin(chEvtOut chan<- *types.Event) *gin.Engine {
 	router := gin.Default()
 
 	// Adding this will override the default logging in Gin.
@@ -87,7 +108,7 @@ func PourGin(ch_evt_out chan<- *types.Event) *gin.Engine {
 	apiV1 := router.Group("/v1")
 
 	addMetadataEndpoints(apiV1)
-	addLoggingEndpoints(apiV1, ch_evt_out)
+	addLoggingEndpoints(apiV1, chEvtOut)
 	addSummaryEndpoints(apiV1)
 	addArchiveEndpoints(apiV1)
 
@@ -98,12 +119,12 @@ func PourGin(ch_evt_out chan<- *types.Event) *gin.Engine {
 }
 
 // LOGGING ENDPOINTS
-func addLoggingEndpoints(rG *gin.RouterGroup, ch_evt_out chan<- *types.Event) {
+func addLoggingEndpoints(rG *gin.RouterGroup, chEvtOut chan<- *types.Event) {
 	// Logging
-	auth_logV1 := rG.Group("/")
+	authLogV1 := rG.Group("/")
 	permissions := []types.PermissionType{constants.Log}
-	auth_logV1.Use(AuthMiddleWare(permissions))
-	auth_logV1.POST(LOG_CREATE, LogCreate(ch_evt_out))
+	authLogV1.Use(AuthMiddleWare(permissions))
+	authLogV1.POST(LOG_CREATE, LogCreate(chEvtOut))
 }
 
 // METADATA ENDPOINTS
@@ -115,47 +136,47 @@ func addMetadataEndpoints(rG *gin.RouterGroup) {
 
 	// The status endpoint provides server data, and needs a valid key
 	// https://github.com/appleboy/gin-status-api
-	auth_adminV1 := rG.Group("/")
+	authAdminV1 := rG.Group("/")
 	permissions := []types.PermissionType{
 		constants.Admin,
 		constants.Log,
 		constants.ReadOnly,
 		constants.Test,
 	}
-	auth_adminV1.Use(AuthMiddleWare(permissions))
+	authAdminV1.Use(AuthMiddleWare(permissions))
 	// auth_adminV1.GET(METADATA_STATUS, status.GinHandler)
 
 }
 
 // SUMMARY ENDPOINTS
 func addSummaryEndpoints(rG *gin.RouterGroup) {
-	auth_adminV1ReadOnly := rG.Group("/")
-	auth_adminV1ReadWrite := rG.Group("/")
+	authAdminV1ReadOnly := rG.Group("/")
+	authAdminV1ReadWrite := rG.Group("/")
 
 	permsRO := []types.PermissionType{constants.Admin, constants.ReadOnly, constants.Test}
 	permsRW := []types.PermissionType{constants.Admin, constants.Test}
-	auth_adminV1ReadOnly.Use(AuthMiddleWare(permsRO))
-	auth_adminV1ReadWrite.Use(AuthMiddleWare(permsRW))
+	authAdminV1ReadOnly.Use(AuthMiddleWare(permsRO))
+	authAdminV1ReadWrite.Use(AuthMiddleWare(permsRW))
 
-	auth_adminV1ReadOnly.POST(SUMMARY_READ, SummaryRead)
-	auth_adminV1ReadWrite.POST(SUMMARY_CREATE, SummaryCreate)
+	authAdminV1ReadOnly.POST(SUMMARY_READ, SummaryRead)
+	authAdminV1ReadWrite.POST(SUMMARY_CREATE, SummaryCreate)
 }
 
 func addArchiveEndpoints(rG *gin.RouterGroup) {
-	auth_adminV1ReadWrite := rG.Group("/")
+	authAdminV1ReadWrite := rG.Group("/")
 
 	permsRW := []types.PermissionType{constants.Admin, constants.Test}
-	auth_adminV1ReadWrite.Use(AuthMiddleWare(permsRW))
+	authAdminV1ReadWrite.Use(AuthMiddleWare(permsRW))
 
-	auth_adminV1ReadWrite.POST(CONSOLIDATE, Consolidate)
+	authAdminV1ReadWrite.POST(CONSOLIDATE, Consolidate)
 }
 
 // ETL ENDPOINTS
 func addEtlEndpoints(rG *gin.RouterGroup) {
-	auth_adminV1 := rG.Group("/")
+	authAdminV1 := rG.Group("/")
 	permissions := []types.PermissionType{constants.Admin, constants.Test}
-	auth_adminV1.Use(AuthMiddleWare(permissions))
+	authAdminV1.Use(AuthMiddleWare(permissions))
 
-	auth_adminV1.POST(ETL_CREATE, CreateEtl)
-	auth_adminV1.POST(ETL_RUN, RunEtl)
+	authAdminV1.POST(ETL_CREATE, CreateEtl)
+	authAdminV1.POST(ETL_RUN, RunEtl)
 }

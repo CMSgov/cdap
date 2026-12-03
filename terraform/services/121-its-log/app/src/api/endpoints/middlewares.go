@@ -29,11 +29,11 @@ import (
 
 func AuthMiddleWare(permissions []types.PermissionType) gin.HandlerFunc {
 	return func(c *gin.Context) {
-		api_key := c.GetHeader("x-api-key")
+		apiKey := c.GetHeader("x-api-key")
 		for _, key := range base.LiveKeys {
 			// If this is a valid API key, do more checks.
-			if api_key == key.Key {
-				keylen := len(api_key)
+			if apiKey == key.Key {
+				keylen := len(apiKey)
 				doesContain := slices.Contains(permissions, key.Permission)
 				// Log if (somehow) a valid API key fails to meet these constraints.
 				if !doesContain {

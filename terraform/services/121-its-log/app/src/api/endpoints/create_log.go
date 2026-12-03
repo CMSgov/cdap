@@ -9,7 +9,7 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-func LogCreate(ch_evt_out chan<- *types.Event) func(c *gin.Context) {
+func LogCreate(chEvtOut chan<- *types.Event) func(c *gin.Context) {
 	return func(c *gin.Context) {
 		var evt types.Event
 		if err := c.ShouldBindJSON(&evt); err != nil {
@@ -24,7 +24,7 @@ func LogCreate(ch_evt_out chan<- *types.Event) func(c *gin.Context) {
 		sort.Strings(evt.Tags)
 
 		// Send the event to the Enqueue-er
-		ch_evt_out <- &evt
+		chEvtOut <- &evt
 
 		// Everything worked.
 		StatusOk(c, "event logged")

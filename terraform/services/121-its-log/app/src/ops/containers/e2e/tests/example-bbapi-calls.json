@@ -1,0 +1,2267 @@
+[
+    {
+        "data": {
+            "type": "request_response_middleware",
+            "app_id": "3",
+            "app_name": "TestApp",
+            "auth_require_demographic_scopes": "True",
+            "path": "/v3/o/authorize/",
+            "request_method": "GET",
+            "response_code": 302
+        }
+    },
+    {
+        "data": {
+            "type": "request_response_middleware",
+            "app_id": "3",
+            "app_name": "TestApp",
+            "auth_require_demographic_scopes": "True",
+            "path": "/mymedicare/login",
+            "request_method": "GET",
+            "response_code": 302
+        }
+    },
+    {
+        "data": {
+            "type": "request_response_middleware",
+            "app_id": "3",
+            "app_name": "TestApp",
+            "auth_require_demographic_scopes": "True",
+            "path": "/v2/o/authorize/",
+            "request_method": "GET",
+            "response_code": 302
+        }
+    },
+    {
+        "data": {
+            "type": "request_response_middleware",
+            "app_id": "3",
+            "app_name": "TestApp",
+            "auth_require_demographic_scopes": "True",
+            "path": "/mymedicare/login",
+            "request_method": "GET",
+            "response_code": 302
+        }
+    },
+    {
+        "data": {
+            "auth_require_demographic_scopes": "True",
+            "type": "SLSx_token",
+            "path": "/sso/session",
+            "response_code": 200,
+            "app_id": "3",
+            "app_name": "TestApp"
+        }
+    },
+    {
+        "data": {
+            "auth_require_demographic_scopes": "True",
+            "type": "SLSx_userinfo",
+            "path": "/v1/users/0854b44c-ddf7-4f49-818e-1cf22d028d67",
+            "response_code": 200,
+            "app_id": "3",
+            "app_name": "TestApp"
+        }
+    },
+    {
+        "data": {
+            "auth_require_demographic_scopes": "True",
+            "type": "SLSx_userinfo",
+            "path": "/v1/users/0854b44c-ddf7-4f49-818e-1cf22d028d67",
+            "response_code": 403,
+            "app_id": "3",
+            "app_name": "TestApp"
+        }
+    },
+    {
+        "data": {
+            "auth_require_demographic_scopes": "True",
+            "type": "Authentication:start",
+            "path": "v2/mymedicare/sls-callback",
+            "sls_userinfo_status_code": 200,
+            "app_id": "3",
+            "app_name": "TestApp"
+        }
+    },
+    {
+        "data": {
+            "auth_require_demographic_scopes": "True",
+            "type": "fhir_auth_pre_fetch",
+            "path": "patient search",
+            "app_id": "3",
+            "app_name": "TestApp"
+        }
+    },
+    {
+        "data": {
+            "auth_require_demographic_scopes": "True",
+            "type": "fhir_auth_pre_fetch",
+            "path": "patient search",
+            "app_id": "3",
+            "app_name": "TestApp"
+        }
+    },
+    {
+        "data": {
+            "auth_require_demographic_scopes": "True",
+            "type": "fhir.server.authentication.match_fhir_id",
+            "fhir_id_v2": "-10000010254618",
+            "app_id": "3",
+            "app_name": "TestApp"
+        }
+    },
+    {
+        "data": {
+            "auth_require_demographic_scopes": "True",
+            "type": "fhir.server.authentication.match_fhir_id",
+            "fhir_id_v2": "-247898042",
+            "app_id": "3",
+            "app_name": "TestApp"
+        }
+    },
+    {
+        "data": {
+            "auth_require_demographic_scopes": "True",
+            "type": "mymedicare_cb:get_and_update_user_initial_auth",
+            "fhir_id_v2": "-10000010254618",
+            "fhir_id_v3": "-247898042",
+            "app_id": "3",
+            "app_name": "TestApp"
+        }
+    },
+    {
+        "data": {
+            "auth_crosswalk_action": "R",
+            "auth_require_demographic_scopes": "True",
+            "type": "Authentication:success",
+            "path": "v2/mymedicare/sls-callback",
+            "fhir_id_v2": "-10000010254618",
+            "fhir_id_v3": "-247898042",
+            "app_id": "3",
+            "app_name": "TestApp"
+        }
+    },
+    {
+        "data": {
+            "type": "request_response_middleware",
+            "app_id": "3",
+            "app_name": "TestApp",
+            "auth_crosswalk_action": "R",
+            "auth_require_demographic_scopes": "True",
+            "path": "/mymedicare/sls-callback",
+            "request_method": "GET",
+            "fhir_id_v2": "-10000010254618",
+            "fhir_id_v3": "-247898042",
+            "response_code": 302,
+            "auth_path": "/v2/o/authorize/0c20ae70-67bb-4750-aab5-425b1e65e222/"
+        }
+    },
+    {
+        "data": {
+            "type": "request_response_middleware",
+            "app_id": "3",
+            "app_name": "TestApp",
+            "auth_crosswalk_action": "R",
+            "auth_require_demographic_scopes": "True",
+            "path": "/v2/o/authorize/0c20ae70-67bb-4750-aab5-425b1e65e222/",
+            "request_method": "GET",
+            "fhir_id_v2": "-10000010254618",
+            "fhir_id_v3": "-247898042",
+            "response_code": 200
+        }
+    },
+    {
+        "data": {
+            "auth_crosswalk_action": "R",
+            "auth_share_samhsa_data": "",
+            "auth_require_demographic_scopes": "True",
+            "type": "Authorization",
+            "path": "/v2/o/authorize/0c20ae70-67bb-4750-aab5-425b1e65e222/",
+            "auth_status": "OK",
+            "share_demographic_scopes": "True",
+            "allow": "True",
+            "fhir_id_v2": "-10000010254618",
+            "fhir_id_v3": "-247898042",
+            "app_id": "3",
+            "app_name": "TestApp"
+        }
+    },
+    {
+        "data": {
+            "type": "AccessToken",
+            "action": "revoked",
+            "fhir_id_v2": "-10000010254618",
+            "app_id": 3,
+            "app_name": "TestApp"
+        }
+    },
+    {
+        "data": {
+            "type": "request_response_middleware",
+            "app_id": "3",
+            "app_name": "TestApp",
+            "auth_crosswalk_action": "R",
+            "auth_require_demographic_scopes": "True",
+            "path": "/v2/o/authorize/0c20ae70-67bb-4750-aab5-425b1e65e222/",
+            "request_method": "POST",
+            "fhir_id_v2": "-10000010254618",
+            "fhir_id_v3": "-247898042",
+            "response_code": 302
+        }
+    },
+    {
+        "data": {
+            "auth_require_demographic_scopes": "True",
+            "type": "SLSx_token",
+            "path": "/sso/session",
+            "response_code": 200,
+            "app_id": "3",
+            "app_name": "TestApp"
+        }
+    },
+    {
+        "data": {
+            "auth_require_demographic_scopes": "True",
+            "type": "SLSx_userinfo",
+            "path": "/v1/users/0854b450-873c-4be1-9e04-678cfb75a879",
+            "response_code": 200,
+            "app_id": "3",
+            "app_name": "TestApp"
+        }
+    },
+    {
+        "data": {
+            "auth_require_demographic_scopes": "True",
+            "type": "SLSx_userinfo",
+            "path": "/v1/users/0854b450-873c-4be1-9e04-678cfb75a879",
+            "response_code": 403,
+            "app_id": "3",
+            "app_name": "TestApp"
+        }
+    },
+    {
+        "data": {
+            "auth_require_demographic_scopes": "True",
+            "type": "Authentication:start",
+            "path": "v3/mymedicare/sls-callback",
+            "sls_userinfo_status_code": 200,
+            "app_id": "3",
+            "app_name": "TestApp"
+        }
+    },
+    {
+        "data": {
+            "auth_require_demographic_scopes": "True",
+            "type": "fhir_auth_pre_fetch",
+            "path": "patient search",
+            "app_id": "3",
+            "app_name": "TestApp"
+        }
+    },
+    {
+        "data": {
+            "auth_require_demographic_scopes": "True",
+            "type": "fhir.server.authentication.match_fhir_id",
+            "fhir_id_v2": "-10000010255039",
+            "app_id": "3",
+            "app_name": "TestApp"
+        }
+    },
+    {
+        "data": {
+            "auth_require_demographic_scopes": "True",
+            "type": "fhir_auth_pre_fetch",
+            "path": "patient search",
+            "app_id": "3",
+            "app_name": "TestApp"
+        }
+    },
+    {
+        "data": {
+            "auth_require_demographic_scopes": "True",
+            "type": "fhir.server.authentication.match_fhir_id",
+            "fhir_id_v2": "-604222008",
+            "app_id": "3",
+            "app_name": "TestApp"
+        }
+    },
+    {
+        "data": {
+            "auth_crosswalk_action": "R",
+            "auth_require_demographic_scopes": "True",
+            "type": "Authentication:success",
+            "path": "v3/mymedicare/sls-callback",
+            "fhir_id_v2": "-10000010255039",
+            "fhir_id_v3": "-604222008",
+            "app_id": "3",
+            "app_name": "TestApp"
+        }
+    },
+    {
+        "data": {
+            "auth_require_demographic_scopes": "True",
+            "type": "mymedicare_cb:get_and_update_user_initial_auth",
+            "fhir_id_v2": "-10000010255039",
+            "fhir_id_v3": "-604222008",
+            "app_id": "3",
+            "app_name": "TestApp"
+        }
+    },
+    {
+        "data": {
+            "type": "request_response_middleware",
+            "app_id": "3",
+            "app_name": "TestApp",
+            "auth_crosswalk_action": "R",
+            "auth_require_demographic_scopes": "True",
+            "path": "/mymedicare/sls-callback",
+            "request_method": "GET",
+            "fhir_id_v2": "-10000010255039",
+            "fhir_id_v3": "-604222008",
+            "response_code": 302,
+            "auth_path": "/v3/o/authorize/3bad4f81-da31-4eab-97a6-aedca66685c4/"
+        }
+    },
+    {
+        "data": {
+            "auth_grant_type": "authorization_code",
+            "auth_crosswalk_action": "R",
+            "auth_require_demographic_scopes": "True",
+            "type": "AccessToken",
+            "action": "authorized",
+            "path": "/v2/o/token",
+            "fhir_id_v2": "-10000010254618",
+            "app_id": "3",
+            "app_name": "TestApp"
+        }
+    },
+    {
+        "data": {
+            "type": "request_response_middleware",
+            "app_id": "3",
+            "app_name": "TestApp",
+            "auth_crosswalk_action": "R",
+            "auth_require_demographic_scopes": "True",
+            "path": "/v3/o/authorize/3bad4f81-da31-4eab-97a6-aedca66685c4/",
+            "request_method": "GET",
+            "fhir_id_v2": "-10000010255039",
+            "fhir_id_v3": "-604222008",
+            "response_code": 200
+        }
+    },
+    {
+        "data": {
+            "type": "request_response_middleware",
+            "app_id": 3,
+            "app_name": "TestApp",
+            "path": "/v2/connect/userinfo",
+            "request_method": "GET",
+            "fhir_id_v2": "-10000010254618",
+            "fhir_id_v3": "-247898042",
+            "response_code": 200
+        }
+    },
+    {
+        "data": {
+            "type": "request_response_middleware",
+            "app_id": 3,
+            "app_name": "TestApp",
+            "path": "/v2/fhir/ExplanationOfBenefit/",
+            "request_method": "GET",
+            "fhir_id_v2": "-10000010254618",
+            "fhir_id_v3": "-247898042",
+            "response_code": 200
+        }
+    },
+    {
+        "data": {
+            "auth_crosswalk_action": "R",
+            "auth_share_samhsa_data": "False",
+            "auth_require_demographic_scopes": "True",
+            "type": "Authorization",
+            "path": "/v3/o/authorize/3bad4f81-da31-4eab-97a6-aedca66685c4/",
+            "auth_status": "OK",
+            "share_demographic_scopes": "True",
+            "allow": "True",
+            "fhir_id_v2": "-10000010255039",
+            "fhir_id_v3": "-604222008",
+            "app_id": "3",
+            "app_name": "TestApp"
+        }
+    },
+    {
+        "data": {
+            "type": "AccessToken",
+            "action": "revoked",
+            "fhir_id_v2": "-10000010255039",
+            "app_id": 3,
+            "app_name": "TestApp"
+        }
+    },
+    {
+        "data": {
+            "type": "request_response_middleware",
+            "app_id": "3",
+            "app_name": "TestApp",
+            "auth_crosswalk_action": "R",
+            "auth_require_demographic_scopes": "True",
+            "path": "/v3/o/authorize/3bad4f81-da31-4eab-97a6-aedca66685c4/",
+            "request_method": "POST",
+            "fhir_id_v2": "-10000010255039",
+            "fhir_id_v3": "-604222008",
+            "response_code": 302
+        }
+    },
+    {
+        "data": {
+            "auth_grant_type": "authorization_code",
+            "auth_crosswalk_action": "R",
+            "auth_share_samhsa_data": "False",
+            "auth_require_demographic_scopes": "True",
+            "type": "AccessToken",
+            "action": "authorized",
+            "path": "/v3/o/token",
+            "fhir_id_v2": "-10000010255039",
+            "app_id": "3",
+            "app_name": "TestApp"
+        }
+    },
+    {
+        "data": {
+            "type": "request_response_middleware",
+            "app_id": 3,
+            "app_name": "TestApp",
+            "path": "/v3/connect/userinfo",
+            "request_method": "GET",
+            "fhir_id_v2": "-10000010255039",
+            "fhir_id_v3": "-604222008",
+            "response_code": 200
+        }
+    },
+    {
+        "data": {
+            "type": "request_response_middleware",
+            "app_id": 3,
+            "app_name": "TestApp",
+            "path": "/v2/fhir/Patient/-10000010254618",
+            "request_method": "GET",
+            "fhir_id_v2": "-10000010254618",
+            "fhir_id_v3": "-247898042",
+            "response_code": 200
+        }
+    },
+    {
+        "data": {
+            "type": "request_response_middleware",
+            "app_id": 3,
+            "app_name": "TestApp",
+            "path": "/v3/fhir/ExplanationOfBenefit/",
+            "request_method": "GET",
+            "fhir_id_v2": "-10000010255039",
+            "fhir_id_v3": "-604222008",
+            "response_code": 200
+        }
+    },
+    {
+        "data": {
+            "type": "request_response_middleware",
+            "app_id": 3,
+            "app_name": "TestApp",
+            "path": "/v2/fhir/Coverage/",
+            "request_method": "GET",
+            "fhir_id_v2": "-10000010254618",
+            "fhir_id_v3": "-247898042",
+            "response_code": 200
+        }
+    },
+    {
+        "data": {
+            "type": "request_response_middleware",
+            "app_id": 3,
+            "app_name": "TestApp",
+            "path": "/v2/connect/userinfo",
+            "request_method": "GET",
+            "fhir_id_v2": "-10000010254618",
+            "fhir_id_v3": "-247898042",
+            "response_code": 200
+        }
+    },
+    {
+        "data": {
+            "type": "request_response_middleware",
+            "app_id": 3,
+            "app_name": "TestApp",
+            "path": "/v3/fhir/Patient/-604222008",
+            "request_method": "GET",
+            "fhir_id_v2": "-10000010255039",
+            "fhir_id_v3": "-604222008",
+            "response_code": 200
+        }
+    },
+    {
+        "data": {
+            "type": "request_response_middleware",
+            "app_id": 3,
+            "app_name": "TestApp",
+            "path": "/v3/fhir/Coverage/",
+            "request_method": "GET",
+            "fhir_id_v2": "-10000010255039",
+            "fhir_id_v3": "-604222008",
+            "response_code": 200
+        }
+    },
+    {
+        "data": {
+            "type": "request_response_middleware",
+            "app_id": 3,
+            "app_name": "TestApp",
+            "path": "/v3/connect/userinfo",
+            "request_method": "GET",
+            "fhir_id_v2": "-10000010255039",
+            "fhir_id_v3": "-604222008",
+            "response_code": 200
+        }
+    },
+    {
+        "data": {
+            "type": "request_response_middleware",
+            "app_id": "3",
+            "app_name": "TestApp",
+            "auth_require_demographic_scopes": "True",
+            "path": "/v2/o/authorize/",
+            "request_method": "GET",
+            "response_code": 302
+        }
+    },
+    {
+        "data": {
+            "type": "request_response_middleware",
+            "app_id": "3",
+            "app_name": "TestApp",
+            "auth_require_demographic_scopes": "True",
+            "path": "/mymedicare/login",
+            "request_method": "GET",
+            "response_code": 302
+        }
+    },
+    {
+        "data": {
+            "auth_require_demographic_scopes": "True",
+            "type": "SLSx_token",
+            "path": "/sso/session",
+            "response_code": 200,
+            "app_id": "3",
+            "app_name": "TestApp"
+        }
+    },
+    {
+        "data": {
+            "auth_require_demographic_scopes": "True",
+            "type": "SLSx_userinfo",
+            "path": "/v1/users/0854b44c-ddf7-4f49-818e-1cf22d028d67",
+            "response_code": 200,
+            "app_id": "3",
+            "app_name": "TestApp"
+        }
+    },
+    {
+        "data": {
+            "auth_require_demographic_scopes": "True",
+            "type": "SLSx_userinfo",
+            "path": "/v1/users/0854b44c-ddf7-4f49-818e-1cf22d028d67",
+            "response_code": 403,
+            "app_id": "3",
+            "app_name": "TestApp"
+        }
+    },
+    {
+        "data": {
+            "auth_require_demographic_scopes": "True",
+            "type": "Authentication:start",
+            "path": "v2/mymedicare/sls-callback",
+            "sls_userinfo_status_code": 200,
+            "app_id": "3",
+            "app_name": "TestApp"
+        }
+    },
+    {
+        "data": {
+            "auth_require_demographic_scopes": "True",
+            "type": "fhir_auth_pre_fetch",
+            "path": "patient search",
+            "app_id": "3",
+            "app_name": "TestApp"
+        }
+    },
+    {
+        "data": {
+            "auth_require_demographic_scopes": "True",
+            "type": "fhir.server.authentication.match_fhir_id",
+            "fhir_id_v2": "-10000010254618",
+            "app_id": "3",
+            "app_name": "TestApp"
+        }
+    },
+    {
+        "data": {
+            "auth_require_demographic_scopes": "True",
+            "type": "fhir_auth_pre_fetch",
+            "path": "patient search",
+            "app_id": "3",
+            "app_name": "TestApp"
+        }
+    },
+    {
+        "data": {
+            "auth_require_demographic_scopes": "True",
+            "type": "fhir.server.authentication.match_fhir_id",
+            "fhir_id_v2": "-247898042",
+            "app_id": "3",
+            "app_name": "TestApp"
+        }
+    },
+    {
+        "data": {
+            "auth_require_demographic_scopes": "True",
+            "type": "mymedicare_cb:get_and_update_user_initial_auth",
+            "fhir_id_v2": "-10000010254618",
+            "fhir_id_v3": "-247898042",
+            "app_id": "3",
+            "app_name": "TestApp"
+        }
+    },
+    {
+        "data": {
+            "auth_crosswalk_action": "R",
+            "auth_require_demographic_scopes": "True",
+            "type": "Authentication:success",
+            "path": "v2/mymedicare/sls-callback",
+            "fhir_id_v2": "-10000010254618",
+            "fhir_id_v3": "-247898042",
+            "app_id": "3",
+            "app_name": "TestApp"
+        }
+    },
+    {
+        "data": {
+            "type": "request_response_middleware",
+            "app_id": "3",
+            "app_name": "TestApp",
+            "auth_crosswalk_action": "R",
+            "auth_require_demographic_scopes": "True",
+            "path": "/mymedicare/sls-callback",
+            "request_method": "GET",
+            "fhir_id_v2": "-10000010254618",
+            "fhir_id_v3": "-247898042",
+            "response_code": 302,
+            "auth_path": "/v2/o/authorize/f88b7a1f-7b3c-4b8c-b3c4-6661914336f0/"
+        }
+    },
+    {
+        "data": {
+            "type": "request_response_middleware",
+            "app_id": "3",
+            "app_name": "TestApp",
+            "auth_crosswalk_action": "R",
+            "auth_require_demographic_scopes": "True",
+            "path": "/v2/o/authorize/f88b7a1f-7b3c-4b8c-b3c4-6661914336f0/",
+            "request_method": "GET",
+            "fhir_id_v2": "-10000010254618",
+            "fhir_id_v3": "-247898042",
+            "response_code": 200
+        }
+    },
+    {
+        "data": {
+            "auth_crosswalk_action": "R",
+            "auth_share_samhsa_data": "",
+            "auth_require_demographic_scopes": "True",
+            "type": "Authorization",
+            "path": "/v2/o/authorize/f88b7a1f-7b3c-4b8c-b3c4-6661914336f0/",
+            "auth_status": "OK",
+            "share_demographic_scopes": "True",
+            "allow": "True",
+            "fhir_id_v2": "-10000010254618",
+            "fhir_id_v3": "-247898042",
+            "app_id": "3",
+            "app_name": "TestApp"
+        }
+    },
+    {
+        "data": {
+            "type": "AccessToken",
+            "action": "revoked",
+            "fhir_id_v2": "-10000010254618",
+            "app_id": 3,
+            "app_name": "TestApp"
+        }
+    },
+    {
+        "data": {
+            "type": "request_response_middleware",
+            "app_id": "3",
+            "app_name": "TestApp",
+            "auth_crosswalk_action": "R",
+            "auth_require_demographic_scopes": "True",
+            "path": "/v2/o/authorize/f88b7a1f-7b3c-4b8c-b3c4-6661914336f0/",
+            "request_method": "POST",
+            "fhir_id_v2": "-10000010254618",
+            "fhir_id_v3": "-247898042",
+            "response_code": 302
+        }
+    },
+    {
+        "data": {
+            "auth_grant_type": "authorization_code",
+            "auth_crosswalk_action": "R",
+            "auth_require_demographic_scopes": "True",
+            "type": "AccessToken",
+            "action": "authorized",
+            "path": "/v2/o/token",
+            "fhir_id_v2": "-10000010254618",
+            "app_id": "3",
+            "app_name": "TestApp"
+        }
+    },
+    {
+        "data": {
+            "type": "request_response_middleware",
+            "app_id": 3,
+            "app_name": "TestApp",
+            "path": "/v2/connect/userinfo",
+            "request_method": "GET",
+            "fhir_id_v2": "-10000010254618",
+            "fhir_id_v3": "-247898042",
+            "response_code": 200
+        }
+    },
+    {
+        "data": {
+            "type": "request_response_middleware",
+            "app_id": 3,
+            "app_name": "TestApp",
+            "path": "/v2/fhir/ExplanationOfBenefit/",
+            "request_method": "GET",
+            "fhir_id_v2": "-10000010254618",
+            "fhir_id_v3": "-247898042",
+            "response_code": 200
+        }
+    },
+    {
+        "data": {
+            "type": "request_response_middleware",
+            "app_id": 3,
+            "app_name": "TestApp",
+            "path": "/v2/fhir/Patient/-10000010254618",
+            "request_method": "GET",
+            "fhir_id_v2": "-10000010254618",
+            "fhir_id_v3": "-247898042",
+            "response_code": 200
+        }
+    },
+    {
+        "data": {
+            "type": "request_response_middleware",
+            "app_id": 3,
+            "app_name": "TestApp",
+            "path": "/v2/fhir/Coverage/",
+            "request_method": "GET",
+            "fhir_id_v2": "-10000010254618",
+            "fhir_id_v3": "-247898042",
+            "response_code": 200
+        }
+    },
+    {
+        "data": {
+            "type": "request_response_middleware",
+            "app_id": 3,
+            "app_name": "TestApp",
+            "path": "/v2/connect/userinfo",
+            "request_method": "GET",
+            "fhir_id_v2": "-10000010254618",
+            "fhir_id_v3": "-247898042",
+            "response_code": 200
+        }
+    },
+    {
+        "data": {
+            "type": "request_response_middleware",
+            "app_id": "3",
+            "app_name": "TestApp",
+            "auth_require_demographic_scopes": "True",
+            "path": "/v3/o/authorize/",
+            "request_method": "GET",
+            "response_code": 302
+        }
+    },
+    {
+        "data": {
+            "type": "request_response_middleware",
+            "app_id": "3",
+            "app_name": "TestApp",
+            "auth_require_demographic_scopes": "True",
+            "path": "/mymedicare/login",
+            "request_method": "GET",
+            "response_code": 302
+        }
+    },
+    {
+        "data": {
+            "type": "request_response_middleware",
+            "app_id": "3",
+            "app_name": "TestApp",
+            "auth_require_demographic_scopes": "True",
+            "path": "/v2/o/authorize/",
+            "request_method": "GET",
+            "response_code": 302
+        }
+    },
+    {
+        "data": {
+            "type": "request_response_middleware",
+            "app_id": "3",
+            "app_name": "TestApp",
+            "auth_require_demographic_scopes": "True",
+            "path": "/mymedicare/login",
+            "request_method": "GET",
+            "response_code": 302
+        }
+    },
+    {
+        "data": {
+            "auth_require_demographic_scopes": "True",
+            "type": "SLSx_token",
+            "path": "/sso/session",
+            "response_code": 200,
+            "app_id": "3",
+            "app_name": "TestApp"
+        }
+    },
+    {
+        "data": {
+            "auth_require_demographic_scopes": "True",
+            "type": "SLSx_userinfo",
+            "path": "/v1/users/0854b44c-ddf7-4f49-818e-1cf22d028d67",
+            "response_code": 200,
+            "app_id": "3",
+            "app_name": "TestApp"
+        }
+    },
+    {
+        "data": {
+            "auth_require_demographic_scopes": "True",
+            "type": "SLSx_userinfo",
+            "path": "/v1/users/0854b44c-ddf7-4f49-818e-1cf22d028d67",
+            "response_code": 403,
+            "app_id": "3",
+            "app_name": "TestApp"
+        }
+    },
+    {
+        "data": {
+            "auth_require_demographic_scopes": "True",
+            "type": "Authentication:start",
+            "path": "v2/mymedicare/sls-callback",
+            "sls_userinfo_status_code": 200,
+            "app_id": "3",
+            "app_name": "TestApp"
+        }
+    },
+    {
+        "data": {
+            "auth_require_demographic_scopes": "True",
+            "type": "fhir_auth_pre_fetch",
+            "path": "patient search",
+            "app_id": "3",
+            "app_name": "TestApp"
+        }
+    },
+    {
+        "data": {
+            "auth_require_demographic_scopes": "True",
+            "type": "fhir.server.authentication.match_fhir_id",
+            "fhir_id_v2": "-10000010254618",
+            "app_id": "3",
+            "app_name": "TestApp"
+        }
+    },
+    {
+        "data": {
+            "auth_require_demographic_scopes": "True",
+            "type": "fhir_auth_pre_fetch",
+            "path": "patient search",
+            "app_id": "3",
+            "app_name": "TestApp"
+        }
+    },
+    {
+        "data": {
+            "auth_require_demographic_scopes": "True",
+            "type": "fhir.server.authentication.match_fhir_id",
+            "fhir_id_v2": "-247898042",
+            "app_id": "3",
+            "app_name": "TestApp"
+        }
+    },
+    {
+        "data": {
+            "auth_require_demographic_scopes": "True",
+            "type": "mymedicare_cb:get_and_update_user_initial_auth",
+            "fhir_id_v2": "-10000010254618",
+            "fhir_id_v3": "-247898042",
+            "app_id": "3",
+            "app_name": "TestApp"
+        }
+    },
+    {
+        "data": {
+            "auth_crosswalk_action": "R",
+            "auth_require_demographic_scopes": "True",
+            "type": "Authentication:success",
+            "path": "v2/mymedicare/sls-callback",
+            "fhir_id_v2": "-10000010254618",
+            "fhir_id_v3": "-247898042",
+            "app_id": "3",
+            "app_name": "TestApp"
+        }
+    },
+    {
+        "data": {
+            "type": "request_response_middleware",
+            "app_id": "3",
+            "app_name": "TestApp",
+            "auth_crosswalk_action": "R",
+            "auth_require_demographic_scopes": "True",
+            "path": "/mymedicare/sls-callback",
+            "request_method": "GET",
+            "fhir_id_v2": "-10000010254618",
+            "fhir_id_v3": "-247898042",
+            "response_code": 302,
+            "auth_path": "/v2/o/authorize/e9cc6018-986a-4879-a639-98a819641760/"
+        }
+    },
+    {
+        "data": {
+            "type": "request_response_middleware",
+            "app_id": "3",
+            "app_name": "TestApp",
+            "auth_crosswalk_action": "R",
+            "auth_require_demographic_scopes": "True",
+            "path": "/v2/o/authorize/e9cc6018-986a-4879-a639-98a819641760/",
+            "request_method": "GET",
+            "fhir_id_v2": "-10000010254618",
+            "fhir_id_v3": "-247898042",
+            "response_code": 200
+        }
+    },
+    {
+        "data": {
+            "auth_crosswalk_action": "R",
+            "auth_share_samhsa_data": "",
+            "auth_require_demographic_scopes": "True",
+            "type": "Authorization",
+            "path": "/v2/o/authorize/e9cc6018-986a-4879-a639-98a819641760/",
+            "auth_status": "OK",
+            "share_demographic_scopes": "True",
+            "allow": "True",
+            "fhir_id_v2": "-10000010254618",
+            "fhir_id_v3": "-247898042",
+            "app_id": "3",
+            "app_name": "TestApp"
+        }
+    },
+    {
+        "data": {
+            "type": "AccessToken",
+            "action": "revoked",
+            "fhir_id_v2": "-10000010254618",
+            "app_id": 3,
+            "app_name": "TestApp"
+        }
+    },
+    {
+        "data": {
+            "type": "request_response_middleware",
+            "app_id": "3",
+            "app_name": "TestApp",
+            "auth_crosswalk_action": "R",
+            "auth_require_demographic_scopes": "True",
+            "path": "/v2/o/authorize/e9cc6018-986a-4879-a639-98a819641760/",
+            "request_method": "POST",
+            "fhir_id_v2": "-10000010254618",
+            "fhir_id_v3": "-247898042",
+            "response_code": 302
+        }
+    },
+    {
+        "data": {
+            "auth_grant_type": "authorization_code",
+            "auth_crosswalk_action": "R",
+            "auth_require_demographic_scopes": "True",
+            "type": "AccessToken",
+            "action": "authorized",
+            "path": "/v2/o/token",
+            "fhir_id_v2": "-10000010254618",
+            "app_id": "3",
+            "app_name": "TestApp"
+        }
+    },
+    {
+        "data": {
+            "type": "request_response_middleware",
+            "app_id": 3,
+            "app_name": "TestApp",
+            "path": "/v2/connect/userinfo",
+            "request_method": "GET",
+            "fhir_id_v2": "-10000010254618",
+            "fhir_id_v3": "-247898042",
+            "response_code": 200
+        }
+    },
+    {
+        "data": {
+            "type": "request_response_middleware",
+            "app_id": 3,
+            "app_name": "TestApp",
+            "path": "/v2/fhir/ExplanationOfBenefit/",
+            "request_method": "GET",
+            "fhir_id_v2": "-10000010254618",
+            "fhir_id_v3": "-247898042",
+            "response_code": 200
+        }
+    },
+    {
+        "data": {
+            "auth_require_demographic_scopes": "True",
+            "type": "SLSx_token",
+            "path": "/sso/session",
+            "response_code": 200,
+            "app_id": "3",
+            "app_name": "TestApp"
+        }
+    },
+    {
+        "data": {
+            "auth_require_demographic_scopes": "True",
+            "type": "SLSx_userinfo",
+            "path": "/v1/users/0854b450-873c-4be1-9e04-678cfb75a879",
+            "response_code": 200,
+            "app_id": "3",
+            "app_name": "TestApp"
+        }
+    },
+    {
+        "data": {
+            "auth_require_demographic_scopes": "True",
+            "type": "SLSx_userinfo",
+            "path": "/v1/users/0854b450-873c-4be1-9e04-678cfb75a879",
+            "response_code": 403,
+            "app_id": "3",
+            "app_name": "TestApp"
+        }
+    },
+    {
+        "data": {
+            "auth_require_demographic_scopes": "True",
+            "type": "fhir_auth_pre_fetch",
+            "path": "patient search",
+            "app_id": "3",
+            "app_name": "TestApp"
+        }
+    },
+    {
+        "data": {
+            "auth_require_demographic_scopes": "True",
+            "type": "Authentication:start",
+            "path": "v3/mymedicare/sls-callback",
+            "sls_userinfo_status_code": 200,
+            "app_id": "3",
+            "app_name": "TestApp"
+        }
+    },
+    {
+        "data": {
+            "auth_require_demographic_scopes": "True",
+            "type": "fhir.server.authentication.match_fhir_id",
+            "fhir_id_v2": "-10000010255039",
+            "app_id": "3",
+            "app_name": "TestApp"
+        }
+    },
+    {
+        "data": {
+            "auth_require_demographic_scopes": "True",
+            "type": "fhir_auth_pre_fetch",
+            "path": "patient search",
+            "app_id": "3",
+            "app_name": "TestApp"
+        }
+    },
+    {
+        "data": {
+            "auth_require_demographic_scopes": "True",
+            "type": "fhir.server.authentication.match_fhir_id",
+            "fhir_id_v2": "-604222008",
+            "app_id": "3",
+            "app_name": "TestApp"
+        }
+    },
+    {
+        "data": {
+            "auth_require_demographic_scopes": "True",
+            "type": "mymedicare_cb:get_and_update_user_initial_auth",
+            "fhir_id_v2": "-10000010255039",
+            "fhir_id_v3": "-604222008",
+            "app_id": "3",
+            "app_name": "TestApp"
+        }
+    },
+    {
+        "data": {
+            "auth_crosswalk_action": "R",
+            "auth_require_demographic_scopes": "True",
+            "type": "Authentication:success",
+            "path": "v3/mymedicare/sls-callback",
+            "fhir_id_v2": "-10000010255039",
+            "fhir_id_v3": "-604222008",
+            "app_id": "3",
+            "app_name": "TestApp"
+        }
+    },
+    {
+        "data": {
+            "type": "request_response_middleware",
+            "app_id": "3",
+            "app_name": "TestApp",
+            "auth_crosswalk_action": "R",
+            "auth_require_demographic_scopes": "True",
+            "path": "/mymedicare/sls-callback",
+            "request_method": "GET",
+            "fhir_id_v2": "-10000010255039",
+            "fhir_id_v3": "-604222008",
+            "response_code": 302,
+            "auth_path": "/v3/o/authorize/f1669fbf-c20d-487d-8d57-81b0c44a16a0/"
+        }
+    },
+    {
+        "data": {
+            "type": "request_response_middleware",
+            "app_id": "3",
+            "app_name": "TestApp",
+            "auth_crosswalk_action": "R",
+            "auth_require_demographic_scopes": "True",
+            "path": "/v3/o/authorize/f1669fbf-c20d-487d-8d57-81b0c44a16a0/",
+            "request_method": "GET",
+            "fhir_id_v2": "-10000010255039",
+            "fhir_id_v3": "-604222008",
+            "response_code": 200
+        }
+    },
+    {
+        "data": {
+            "type": "request_response_middleware",
+            "app_id": 3,
+            "app_name": "TestApp",
+            "path": "/v2/fhir/Patient/-10000010254618",
+            "request_method": "GET",
+            "fhir_id_v2": "-10000010254618",
+            "fhir_id_v3": "-247898042",
+            "response_code": 200
+        }
+    },
+    {
+        "data": {
+            "auth_crosswalk_action": "R",
+            "auth_share_samhsa_data": "False",
+            "auth_require_demographic_scopes": "True",
+            "type": "Authorization",
+            "path": "/v3/o/authorize/f1669fbf-c20d-487d-8d57-81b0c44a16a0/",
+            "auth_status": "OK",
+            "share_demographic_scopes": "True",
+            "allow": "True",
+            "fhir_id_v2": "-10000010255039",
+            "fhir_id_v3": "-604222008",
+            "app_id": "3",
+            "app_name": "TestApp"
+        }
+    },
+    {
+        "data": {
+            "type": "AccessToken",
+            "action": "revoked",
+            "fhir_id_v2": "-10000010255039",
+            "app_id": 3,
+            "app_name": "TestApp"
+        }
+    },
+    {
+        "data": {
+            "type": "request_response_middleware",
+            "app_id": "3",
+            "app_name": "TestApp",
+            "auth_crosswalk_action": "R",
+            "auth_require_demographic_scopes": "True",
+            "path": "/v3/o/authorize/f1669fbf-c20d-487d-8d57-81b0c44a16a0/",
+            "request_method": "POST",
+            "fhir_id_v2": "-10000010255039",
+            "fhir_id_v3": "-604222008",
+            "response_code": 302
+        }
+    },
+    {
+        "data": {
+            "auth_grant_type": "authorization_code",
+            "auth_crosswalk_action": "R",
+            "auth_share_samhsa_data": "False",
+            "auth_require_demographic_scopes": "True",
+            "type": "AccessToken",
+            "action": "authorized",
+            "path": "/v3/o/token",
+            "fhir_id_v2": "-10000010255039",
+            "app_id": "3",
+            "app_name": "TestApp"
+        }
+    },
+    {
+        "data": {
+            "type": "request_response_middleware",
+            "app_id": 3,
+            "app_name": "TestApp",
+            "path": "/v3/connect/userinfo",
+            "request_method": "GET",
+            "fhir_id_v2": "-10000010255039",
+            "fhir_id_v3": "-604222008",
+            "response_code": 200
+        }
+    },
+    {
+        "data": {
+            "type": "request_response_middleware",
+            "app_id": 3,
+            "app_name": "TestApp",
+            "path": "/v2/fhir/Coverage/",
+            "request_method": "GET",
+            "fhir_id_v2": "-10000010254618",
+            "fhir_id_v3": "-247898042",
+            "response_code": 200
+        }
+    },
+    {
+        "data": {
+            "type": "request_response_middleware",
+            "app_id": 3,
+            "app_name": "TestApp",
+            "path": "/v3/fhir/ExplanationOfBenefit/",
+            "request_method": "GET",
+            "fhir_id_v2": "-10000010255039",
+            "fhir_id_v3": "-604222008",
+            "response_code": 200
+        }
+    },
+    {
+        "data": {
+            "type": "request_response_middleware",
+            "app_id": 3,
+            "app_name": "TestApp",
+            "path": "/v2/connect/userinfo",
+            "request_method": "GET",
+            "fhir_id_v2": "-10000010254618",
+            "fhir_id_v3": "-247898042",
+            "response_code": 200
+        }
+    },
+    {
+        "data": {
+            "type": "request_response_middleware",
+            "app_id": 3,
+            "app_name": "TestApp",
+            "path": "/v3/fhir/Patient/-604222008",
+            "request_method": "GET",
+            "fhir_id_v2": "-10000010255039",
+            "fhir_id_v3": "-604222008",
+            "response_code": 200
+        }
+    },
+    {
+        "data": {
+            "type": "request_response_middleware",
+            "app_id": 3,
+            "app_name": "TestApp",
+            "path": "/v3/fhir/Coverage/",
+            "request_method": "GET",
+            "fhir_id_v2": "-10000010255039",
+            "fhir_id_v3": "-604222008",
+            "response_code": 200
+        }
+    },
+    {
+        "data": {
+            "type": "request_response_middleware",
+            "app_id": 3,
+            "app_name": "TestApp",
+            "path": "/v3/connect/userinfo",
+            "request_method": "GET",
+            "fhir_id_v2": "-10000010255039",
+            "fhir_id_v3": "-604222008",
+            "response_code": 200
+        }
+    },
+    {
+        "data": {
+            "type": "request_response_middleware",
+            "app_id": "3",
+            "app_name": "TestApp",
+            "auth_require_demographic_scopes": "True",
+            "path": "/v2/o/authorize/",
+            "request_method": "GET",
+            "response_code": 302
+        }
+    },
+    {
+        "data": {
+            "type": "request_response_middleware",
+            "app_id": "3",
+            "app_name": "TestApp",
+            "auth_require_demographic_scopes": "True",
+            "path": "/mymedicare/login",
+            "request_method": "GET",
+            "response_code": 302
+        }
+    },
+    {
+        "data": {
+            "auth_require_demographic_scopes": "True",
+            "type": "SLSx_token",
+            "path": "/sso/session",
+            "response_code": 200,
+            "app_id": "3",
+            "app_name": "TestApp"
+        }
+    },
+    {
+        "data": {
+            "auth_require_demographic_scopes": "True",
+            "type": "SLSx_userinfo",
+            "path": "/v1/users/0854b44c-ddf7-4f49-818e-1cf22d028d67",
+            "response_code": 200,
+            "app_id": "3",
+            "app_name": "TestApp"
+        }
+    },
+    {
+        "data": {
+            "auth_require_demographic_scopes": "True",
+            "type": "SLSx_userinfo",
+            "path": "/v1/users/0854b44c-ddf7-4f49-818e-1cf22d028d67",
+            "response_code": 403,
+            "app_id": "3",
+            "app_name": "TestApp"
+        }
+    },
+    {
+        "data": {
+            "auth_require_demographic_scopes": "True",
+            "type": "Authentication:start",
+            "path": "v2/mymedicare/sls-callback",
+            "sls_userinfo_status_code": 200,
+            "app_id": "3",
+            "app_name": "TestApp"
+        }
+    },
+    {
+        "data": {
+            "auth_require_demographic_scopes": "True",
+            "type": "fhir_auth_pre_fetch",
+            "path": "patient search",
+            "app_id": "3",
+            "app_name": "TestApp"
+        }
+    },
+    {
+        "data": {
+            "auth_require_demographic_scopes": "True",
+            "type": "fhir.server.authentication.match_fhir_id",
+            "fhir_id_v2": "-10000010254618",
+            "app_id": "3",
+            "app_name": "TestApp"
+        }
+    },
+    {
+        "data": {
+            "auth_require_demographic_scopes": "True",
+            "type": "fhir_auth_pre_fetch",
+            "path": "patient search",
+            "app_id": "3",
+            "app_name": "TestApp"
+        }
+    },
+    {
+        "data": {
+            "auth_require_demographic_scopes": "True",
+            "type": "fhir.server.authentication.match_fhir_id",
+            "fhir_id_v2": "-247898042",
+            "app_id": "3",
+            "app_name": "TestApp"
+        }
+    },
+    {
+        "data": {
+            "auth_require_demographic_scopes": "True",
+            "type": "mymedicare_cb:get_and_update_user_initial_auth",
+            "fhir_id_v2": "-10000010254618",
+            "fhir_id_v3": "-247898042",
+            "app_id": "3",
+            "app_name": "TestApp"
+        }
+    },
+    {
+        "data": {
+            "auth_crosswalk_action": "R",
+            "auth_require_demographic_scopes": "True",
+            "type": "Authentication:success",
+            "path": "v2/mymedicare/sls-callback",
+            "fhir_id_v2": "-10000010254618",
+            "fhir_id_v3": "-247898042",
+            "app_id": "3",
+            "app_name": "TestApp"
+        }
+    },
+    {
+        "data": {
+            "type": "request_response_middleware",
+            "app_id": "3",
+            "app_name": "TestApp",
+            "auth_crosswalk_action": "R",
+            "auth_require_demographic_scopes": "True",
+            "path": "/mymedicare/sls-callback",
+            "request_method": "GET",
+            "fhir_id_v2": "-10000010254618",
+            "fhir_id_v3": "-247898042",
+            "response_code": 302,
+            "auth_path": "/v2/o/authorize/65c3efdd-b875-4632-b018-618c5cdbd255/"
+        }
+    },
+    {
+        "data": {
+            "type": "request_response_middleware",
+            "app_id": "3",
+            "app_name": "TestApp",
+            "auth_crosswalk_action": "R",
+            "auth_require_demographic_scopes": "True",
+            "path": "/v2/o/authorize/65c3efdd-b875-4632-b018-618c5cdbd255/",
+            "request_method": "GET",
+            "fhir_id_v2": "-10000010254618",
+            "fhir_id_v3": "-247898042",
+            "response_code": 200
+        }
+    },
+    {
+        "data": {
+            "auth_crosswalk_action": "R",
+            "auth_share_samhsa_data": "",
+            "auth_require_demographic_scopes": "True",
+            "type": "Authorization",
+            "path": "/v2/o/authorize/65c3efdd-b875-4632-b018-618c5cdbd255/",
+            "auth_status": "OK",
+            "share_demographic_scopes": "True",
+            "allow": "True",
+            "fhir_id_v2": "-10000010254618",
+            "fhir_id_v3": "-247898042",
+            "app_id": "3",
+            "app_name": "TestApp"
+        }
+    },
+    {
+        "data": {
+            "type": "AccessToken",
+            "action": "revoked",
+            "fhir_id_v2": "-10000010254618",
+            "app_id": 3,
+            "app_name": "TestApp"
+        }
+    },
+    {
+        "data": {
+            "type": "request_response_middleware",
+            "app_id": "3",
+            "app_name": "TestApp",
+            "auth_crosswalk_action": "R",
+            "auth_require_demographic_scopes": "True",
+            "path": "/v2/o/authorize/65c3efdd-b875-4632-b018-618c5cdbd255/",
+            "request_method": "POST",
+            "fhir_id_v2": "-10000010254618",
+            "fhir_id_v3": "-247898042",
+            "response_code": 302
+        }
+    },
+    {
+        "data": {
+            "auth_grant_type": "authorization_code",
+            "auth_crosswalk_action": "R",
+            "auth_require_demographic_scopes": "True",
+            "type": "AccessToken",
+            "action": "authorized",
+            "path": "/v2/o/token",
+            "fhir_id_v2": "-10000010254618",
+            "app_id": "3",
+            "app_name": "TestApp"
+        }
+    },
+    {
+        "data": {
+            "type": "request_response_middleware",
+            "app_id": 3,
+            "app_name": "TestApp",
+            "path": "/v2/connect/userinfo",
+            "request_method": "GET",
+            "fhir_id_v2": "-10000010254618",
+            "fhir_id_v3": "-247898042",
+            "response_code": 200
+        }
+    },
+    {
+        "data": {
+            "type": "request_response_middleware",
+            "app_id": 3,
+            "app_name": "TestApp",
+            "path": "/v2/fhir/ExplanationOfBenefit/",
+            "request_method": "GET",
+            "fhir_id_v2": "-10000010254618",
+            "fhir_id_v3": "-247898042",
+            "response_code": 200
+        }
+    },
+    {
+        "data": {
+            "type": "request_response_middleware",
+            "app_id": 3,
+            "app_name": "TestApp",
+            "path": "/v2/fhir/Patient/-10000010254618",
+            "request_method": "GET",
+            "fhir_id_v2": "-10000010254618",
+            "fhir_id_v3": "-247898042",
+            "response_code": 200
+        }
+    },
+    {
+        "data": {
+            "type": "request_response_middleware",
+            "app_id": 3,
+            "app_name": "TestApp",
+            "path": "/v2/fhir/Coverage/",
+            "request_method": "GET",
+            "fhir_id_v2": "-10000010254618",
+            "fhir_id_v3": "-247898042",
+            "response_code": 200
+        }
+    },
+    {
+        "data": {
+            "type": "request_response_middleware",
+            "app_id": 3,
+            "app_name": "TestApp",
+            "path": "/v2/connect/userinfo",
+            "request_method": "GET",
+            "fhir_id_v2": "-10000010254618",
+            "fhir_id_v3": "-247898042",
+            "response_code": 200
+        }
+    },
+    {
+        "data": {
+            "type": "request_response_middleware",
+            "app_id": "3",
+            "app_name": "TestApp",
+            "auth_require_demographic_scopes": "True",
+            "path": "/v3/o/authorize/",
+            "request_method": "GET",
+            "response_code": 302
+        }
+    },
+    {
+        "data": {
+            "type": "request_response_middleware",
+            "app_id": "3",
+            "app_name": "TestApp",
+            "auth_require_demographic_scopes": "True",
+            "path": "/mymedicare/login",
+            "request_method": "GET",
+            "response_code": 302
+        }
+    },
+    {
+        "data": {
+            "type": "request_response_middleware",
+            "app_id": "3",
+            "app_name": "TestApp",
+            "auth_require_demographic_scopes": "True",
+            "path": "/v2/o/authorize/",
+            "request_method": "GET",
+            "response_code": 302
+        }
+    },
+    {
+        "data": {
+            "type": "request_response_middleware",
+            "app_id": "3",
+            "app_name": "TestApp",
+            "auth_require_demographic_scopes": "True",
+            "path": "/mymedicare/login",
+            "request_method": "GET",
+            "response_code": 302
+        }
+    },
+    {
+        "data": {
+            "auth_require_demographic_scopes": "True",
+            "type": "SLSx_token",
+            "path": "/sso/session",
+            "response_code": 200,
+            "app_id": "3",
+            "app_name": "TestApp"
+        }
+    },
+    {
+        "data": {
+            "auth_require_demographic_scopes": "True",
+            "type": "SLSx_userinfo",
+            "path": "/v1/users/0854b450-873c-4be1-9e04-678cfb75a879",
+            "response_code": 200,
+            "app_id": "3",
+            "app_name": "TestApp"
+        }
+    },
+    {
+        "data": {
+            "auth_require_demographic_scopes": "True",
+            "type": "SLSx_userinfo",
+            "path": "/v1/users/0854b450-873c-4be1-9e04-678cfb75a879",
+            "response_code": 403,
+            "app_id": "3",
+            "app_name": "TestApp"
+        }
+    },
+    {
+        "data": {
+            "auth_require_demographic_scopes": "True",
+            "type": "Authentication:start",
+            "path": "v3/mymedicare/sls-callback",
+            "sls_userinfo_status_code": 200,
+            "app_id": "3",
+            "app_name": "TestApp"
+        }
+    },
+    {
+        "data": {
+            "auth_require_demographic_scopes": "True",
+            "type": "fhir_auth_pre_fetch",
+            "path": "patient search",
+            "app_id": "3",
+            "app_name": "TestApp"
+        }
+    },
+    {
+        "data": {
+            "auth_require_demographic_scopes": "True",
+            "type": "fhir.server.authentication.match_fhir_id",
+            "fhir_id_v2": "-10000010255039",
+            "app_id": "3",
+            "app_name": "TestApp"
+        }
+    },
+    {
+        "data": {
+            "auth_require_demographic_scopes": "True",
+            "type": "fhir_auth_pre_fetch",
+            "path": "patient search",
+            "app_id": "3",
+            "app_name": "TestApp"
+        }
+    },
+    {
+        "data": {
+            "auth_require_demographic_scopes": "True",
+            "type": "fhir.server.authentication.match_fhir_id",
+            "fhir_id_v2": "-604222008",
+            "app_id": "3",
+            "app_name": "TestApp"
+        }
+    },
+    {
+        "data": {
+            "auth_require_demographic_scopes": "True",
+            "type": "mymedicare_cb:get_and_update_user_initial_auth",
+            "fhir_id_v2": "-10000010255039",
+            "fhir_id_v3": "-604222008",
+            "app_id": "3",
+            "app_name": "TestApp"
+        }
+    },
+    {
+        "data": {
+            "auth_crosswalk_action": "R",
+            "auth_require_demographic_scopes": "True",
+            "type": "Authentication:success",
+            "path": "v3/mymedicare/sls-callback",
+            "fhir_id_v2": "-10000010255039",
+            "fhir_id_v3": "-604222008",
+            "app_id": "3",
+            "app_name": "TestApp"
+        }
+    },
+    {
+        "data": {
+            "type": "request_response_middleware",
+            "app_id": "3",
+            "app_name": "TestApp",
+            "auth_crosswalk_action": "R",
+            "auth_require_demographic_scopes": "True",
+            "path": "/mymedicare/sls-callback",
+            "request_method": "GET",
+            "fhir_id_v2": "-10000010255039",
+            "fhir_id_v3": "-604222008",
+            "response_code": 302,
+            "auth_path": "/v3/o/authorize/35dd691d-4497-4c88-956e-1ba9bd247f75/"
+        }
+    },
+    {
+        "data": {
+            "type": "request_response_middleware",
+            "app_id": "3",
+            "app_name": "TestApp",
+            "auth_crosswalk_action": "R",
+            "auth_require_demographic_scopes": "True",
+            "path": "/v3/o/authorize/35dd691d-4497-4c88-956e-1ba9bd247f75/",
+            "request_method": "GET",
+            "fhir_id_v2": "-10000010255039",
+            "fhir_id_v3": "-604222008",
+            "response_code": 200
+        }
+    },
+    {
+        "data": {
+            "auth_crosswalk_action": "R",
+            "auth_share_samhsa_data": "False",
+            "auth_require_demographic_scopes": "True",
+            "type": "Authorization",
+            "path": "/v3/o/authorize/35dd691d-4497-4c88-956e-1ba9bd247f75/",
+            "auth_status": "OK",
+            "share_demographic_scopes": "True",
+            "allow": "True",
+            "fhir_id_v2": "-10000010255039",
+            "fhir_id_v3": "-604222008",
+            "app_id": "3",
+            "app_name": "TestApp"
+        }
+    },
+    {
+        "data": {
+            "type": "AccessToken",
+            "action": "revoked",
+            "fhir_id_v2": "-10000010255039",
+            "app_id": 3,
+            "app_name": "TestApp"
+        }
+    },
+    {
+        "data": {
+            "type": "request_response_middleware",
+            "app_id": "3",
+            "app_name": "TestApp",
+            "auth_crosswalk_action": "R",
+            "auth_require_demographic_scopes": "True",
+            "path": "/v3/o/authorize/35dd691d-4497-4c88-956e-1ba9bd247f75/",
+            "request_method": "POST",
+            "fhir_id_v2": "-10000010255039",
+            "fhir_id_v3": "-604222008",
+            "response_code": 302
+        }
+    },
+    {
+        "data": {
+            "auth_grant_type": "authorization_code",
+            "auth_crosswalk_action": "R",
+            "auth_share_samhsa_data": "False",
+            "auth_require_demographic_scopes": "True",
+            "type": "AccessToken",
+            "action": "authorized",
+            "path": "/v3/o/token",
+            "fhir_id_v2": "-10000010255039",
+            "app_id": "3",
+            "app_name": "TestApp"
+        }
+    },
+    {
+        "data": {
+            "type": "request_response_middleware",
+            "app_id": 3,
+            "app_name": "TestApp",
+            "path": "/v3/connect/userinfo",
+            "request_method": "GET",
+            "fhir_id_v2": "-10000010255039",
+            "fhir_id_v3": "-604222008",
+            "response_code": 200
+        }
+    },
+    {
+        "data": {
+            "type": "request_response_middleware",
+            "app_id": 3,
+            "app_name": "TestApp",
+            "path": "/v3/fhir/ExplanationOfBenefit/",
+            "request_method": "GET",
+            "fhir_id_v2": "-10000010255039",
+            "fhir_id_v3": "-604222008",
+            "response_code": 200
+        }
+    },
+    {
+        "data": {
+            "type": "request_response_middleware",
+            "app_id": 3,
+            "app_name": "TestApp",
+            "path": "/v3/fhir/Patient/-604222008",
+            "request_method": "GET",
+            "fhir_id_v2": "-10000010255039",
+            "fhir_id_v3": "-604222008",
+            "response_code": 200
+        }
+    },
+    {
+        "data": {
+            "type": "request_response_middleware",
+            "app_id": 3,
+            "app_name": "TestApp",
+            "path": "/v3/fhir/Coverage/",
+            "request_method": "GET",
+            "fhir_id_v2": "-10000010255039",
+            "fhir_id_v3": "-604222008",
+            "response_code": 200
+        }
+    },
+    {
+        "data": {
+            "auth_require_demographic_scopes": "True",
+            "type": "SLSx_token",
+            "path": "/sso/session",
+            "response_code": 200,
+            "app_id": "3",
+            "app_name": "TestApp"
+        }
+    },
+    {
+        "data": {
+            "auth_require_demographic_scopes": "True",
+            "type": "SLSx_userinfo",
+            "path": "/v1/users/0854b44c-ddf7-4f49-818e-1cf22d028d67",
+            "response_code": 200,
+            "app_id": "3",
+            "app_name": "TestApp"
+        }
+    },
+    {
+        "data": {
+            "auth_require_demographic_scopes": "True",
+            "type": "SLSx_userinfo",
+            "path": "/v1/users/0854b44c-ddf7-4f49-818e-1cf22d028d67",
+            "response_code": 403,
+            "app_id": "3",
+            "app_name": "TestApp"
+        }
+    },
+    {
+        "data": {
+            "auth_require_demographic_scopes": "True",
+            "type": "Authentication:start",
+            "path": "v2/mymedicare/sls-callback",
+            "sls_userinfo_status_code": 200,
+            "app_id": "3",
+            "app_name": "TestApp"
+        }
+    },
+    {
+        "data": {
+            "auth_require_demographic_scopes": "True",
+            "type": "fhir_auth_pre_fetch",
+            "path": "patient search",
+            "app_id": "3",
+            "app_name": "TestApp"
+        }
+    },
+    {
+        "data": {
+            "auth_require_demographic_scopes": "True",
+            "type": "fhir_auth_pre_fetch",
+            "path": "patient search",
+            "app_id": "3",
+            "app_name": "TestApp"
+        }
+    },
+    {
+        "data": {
+            "auth_require_demographic_scopes": "True",
+            "type": "fhir.server.authentication.match_fhir_id",
+            "fhir_id_v2": "-10000010254618",
+            "app_id": "3",
+            "app_name": "TestApp"
+        }
+    },
+    {
+        "data": {
+            "auth_require_demographic_scopes": "True",
+            "type": "fhir.server.authentication.match_fhir_id",
+            "fhir_id_v2": "-247898042",
+            "app_id": "3",
+            "app_name": "TestApp"
+        }
+    },
+    {
+        "data": {
+            "auth_crosswalk_action": "R",
+            "auth_require_demographic_scopes": "True",
+            "type": "Authentication:success",
+            "path": "v2/mymedicare/sls-callback",
+            "fhir_id_v2": "-10000010254618",
+            "fhir_id_v3": "-247898042",
+            "app_id": "3",
+            "app_name": "TestApp"
+        }
+    },
+    {
+        "data": {
+            "auth_require_demographic_scopes": "True",
+            "type": "mymedicare_cb:get_and_update_user_initial_auth",
+            "fhir_id_v2": "-10000010254618",
+            "fhir_id_v3": "-247898042",
+            "app_id": "3",
+            "app_name": "TestApp"
+        }
+    },
+    {
+        "data": {
+            "type": "request_response_middleware",
+            "app_id": "3",
+            "app_name": "TestApp",
+            "auth_crosswalk_action": "R",
+            "auth_require_demographic_scopes": "True",
+            "path": "/mymedicare/sls-callback",
+            "request_method": "GET",
+            "fhir_id_v2": "-10000010254618",
+            "fhir_id_v3": "-247898042",
+            "response_code": 302,
+            "auth_path": "/v2/o/authorize/74567031-2d9d-4f08-b177-b9b66e9452d7/"
+        }
+    },
+    {
+        "data": {
+            "type": "request_response_middleware",
+            "app_id": "3",
+            "app_name": "TestApp",
+            "auth_crosswalk_action": "R",
+            "auth_require_demographic_scopes": "True",
+            "path": "/v2/o/authorize/74567031-2d9d-4f08-b177-b9b66e9452d7/",
+            "request_method": "GET",
+            "fhir_id_v2": "-10000010254618",
+            "fhir_id_v3": "-247898042",
+            "response_code": 200
+        }
+    },
+    {
+        "data": {
+            "type": "request_response_middleware",
+            "app_id": 3,
+            "app_name": "TestApp",
+            "path": "/v3/connect/userinfo",
+            "request_method": "GET",
+            "fhir_id_v2": "-10000010255039",
+            "fhir_id_v3": "-604222008",
+            "response_code": 200
+        }
+    },
+    {
+        "data": {
+            "auth_crosswalk_action": "R",
+            "auth_share_samhsa_data": "",
+            "auth_require_demographic_scopes": "True",
+            "type": "Authorization",
+            "path": "/v2/o/authorize/74567031-2d9d-4f08-b177-b9b66e9452d7/",
+            "auth_status": "OK",
+            "share_demographic_scopes": "True",
+            "allow": "True",
+            "fhir_id_v2": "-10000010254618",
+            "fhir_id_v3": "-247898042",
+            "app_id": "3",
+            "app_name": "TestApp"
+        }
+    },
+    {
+        "data": {
+            "type": "AccessToken",
+            "action": "revoked",
+            "fhir_id_v2": "-10000010254618",
+            "app_id": 3,
+            "app_name": "TestApp"
+        }
+    },
+    {
+        "data": {
+            "type": "request_response_middleware",
+            "app_id": "3",
+            "app_name": "TestApp",
+            "auth_crosswalk_action": "R",
+            "auth_require_demographic_scopes": "True",
+            "path": "/v2/o/authorize/74567031-2d9d-4f08-b177-b9b66e9452d7/",
+            "request_method": "POST",
+            "fhir_id_v2": "-10000010254618",
+            "fhir_id_v3": "-247898042",
+            "response_code": 302
+        }
+    },
+    {
+        "data": {
+            "auth_grant_type": "authorization_code",
+            "auth_crosswalk_action": "R",
+            "auth_require_demographic_scopes": "True",
+            "type": "AccessToken",
+            "action": "authorized",
+            "path": "/v2/o/token",
+            "fhir_id_v2": "-10000010254618",
+            "app_id": "3",
+            "app_name": "TestApp"
+        }
+    },
+    {
+        "data": {
+            "type": "request_response_middleware",
+            "app_id": 3,
+            "app_name": "TestApp",
+            "path": "/v2/connect/userinfo",
+            "request_method": "GET",
+            "fhir_id_v2": "-10000010254618",
+            "fhir_id_v3": "-247898042",
+            "response_code": 200
+        }
+    },
+    {
+        "data": {
+            "type": "request_response_middleware",
+            "app_id": 3,
+            "app_name": "TestApp",
+            "path": "/v2/fhir/ExplanationOfBenefit/",
+            "request_method": "GET",
+            "fhir_id_v2": "-10000010254618",
+            "fhir_id_v3": "-247898042",
+            "response_code": 200
+        }
+    },
+    {
+        "data": {
+            "type": "request_response_middleware",
+            "app_id": 3,
+            "app_name": "TestApp",
+            "path": "/v2/fhir/Patient/-10000010254618",
+            "request_method": "GET",
+            "fhir_id_v2": "-10000010254618",
+            "fhir_id_v3": "-247898042",
+            "response_code": 200
+        }
+    },
+    {
+        "data": {
+            "type": "request_response_middleware",
+            "app_id": 3,
+            "app_name": "TestApp",
+            "path": "/v2/fhir/Coverage/",
+            "request_method": "GET",
+            "fhir_id_v2": "-10000010254618",
+            "fhir_id_v3": "-247898042",
+            "response_code": 200
+        }
+    },
+    {
+        "data": {
+            "type": "request_response_middleware",
+            "app_id": 3,
+            "app_name": "TestApp",
+            "path": "/v2/connect/userinfo",
+            "request_method": "GET",
+            "fhir_id_v2": "-10000010254618",
+            "fhir_id_v3": "-247898042",
+            "response_code": 200
+        }
+    },
+    {
+        "data": {
+            "type": "request_response_middleware",
+            "app_id": "3",
+            "app_name": "TestApp",
+            "auth_require_demographic_scopes": "True",
+            "path": "/v2/o/authorize/",
+            "request_method": "GET",
+            "response_code": 302
+        }
+    },
+    {
+        "data": {
+            "type": "request_response_middleware",
+            "app_id": "3",
+            "app_name": "TestApp",
+            "auth_require_demographic_scopes": "True",
+            "path": "/mymedicare/login",
+            "request_method": "GET",
+            "response_code": 302
+        }
+    },
+    {
+        "data": {
+            "auth_require_demographic_scopes": "True",
+            "type": "SLSx_token",
+            "path": "/sso/session",
+            "response_code": 200,
+            "app_id": "3",
+            "app_name": "TestApp"
+        }
+    },
+    {
+        "data": {
+            "auth_require_demographic_scopes": "True",
+            "type": "SLSx_userinfo",
+            "path": "/v1/users/0854b44c-ddf7-4f49-818e-1cf22d028d67",
+            "response_code": 200,
+            "app_id": "3",
+            "app_name": "TestApp"
+        }
+    },
+    {
+        "data": {
+            "auth_require_demographic_scopes": "True",
+            "type": "SLSx_userinfo",
+            "path": "/v1/users/0854b44c-ddf7-4f49-818e-1cf22d028d67",
+            "response_code": 403,
+            "app_id": "3",
+            "app_name": "TestApp"
+        }
+    },
+    {
+        "data": {
+            "auth_require_demographic_scopes": "True",
+            "type": "Authentication:start",
+            "path": "v2/mymedicare/sls-callback",
+            "sls_userinfo_status_code": 200,
+            "app_id": "3",
+            "app_name": "TestApp"
+        }
+    },
+    {
+        "data": {
+            "auth_require_demographic_scopes": "True",
+            "type": "fhir_auth_pre_fetch",
+            "path": "patient search",
+            "app_id": "3",
+            "app_name": "TestApp"
+        }
+    },
+    {
+        "data": {
+            "auth_require_demographic_scopes": "True",
+            "type": "fhir.server.authentication.match_fhir_id",
+            "fhir_id_v2": "-10000010254618",
+            "app_id": "3",
+            "app_name": "TestApp"
+        }
+    },
+    {
+        "data": {
+            "auth_require_demographic_scopes": "True",
+            "type": "fhir_auth_pre_fetch",
+            "path": "patient search",
+            "app_id": "3",
+            "app_name": "TestApp"
+        }
+    },
+    {
+        "data": {
+            "auth_require_demographic_scopes": "True",
+            "type": "fhir.server.authentication.match_fhir_id",
+            "fhir_id_v2": "-247898042",
+            "app_id": "3",
+            "app_name": "TestApp"
+        }
+    },
+    {
+        "data": {
+            "auth_require_demographic_scopes": "True",
+            "type": "mymedicare_cb:get_and_update_user_initial_auth",
+            "fhir_id_v2": "-10000010254618",
+            "fhir_id_v3": "-247898042",
+            "app_id": "3",
+            "app_name": "TestApp"
+        }
+    },
+    {
+        "data": {
+            "auth_crosswalk_action": "R",
+            "auth_require_demographic_scopes": "True",
+            "type": "Authentication:success",
+            "path": "v2/mymedicare/sls-callback",
+            "fhir_id_v2": "-10000010254618",
+            "fhir_id_v3": "-247898042",
+            "app_id": "3",
+            "app_name": "TestApp"
+        }
+    },
+    {
+        "data": {
+            "type": "request_response_middleware",
+            "app_id": "3",
+            "app_name": "TestApp",
+            "auth_crosswalk_action": "R",
+            "auth_require_demographic_scopes": "True",
+            "path": "/mymedicare/sls-callback",
+            "request_method": "GET",
+            "fhir_id_v2": "-10000010254618",
+            "fhir_id_v3": "-247898042",
+            "response_code": 302,
+            "auth_path": "/v2/o/authorize/1df76026-19f3-4bee-8962-6b45eba84e1e/"
+        }
+    },
+    {
+        "data": {
+            "type": "request_response_middleware",
+            "app_id": "3",
+            "app_name": "TestApp",
+            "auth_crosswalk_action": "R",
+            "auth_require_demographic_scopes": "True",
+            "path": "/v2/o/authorize/1df76026-19f3-4bee-8962-6b45eba84e1e/",
+            "request_method": "GET",
+            "fhir_id_v2": "-10000010254618",
+            "fhir_id_v3": "-247898042",
+            "response_code": 200
+        }
+    },
+    {
+        "data": {
+            "auth_crosswalk_action": "R",
+            "auth_share_samhsa_data": "",
+            "auth_require_demographic_scopes": "True",
+            "type": "Authorization",
+            "path": "/v2/o/authorize/1df76026-19f3-4bee-8962-6b45eba84e1e/",
+            "auth_status": "OK",
+            "share_demographic_scopes": "True",
+            "allow": "True",
+            "fhir_id_v2": "-10000010254618",
+            "fhir_id_v3": "-247898042",
+            "app_id": "3",
+            "app_name": "TestApp"
+        }
+    },
+    {
+        "data": {
+            "type": "AccessToken",
+            "action": "revoked",
+            "fhir_id_v2": "-10000010254618",
+            "app_id": 3,
+            "app_name": "TestApp"
+        }
+    },
+]

@@ -11,12 +11,12 @@ From the "top down," endpoints are attached to the router in `api/endpoints/serv
 Using the logging endpoints as an example:
 
 ```go
-func addLoggingEndpoints(rG *gin.RouterGroup, ch_evt_out chan<- *types.Event) {
+func addLoggingEndpoints(rG *gin.RouterGroup, chEvtOut chan<- *types.Event) {
 	auth_logV1 := rG.Group("/")
 	permissions := []types.PermissionType{constants.Log, constants.Test}
 	auth_logV1.Use(AuthMiddleWare(permissions))
-	auth_logV1.POST(constants.LOG_CREATE, LogCreate(ch_evt_out, constants.Log))
-	auth_logV1.POST(constants.LOG_CREATE_DATE, LogCreate(ch_evt_out, constants.Test))
+	auth_logV1.POST(constants.LOG_CREATE, LogCreate(chEvtOut, constants.Log))
+	auth_logV1.POST(constants.LOG_CREATE_DATE, LogCreate(chEvtOut, constants.Test))
 }
 ```
 

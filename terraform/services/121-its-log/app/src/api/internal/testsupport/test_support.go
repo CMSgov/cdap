@@ -1,6 +1,7 @@
 package testsupport
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -69,10 +70,10 @@ func SetupTestEnv(t *testing.T, location TestStorageLocation) {
 		os.Setenv("ITSLOG_STORAGE_PATH", path.Join(tmpDir, "data"))
 		os.Setenv("ITSLOG_ARCHIVE_PATH", path.Join(tmpDir, "archive"))
 	case TestStorageHomeDirectory:
-		storage_path := path.Join(os.Getenv("HOME"), ".its-log", "unit-test", "data")
-		archive_path := path.Join(os.Getenv("HOME"), ".its-log", "unit-test", "archive")
-		os.Setenv("ITSLOG_STORAGE_PATH", storage_path)
-		os.Setenv("ITSLOG_ARCHIVE_PATH", archive_path)
+		storagePath := path.Join(os.Getenv("HOME"), ".its-log", "unit-test", "data")
+		archivePath := path.Join(os.Getenv("HOME"), ".its-log", "unit-test", "archive")
+		os.Setenv("ITSLOG_STORAGE_PATH", storagePath)
+		os.Setenv("ITSLOG_ARCHIVE_PATH", archivePath)
 	default:
 		panic("invalid test storage location")
 	}
@@ -103,8 +104,8 @@ func SetupTestEnv(t *testing.T, location TestStorageLocation) {
 
 }
 
-func SetupTestRouter(t *testing.T, rsf func(types.ServeParams) *gin.Engine) *gin.Engine {
-	engine := rsf(types.ServeParams{
+func SetupTestRouter(t *testing.T, rsf func(types.ServeParams) (*gin.Engine, []context.CancelFunc)) (*gin.Engine, []context.CancelFunc) {
+	engine, cancels := rsf(types.ServeParams{
 		Mode: viper.GetString("ginmode"),
 	})
 
@@ -114,7 +115,7 @@ func SetupTestRouter(t *testing.T, rsf func(types.ServeParams) *gin.Engine) *gin
 		zap.L().Error("validator setup failure", zap.Error(err))
 		panic("could not setup json validators")
 	}
-	return engine
+	return engine, cancels
 }
 
 // This makes things quieter
