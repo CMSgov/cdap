@@ -1,4 +1,4 @@
-FROM grafana/k6
+FROM grafana/k6:1.8.3
 
 WORKDIR /scripts
 COPY src/ops/containers/k6/scripts /scripts

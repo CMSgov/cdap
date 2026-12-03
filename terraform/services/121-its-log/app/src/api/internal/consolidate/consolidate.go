@@ -53,8 +53,11 @@ func Consolidate(cp metabase.MetaParams) error {
 	defer destination.Close()
 
 	// Attach the destination
-	attachDestinationQ := fmt.Sprintf(`ATTACH '%s' AS destination`,
-		destination.FullFilename())
+	// SONAR go:S2077: We cannot use a prepared statement. The DuckDB parser does not support
+	// using prepared statements for ATTACH statements; it must be a string literal.
+	// https://duckdb.org/docs/2.0/sql/query_syntax/prepared_statements
+	// The substitution here is safe because we compute this filename.
+	attachDestinationQ := fmt.Sprintf(`ATTACH '%s' AS destination`, destination.FullFilename()) // NOSONAR
 	_, err = inMem.Exec(attachDestinationQ)
 	if err != nil {
 		return err
@@ -79,6 +82,11 @@ func Consolidate(cp metabase.MetaParams) error {
 	// Normally, string interpolation in a query is *very, very bad*.
 	// Here, these are values that we control. The user does not. Hence, we'll
 	// build the query to copy from the globbed database into the destination.
+	// SONAR go:S2077
+	// Further, we flag NOSONAR below because we cannot build a dynamic query with
+	// placeholders for (say) the database we are INSERTing into. Likewise, we cannot
+	// replace the `read_duckdb` glob with a parameter. We are using safe, computed values for
+	// this dynamicism.
 	for _, tt := range allTables {
 		replacer := strings.NewReplacer(
 			"{{table}}", tt.table,
@@ -90,7 +98,7 @@ func Consolidate(cp metabase.MetaParams) error {
 		zap.L().Info("consolidation_query", zap.String("q", copyQ))
 
 		// Copy the table.
-		_, err = inMem.Exec(copyQ)
+		_, err = inMem.Exec(copyQ) // NOSONAR
 		if err != nil {
 			return err
 		}
