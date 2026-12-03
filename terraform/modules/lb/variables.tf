@@ -225,3 +225,9 @@ variable "enable_deletion_protection" {
   type        = bool
   default     = null
 }
+
+variable "enable_access_logs" {
+  description = "Enable ALB access logging to S3. Required for all internet-facing ALBs."
+  type        = bool
+  default     = true
+}
