@@ -99,7 +99,7 @@ func (p *MonthlyParams) Validate() error {
 }
 
 func (p *MonthlyParams) Glob() string {
-	// FIXME: to glob a week, we have to convert the year and week number
+	// To glob a week, we have to convert the year and week number
 	// into a list of valid values, and glob them into the filename... elch.
 	// Perhaps there are only `full` consolidations for a year and month?
 	return filepath.Join(viper.GetString("archive.path"),
@@ -131,7 +131,7 @@ func (p *YearlyParams) Validate() error {
 }
 
 func (p *YearlyParams) Glob() string {
-	// FIXME: to glob a week, we have to convert the year and week number
+	// To glob a week, we have to convert the year and week number
 	// into a list of valid values, and glob them into the filename... elch.
 	// Perhaps there are only `full` consolidations for a year and month?
 	return filepath.Join(viper.GetString("archive.path"),
@@ -157,7 +157,7 @@ func (p *FullParams) Validate() error {
 }
 
 func (p *FullParams) Glob() string {
-	// FIXME: to glob a week, we have to convert the year and week number
+	// To glob a week, we have to convert the year and week number
 	// into a list of valid values, and glob them into the filename... elch.
 	// Perhaps there are only `full` consolidations for a year and month?
 	return filepath.Join(viper.GetString("archive.path"),

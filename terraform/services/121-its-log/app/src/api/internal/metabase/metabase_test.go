@@ -40,7 +40,7 @@ func TestInstanceDatabaseExistence(t *testing.T) {
 	assert.True(t, id.CheckExists())
 }
 
-func _touch(filename string) error {
+func touch(filename string) error {
 	file, err := os.OpenFile(filename, os.O_RDONLY|os.O_CREATE, 0644)
 	if err != nil {
 		return err
@@ -63,7 +63,7 @@ func TestCreateNew(t *testing.T) {
 		t.Error(err)
 	}
 	// Cannot create a new file if it exists
-	_touch(id.FullFilename())
+	touch(id.FullFilename())
 	assert.True(t, id.CheckExists())
 	err = id.Open(CreateNew)
 	assert.Error(t, err)
