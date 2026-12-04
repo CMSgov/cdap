@@ -29,12 +29,12 @@ No requirements.
 | Name | Description | Type | Default | Required |
 | ---- | ----------- | ---- | ------- | :------: |
 | <a name="input_acm_certificate_arn"></a> [acm\_certificate\_arn](#input\_acm\_certificate\_arn) | ARN of the ACM certificate (private CA) for the HTTPS listener.<br/>   Pass either:<br/>     - module.acm.private\_cert\_arn  for internal/Zscaler endpoints<br/>   Required — this module enforces TLS on all listeners. | `string` | n/a | yes |
-| <a name="input_platform"></a> [platform](#input\_platform) | Object representing the CDAP platform module. | <pre>object({<br/>    account_env_suffix = string<br/>    account_id         = string<br/>    app                = string<br/>    cdap_env           = string<br/>    cdap_vpc_name      = string<br/>    env                = string<br/>    primary_region     = object({ name = string })<br/>    private_subnets    = map(object({ id = string }))<br/>    public_subnets     = map(object({ id = string }))<br/>    service            = string<br/>    vpc_cidr           = string<br/>    vpc_id             = string<br/>    security_groups = map(object({<br/>      id   = string<br/>      arn  = string<br/>      name = string<br/>    }))<br/>  })</pre> | n/a | yes |
+| <a name="input_platform"></a> [platform](#input\_platform) | Object representing the CDAP platform module. | <pre>object({<br/>    account_env_suffix = string<br/>    account_id         = string<br/>    app                = string<br/>    cdap_env           = string<br/>    cdap_vpc_name      = string<br/>    env                = string<br/>    kms_alias_primary  = object({ target_key_arn = string })<br/>    private_subnets    = map(object({ id = string }))<br/>    public_subnets     = map(object({ id = string }))<br/>    service            = string<br/>    vpc_cidr           = string<br/>    vpc_id             = string<br/>    security_groups = map(object({<br/>      id   = string<br/>      arn  = string<br/>      name = string<br/>    }))<br/>  })</pre> | n/a | yes |
 | <a name="input_create_alb"></a> [create\_alb](#input\_create\_alb) | Create the Application Load Balancer. | `bool` | `true` | no |
 | <a name="input_create_internal_dns_record"></a> [create\_internal\_dns\_record](#input\_create\_internal\_dns\_record) | Create a record reachable by other services in the AWS account.<br/>Creates `$private_record_name.$env.$app.internal.cms.gov` | `bool` | `false` | no |
 | <a name="input_create_nlb"></a> [create\_nlb](#input\_create\_nlb) | Create the Network Load Balancer. | `bool` | `false` | no |
 | <a name="input_create_zscaler_dns_record"></a> [create\_zscaler\_dns\_record](#input\_create\_zscaler\_dns\_record) | Create a record reachable by users in ZScaler network,<br/>if the hosted zone is registered with Zscaler team.<br/>Creates `$private_record_name.$env.$app.cmscloud.local` | `bool` | `false` | no |
-| <a name="input_enable_access_logs"></a> [enable\_access\_logs](#input\_enable\_access\_logs) | Enable ALB access logging to S3. Required for all internet-facing ALBs. | `bool` | `true` | no |
+| <a name="input_enable_access_logs"></a> [enable\_access\_logs](#input\_enable\_access\_logs) | Enable ALB access logging. Logs are delivered to a per-ALB CloudWatch log group that feeds the shared log-retention pipeline. Required for all internet-facing ALBs. | `bool` | `true` | no |
 | <a name="input_enable_datadog_synthetics_ingress"></a> [enable\_datadog\_synthetics\_ingress](#input\_enable\_datadog\_synthetics\_ingress) | When true, adds an ingress rule allowing the Datadog synthetics<br/>private location runner to reach the ALB on HTTPS:443.<br/>Use in dev/test environments where Datadog private location<br/>synthetic tests are configured against this ALB. | `bool` | `false` | no |
 | <a name="input_enable_deletion_protection"></a> [enable\_deletion\_protection](#input\_enable\_deletion\_protection) | Override deletion protection on the ALB. Leave null to default to true for external (!internal) ALBs and false for internal ones. | `bool` | `null` | no |
 | <a name="input_enable_ingress_from_codebuild_repo"></a> [enable\_ingress\_from\_codebuild\_repo](#input\_enable\_ingress\_from\_codebuild\_repo) | When set, adds an ingress rule allowing that repo's CodeBuild security group access through 443. Null disables this rule entirely. | `string` | `null` | no |
@@ -42,6 +42,7 @@ No requirements.
 | <a name="input_http_redirect_target_port"></a> [http\_redirect\_target\_port](#input\_http\_redirect\_target\_port) | Port the plain-HTTP listener redirects to. Must match a key's port in https\_listeners. | `number` | `443` | no |
 | <a name="input_https_listeners"></a> [https\_listeners](#input\_https\_listeners) | HTTPS listeners for this ALB. Every entry enforces TLS 1.3 — there is no plain-HTTP option. | <pre>map(object({<br/>    port                               = optional(number, 443)<br/>    certificate_arn                    = string<br/>    default_action_type                = optional(string, "fixed-response")<br/>    default_target_group_arn           = optional(string)<br/>    default_fixed_response_status_code = optional(number, 404)<br/>  }))</pre> | `{}` | no |
 | <a name="input_internal"></a> [internal](#input\_internal) | true = private (internal) ALB; false = public (internet-facing) ALB. | `bool` | `true` | no |
+| <a name="input_log_retention_days"></a> [log\_retention\_days](#input\_log\_retention\_days) | Number of days to retain ALB access logs in CloudWatch. Production minimum is 180. Value is validated by the cloudwatch\_log\_group module. | `number` | `180` | no |
 | <a name="input_name_override"></a> [name\_override](#input\_name\_override) | Override for the ALB name. Defaults to '<var.platform.app>-<var.platform.env>-<var.platform.service>-alb'. | `string` | `null` | no |
 | <a name="input_nlb_mode"></a> [nlb\_mode](#input\_nlb\_mode) | What the NLB forwards to, when create\_nlb is true:<br/>  "front\_alb" - used for PrivateLink in front of an<br/>                existing ALB.<br/>  "direct"    - module creates only the bare NLB and its security group.<br/>                Can be used for direct to Fargate / mTLS-passthrough traffic. | `string` | `"front_alb"` | no |
 | <a name="input_private_record_name"></a> [private\_record\_name](#input\_private\_record\_name) | Subdomain label for this ALB's record, e.g. 'api-admin' | `string` | `null` | no |
@@ -59,7 +60,9 @@ No requirements.
 -->
 ## Modules
 
-No modules.
+| Name | Source | Version |
+| ---- | ------ | ------- |
+| <a name="module_access_logs_group"></a> [access\_logs\_group](#module\_access\_logs\_group) | ../cloudwatch_log_group | n/a |
 
 <!--WARNING: GENERATED CONTENT with terraform-docs, e.g.
      'terraform-docs --config "$(git rev-parse --show-toplevel)/.terraform-docs.yml" .'
@@ -70,6 +73,9 @@ No modules.
 
 | Name | Type |
 | ---- | ---- |
+| [aws_cloudwatch_log_delivery.access_logs](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/cloudwatch_log_delivery) | resource |
+| [aws_cloudwatch_log_delivery_destination.access_logs](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/cloudwatch_log_delivery_destination) | resource |
+| [aws_cloudwatch_log_delivery_source.access_logs](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/cloudwatch_log_delivery_source) | resource |
 | [aws_lb.network](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/lb) | resource |
 | [aws_lb.this](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/lb) | resource |
 | [aws_lb_listener.http](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/lb_listener) | resource |
