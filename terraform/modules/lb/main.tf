@@ -10,7 +10,13 @@ locals {
 
   enable_alb_deletion_protection = coalesce(var.enable_deletion_protection, !var.internal)
 
-  access_logs_bucket = "cms-cloud-${var.platform.account_id}-${var.platform.primary_region.name}"
+  # Access logs: ALB -> per-ALB log group -> subscription filter -> shared
+  # Firehose (701-log-retention) -> log-retention bucket
+  access_logs_enabled    = var.create_alb && var.enable_access_logs
+  access_logs_group_name = "/aws/alb/access-logs/${local.alb_name}"
+  # ALB names are capped at 32 characters, so this stays within the 60
+  # character limit on delivery source/destination names
+  access_logs_delivery_name = "${local.alb_name}-access-logs"
 
   # Support explicitly provided subnets, or fall back to the platform's private subnets
   subnet_ids = var.subnet_ids != null ? var.subnet_ids : (
@@ -40,17 +46,55 @@ resource "aws_lb" "this" {
   # load balancer that may take traffic from the open internet
   desync_mitigation_mode = "strictest"
 
-  access_logs {
-    bucket  = local.access_logs_bucket
-    enabled = var.enable_access_logs
-  }
-
-
   tags = { Name = local.alb_name }
 
   lifecycle {
     create_before_destroy = true
   }
+}
+
+# -------------------------------------------------------
+# Access logs
+# Vended log delivery (not the legacy S3 access_logs attribute) so logs
+# flow through the per-ALB log group into long-term retention.
+# -------------------------------------------------------
+module "access_logs_group" {
+  count  = local.access_logs_enabled ? 1 : 0
+  source = "../cloudwatch_log_group"
+
+  name       = local.access_logs_group_name
+  env        = var.platform.env
+  kms_key_id = var.platform.kms_alias_primary.target_key_arn
+
+  tags = {
+    Name = local.access_logs_group_name
+  }
+}
+
+resource "aws_cloudwatch_log_delivery_source" "access_logs" {
+  count = local.access_logs_enabled ? 1 : 0
+
+  name         = local.access_logs_delivery_name
+  log_type     = "ALB_ACCESS_LOGS"
+  resource_arn = aws_lb.this[0].arn
+}
+
+resource "aws_cloudwatch_log_delivery_destination" "access_logs" {
+  count = local.access_logs_enabled ? 1 : 0
+
+  name          = local.access_logs_delivery_name
+  output_format = "json"
+
+  delivery_destination_configuration {
+    destination_resource_arn = module.access_logs_group[0].this.arn
+  }
+}
+
+resource "aws_cloudwatch_log_delivery" "access_logs" {
+  count = local.access_logs_enabled ? 1 : 0
+
+  delivery_source_name     = aws_cloudwatch_log_delivery_source.access_logs[0].name
+  delivery_destination_arn = aws_cloudwatch_log_delivery_destination.access_logs[0].arn
 }
 
 # -------------------------------------------------------
