@@ -10,7 +10,7 @@ variable "platform" {
     cdap_env           = string
     cdap_vpc_name      = string
     env                = string
-    primary_region     = object({ name = string })
+    kms_alias_primary  = object({ target_key_arn = string })
     private_subnets    = map(object({ id = string }))
     public_subnets     = map(object({ id = string }))
     service            = string
@@ -224,4 +224,17 @@ variable "enable_deletion_protection" {
   description = "Override deletion protection on the ALB. Leave null to default to true for external (!internal) ALBs and false for internal ones."
   type        = bool
   default     = null
+}
+
+variable "enable_access_logs" {
+  description = "Enable ALB access logging. Logs are delivered to a per-ALB CloudWatch log group that feeds the shared log-retention pipeline. Required for all internet-facing ALBs."
+  type        = bool
+  default     = true
+}
+
+variable "log_retention_days" {
+  description = "Number of days to retain ALB access logs in CloudWatch. Production minimum is 180. Value is validated by the cloudwatch_log_group module."
+  type        = number
+  default     = 180
+  nullable    = false
 }
