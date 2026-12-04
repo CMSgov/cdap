@@ -17,9 +17,8 @@ module "log_group_audit_bucket" {
   # Results are point-in-time snapshots regenerated weekly
   source = "../../modules/bucket"
 
-  app  = module.platform.app
-  env  = var.env
-  name = "cdap-${var.env}-log-group-audit"
+  platform = module.platform
+  name     = "cdap-${var.env}-log-group-audit"
 }
 
 module "log_group_audit_function" {
