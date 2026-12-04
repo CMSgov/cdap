@@ -5,20 +5,24 @@ locals {
     for entry in flatten([
       for app, cfg in local.insights_config.insights_exports : [
         for env in cfg.envs : {
-          key                   = "${app}-${env}"
-          app                   = app
-          env                   = env
-          bucket_name           = "${app}-${env}-aurora-export"
-          internal_role_arn     = "arn:aws:iam::${module.standards.account_id}:role/${app}-${env}-aurora"
-          external_account_path = try(cfg.external_writer.account_ssm_path, null) == null ? null : "/cdap/${var.env}/${cfg.external_writer.account_ssm_path}"
-          external_role_path    = try(cfg.external_writer.role_ssm_path, null) == null ? null : "/cdap/${var.env}/${cfg.external_writer.role_ssm_path}"
+          key               = "${app}-${env}"
+          app               = app
+          env               = env
+          bucket_name       = "${app}-${env}-aurora-export"
+          internal_role_arn = "arn:aws:iam::${module.standards.account_id}:role/${app}-${env}-aurora"
+          external_writers = [
+            for writer in try(cfg.external_writers, []) : {
+              account_path = "/cdap/${var.env}/${writer.account_ssm_path}"
+              role_path    = "/cdap/${var.env}/${writer.role_ssm_path}"
+            }
+          ]
         }
       ]
     ]) : entry.key => entry
   }
 
-  internal_writers = { for k, v in local.insights_exports : k => v if v.external_account_path == null }
-  external_writers = { for k, v in local.insights_exports : k => v if v.external_account_path != null }
+  internal_writers = { for k, v in local.insights_exports : k => v if length(v.external_writers) == 0 }
+  external_writers = { for k, v in local.insights_exports : k => v if length(v.external_writers) > 0 }
 }
 
 data "aws_ssm_parameter" "dasg_insights_account_id" {
@@ -26,12 +30,12 @@ data "aws_ssm_parameter" "dasg_insights_account_id" {
 }
 
 data "aws_ssm_parameter" "external_writer_account" {
-  for_each = toset([for k, v in local.external_writers : v.external_account_path])
+  for_each = toset(flatten([for k, v in local.external_writers : [for w in v.external_writers : w.account_path]]))
   name     = each.key
 }
 
 data "aws_ssm_parameter" "external_writer_role" {
-  for_each = toset([for k, v in local.external_writers : v.external_role_path])
+  for_each = toset(flatten([for k, v in local.external_writers : [for w in v.external_writers : w.role_path]]))
   name     = each.key
 }
 
@@ -54,17 +58,19 @@ module "export_buckets" {
   source   = "../../modules/bucket"
   for_each = local.insights_exports
 
-  app                = each.value.app
-  env                = each.value.env
   name               = each.value.bucket_name
+  platform           = module.platform
   kms_key_arn        = aws_kms_alias.aurora_export.target_key_arn
   use_custom_kms_key = true
   force_destroy      = false
 
   additional_bucket_statements = concat(
-    each.value.external_account_path == null ? [] : [{
-      sid        = "AllowExternalWriterUploads"
-      principals = [data.aws_ssm_parameter.external_writer_role[each.value.external_role_path].value]
+    length(each.value.external_writers) == 0 ? [] : [{
+      sid = "AllowExternalWriterUploads"
+      principals = [
+        for w in each.value.external_writers :
+        data.aws_ssm_parameter.external_writer_role[w.role_path].value
+      ]
       actions = [
         "s3:PutObject",
         "s3:AbortMultipartUpload",

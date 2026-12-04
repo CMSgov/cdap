@@ -11,15 +11,13 @@ import sys
 import time
 
 
-def test_pocketchange(PARAMS, kind):
+def test_pocketchange(PARAMS, body):
     NUMBER_OF_PENNIES = 10
     existing_pennies = 0
 
-    create_etl(PARAMS, 'starlark/sum-pocket-change.star', kind)
-    run_etl(PARAMS, "sum-pocket-change", {
-        "consolidation_timeframe": kind,
-    })
-    js = summary_read(PARAMS, "total.pocketchange", {})
+    create_etl(PARAMS, 'starlark/sum-pocket-change.star', body)
+    run_etl(PARAMS, "sum-pocket-change", body)
+    js = summary_read(PARAMS, "total.pocketchange", body)
 
     if js and "data" in js and "count" in js["data"]:
         existing_pennies = js["data"]["count"]
@@ -44,16 +42,14 @@ def test_pocketchange(PARAMS, kind):
     time.sleep(3)
 
     # And, we have to re-consolidate, because the data is not in the summary table.
-    consolidate(PARAMS, kind)
+    consolidate(PARAMS, body)
     # Which means the DB gets deleted, so we need to re-load the ETLs.
-    create_etl(PARAMS, 'starlark/sum-pocket-change.star', kind)
+    create_etl(PARAMS, 'starlark/sum-pocket-change.star', body)
 
     # Re-run the ETL to update the count
-    run_etl(PARAMS, "sum-pocket-change", {
-        "consolidation_timeframe": kind,
-    })
+    run_etl(PARAMS, "sum-pocket-change", body)
 
-    js = summary_read(PARAMS, "total.pocketchange", {})
+    js = summary_read(PARAMS, "total.pocketchange", body)
 
     found = js["data"]["count"]
     expected = NUMBER_OF_PENNIES + existing_pennies

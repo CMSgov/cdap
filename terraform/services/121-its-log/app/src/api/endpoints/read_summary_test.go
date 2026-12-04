@@ -6,12 +6,15 @@ import (
 	"reflect"
 	"slices"
 	"testing"
+	"time"
 
 	"github.com/CMSgov/cdap/terraform/services/121-its-log/app/src/api/internal/consolidate"
 	"github.com/CMSgov/cdap/terraform/services/121-its-log/app/src/api/internal/metabase"
 	"github.com/CMSgov/cdap/terraform/services/121-its-log/app/src/api/internal/testsupport"
 	"github.com/CMSgov/cdap/terraform/services/121-its-log/app/src/api/internal/types"
+	"github.com/gin-gonic/gin"
 	"github.com/stretchr/testify/assert"
+	"go.uber.org/goleak"
 )
 
 // SummaryRead
@@ -19,6 +22,8 @@ import (
 // Note that all numbers come back from JSON unmarshaling as
 // float64 values. Therefore, for testing, we need to check that
 // we are getting values as floats.
+var now = time.Now()
+
 var srts = []struct {
 	key      string
 	path     string
@@ -35,7 +40,9 @@ var srts = []struct {
 			"consolidation_timeframe": "daily",
 			"operation":               "just.%",
 			"tags":                    []string{"a"},
-			"ymd":                     types.NewYYYYMMDD().String(),
+			"year":                    now.Year(),
+			"month":                   now.Month(),
+			"day":                     now.Day(),
 		},
 		float64(42),
 	},
@@ -48,7 +55,9 @@ var srts = []struct {
 			"consolidation_timeframe": "daily",
 			"operation":               "map.42",
 			"tags":                    []string{"a"},
-			"ymd":                     types.NewYYYYMMDD().String(),
+			"year":                    now.Year(),
+			"month":                   now.Month(),
+			"day":                     now.Day(),
 		},
 		types.M{
 			"count": float64(42),
@@ -65,7 +74,9 @@ var srts = []struct {
 			"consolidation_timeframe": "daily",
 			"operation":               "map.42",
 			"tags":                    "bad-tags",
-			"ymd":                     types.NewYYYYMMDD().String(),
+			"year":                    now.Year(),
+			"month":                   now.Month(),
+			"day":                     now.Day(),
 		},
 		nil,
 	},
@@ -77,7 +88,9 @@ var srts = []struct {
 			"consolidation_timeframe": "daily",
 			"operation":               "map.42",
 			"tags":                    []string{"a"},
-			"ymd":                     types.NewYYYYMMDD().String(),
+			"year":                    now.Year(),
+			"month":                   now.Month(),
+			"day":                     now.Day(),
 		},
 		map[string]any{
 			"count": float64(42),
@@ -92,25 +105,19 @@ var srts = []struct {
 			"language":                "sql",
 			"operation":               "empty.object",
 			"tags":                    []string{"x", "y", "z"},
-			"ymd":                     types.NewYYYYMMDD().String(),
+			"year":                    now.Year(),
+			"month":                   now.Month(),
+			"day":                     now.Day(),
 		},
 		types.M{},
 	},
 }
 
-func TestSummaryRead(t *testing.T) {
-	testsupport.SetupTestEnv(t, testsupport.TestStorageHomeDirectory)
-	engine := testsupport.SetupTestRouter(t, SetupRouter)
-
-	// Create some test DBs
-	app := types.App{
-		AppId: "pupper",
-		KeyId: "pupper_create_key_123",
-	}
+func createTestDb(t *testing.T, app types.App) {
 	// Cleanup from other tests
 	err := testsupport.CleanupTestDirectory("storage.path", app.AppId)
 	if err != nil {
-		t.Error(err)
+		t.Error(app, err)
 	}
 	testsupport.CleanupTestDirectory("archive.path", app.AppId)
 	if err != nil {
@@ -127,6 +134,9 @@ func TestSummaryRead(t *testing.T) {
 		t.Error(err)
 	}
 
+}
+
+func createSummaries(t *testing.T, engine *gin.Engine) {
 	// First, run the table from the create_summary_test.
 	// This inserts summaries that can be read back.
 	for _, tt := range scts {
@@ -135,6 +145,23 @@ func TestSummaryRead(t *testing.T) {
 			t.Error("post failed")
 		}
 	}
+}
+
+func TestSummaryRead(t *testing.T) {
+	defer goleak.VerifyNone(t)
+	// Create some test DBs
+	app := types.App{
+		AppId: "pupper",
+		KeyId: "pupper_create_key_123",
+	}
+	createTestDb(t, app)
+
+	testsupport.SetupTestEnv(t, testsupport.TestStorageHomeDirectory)
+	engine, cancels := testsupport.SetupTestRouter(t, SetupRouter)
+	for _, cancel := range cancels {
+		defer cancel()
+	}
+	createSummaries(t, engine)
 
 	for _, tt := range srts {
 		res, w := testsupport.TestPost(t, engine, tt.key, tt.path, tt.data, tt.status)

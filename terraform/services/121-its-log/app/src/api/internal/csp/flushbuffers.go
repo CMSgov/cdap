@@ -1,6 +1,9 @@
 package csp
 
 import (
+	"context"
+	"errors"
+	"runtime"
 	"time"
 
 	"github.com/CMSgov/cdap/terraform/services/121-its-log/app/src/api/internal/types"
@@ -9,20 +12,34 @@ import (
 )
 
 // For use in infinite contexts
-func FlushBuffers(ch_flush_in <-chan types.EventBuffer) {
+func FlushBuffers(ctx context.Context, chFlushIn <-chan types.EventBuffer) {
 	for {
-		FlushBuffersOnce(ch_flush_in)
+		err := FlushBuffersOnce(ctx, chFlushIn)
+		if err != nil {
+			return
+		}
+		runtime.GC()
 	}
 }
 
-func FlushBuffersOnce(ch_flush_in <-chan types.EventBuffer) {
-	eventBuffer := <-ch_flush_in
+func FlushBuffersOnce(ctx context.Context, chFlushIn <-chan types.EventBuffer) error {
+	var eventBuffer types.EventBuffer
+
+	// Handle context via cancelation
+	select {
+	case <-ctx.Done():
+		zap.L().Info("exiting FlushBuffersOnce via context cancellation")
+		return errors.New("exiting via context")
+	case eventBuffer = <-chFlushIn:
+		// Do nothing
+	}
+
 	// org := organizeEvents(eventBuffer)
 	org := make(map[string][]*types.Event, 0)
 	// Organize the events
 	if eventBuffer.EventBufferLength <= 0 {
 		zap.L().Info("no events in buffer")
-		return
+		return nil
 	}
 
 	for _, evt := range eventBuffer.Events {
@@ -48,4 +65,5 @@ func FlushBuffersOnce(ch_flush_in <-chan types.EventBuffer) {
 			zap.Int64("milliseconds", time.Duration(end.Sub(start)).Milliseconds()))
 	}
 
+	return nil
 }

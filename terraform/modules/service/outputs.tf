@@ -47,3 +47,8 @@ output "task_role_arn" {
   description = "ARN of the ECS task role (module-managed or externally provided)."
   value       = aws_iam_role.task.arn
 }
+
+output "crowdstrike_falcon_enabled" {
+  description = "Whether the CrowdStrike Falcon sensor is added to this service's task definition."
+  value       = var.enable_crowdstrike_falcon
+}

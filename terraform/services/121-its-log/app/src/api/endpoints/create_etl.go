@@ -1,6 +1,7 @@
 package endpoints
 
 import (
+	"errors"
 	"fmt"
 	"net/http"
 	"strings"
@@ -15,15 +16,13 @@ import (
 )
 
 type CreateETLPostBody struct {
-	Name string `json:"name" binding:"required"`
-	// Run a B64 validator that also filters the SQL for
-	// INSERT, DELETE, and UPDATE.
-	B64                    string `json:"b64" binding:"required,validateB64SQL"`
+	B64                    string `json:"b64" binding:"required,validateB64"`
 	ConsolidationTimeframe string `json:"consolidation_timeframe" binding:"required,oneof=daily monthly yearly full"`
 	Language               string `json:"language" binding:"required,oneof=sql starlark"`
-	YYYYMMDD               string `json:"ymd" binding:"omitempty,validateYMD"`
+	Name                   string `json:"name" binding:"required"`
 	Year                   int    `json:"year" binding:"omitempty,gte=2000"`
 	Month                  int    `json:"month" binding:"omitempty,gte=1,lte=12"`
+	Day                    int    `json:"day" binding:"omitempty,gte=1,lte=31"`
 }
 
 func CreateEtl(c *gin.Context) {
@@ -37,6 +36,25 @@ func CreateEtl(c *gin.Context) {
 		return
 	}
 
+	// We want cross-field validation here instead of this case statement.
+	switch body.ConsolidationTimeframe {
+	case "daily":
+		if body.Year == 0 || body.Month == 0 || body.Day == 0 {
+			BadRequest(c, errors.New("missing data"), "must have year/month/day")
+			return
+		}
+	case "monthly":
+		if body.Year == 0 || body.Month == 0 {
+			BadRequest(c, errors.New("missing data"), "must have year/month")
+			return
+		}
+	case "yearly":
+		if body.Year == 0 {
+			BadRequest(c, errors.New("missing data"), "must have year")
+			return
+		}
+	}
+
 	// We need the AppId and KeyId, which the middleware attached
 	app := types.App{
 		AppId: base.GetOrPanic(c, constants.ITSLOG_APPID),
@@ -45,7 +63,16 @@ func CreateEtl(c *gin.Context) {
 
 	// And, pad it. DuckDB is very particular about its Base64 values.
 	etl := padToMod4(body.B64)
-	mp, err := getSummaryDbSetupParams(app, body.ConsolidationTimeframe, body.YYYYMMDD, body.Year, body.Month)
+	// If this is SQL, make sure it is clean.
+	if body.Language == "sql" {
+		isClean := base.CheckB64SqlIsClean(etl)
+		if !isClean {
+			BadRequest(c, errors.New("SQL contains INSERT, UPDATE, or DELETE"), "cannot modify DB in ETLs")
+			return
+		}
+	}
+
+	mp, err := getSummaryDbSetupParams(app, body.ConsolidationTimeframe, body.Year, body.Month, body.Day)
 	if err != nil {
 		BadRequest(c, err, "cannot set up database params")
 		return

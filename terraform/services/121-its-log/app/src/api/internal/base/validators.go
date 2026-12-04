@@ -16,13 +16,21 @@ var validators = []struct {
 	validator validator.Func
 }{
 	{"validateYMD", validateYMD},
-	{"validateB64SQL", validateB64sql},
+	{"validateB64", validateB64},
 	{"validateArrString", validateArrString},
 }
 
-// TODO: Gin has support for this library
-// https://oneuptime.com/blog/post/2026-01-30-how-to-implement-request-validation-with-go-playground/view#custom-validators
-// We should incorporate it fully. And, improve the error messages that come back.
+func SetupValidators() error {
+	for _, tv := range validators {
+		if v, ok := binding.Validator.Engine().(*validator.Validate); ok {
+			v.RegisterValidation(tv.name, tv.validator)
+		} else {
+			return fmt.Errorf("failed to set up %s", tv.name)
+		}
+	}
+	return nil
+}
+
 func validateYMD(fl validator.FieldLevel) bool {
 	ymd := fl.Field().String()
 	// Simple check: must start with + and be 10-15 chars
@@ -37,7 +45,7 @@ func validateYMD(fl validator.FieldLevel) bool {
 // Returns true if everything is fine.
 func CheckSqlIsClean(decoded string) bool {
 	lowered := strings.ToLower(string(decoded))
-	// And, for fun: let's make sure the words "delete" or "update"
+	// Let's make sure the words "delete" or "update"
 	// do not appear anywhere in this ETL. We don't want ETLs to be able to
 	// delete data.
 	for _, notAllowed := range []string{"insert", "delete", "update"} {
@@ -50,15 +58,25 @@ func CheckSqlIsClean(decoded string) bool {
 	}
 	return true
 }
-func validateB64sql(fl validator.FieldLevel) bool {
+
+func CheckB64SqlIsClean(encoded string) bool {
+	decoded, err := base64.StdEncoding.DecodeString(encoded)
+	if err != nil {
+		zap.L().Info("validateB64: could not decode", zap.String("b64", encoded))
+		return false
+	}
+	return CheckSqlIsClean(string(decoded))
+}
+
+func validateB64(fl validator.FieldLevel) bool {
 	b64 := fl.Field().String()
 	// Lets try and Base64 decode the string, to make sure it is good.
-	decoded, err := base64.StdEncoding.DecodeString(b64)
+	_, err := base64.StdEncoding.DecodeString(b64)
 	if err != nil {
 		zap.L().Info("validateB64: could not decode", zap.String("b64", b64))
 		return false
 	}
-	return CheckSqlIsClean(string(decoded))
+	return true
 }
 
 func validateArrString(fl validator.FieldLevel) bool {
@@ -68,15 +86,4 @@ func validateArrString(fl validator.FieldLevel) bool {
 		return false
 	}
 	return true
-}
-
-func SetupValidators() error {
-	for _, tv := range validators {
-		if v, ok := binding.Validator.Engine().(*validator.Validate); ok {
-			v.RegisterValidation(tv.name, tv.validator)
-		} else {
-			return fmt.Errorf("failed to set up %s", tv.name)
-		}
-	}
-	return nil
 }
