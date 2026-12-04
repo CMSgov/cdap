@@ -71,10 +71,6 @@ module "ecs_datadog_synthetics" {
     timeout     = 5
   }
 
-
-  # No ALB needed as this service makes outbound calls only
-  alb_listener_arn = null
-
   # No inbound ports needed, Datadog private location is a pull based service
   port_mappings = null
 
