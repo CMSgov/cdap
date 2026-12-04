@@ -8,6 +8,7 @@ RUN dnf update -y && \
         gcc-c++ \
         git \
         gzip \
+        shadow-utils \
         tar
 
 # Ordering will matter for build performance
@@ -18,9 +19,8 @@ RUN dnf update -y && \
 # Set the desired Go version
 ENV GOLANG_VERSION=1.27.4
 
-RUN curl -fsSL "https://go.dev/dl/go${GOLANG_VERSION}.linux-arm64.tar.gz" -o golang.tar.gz && \
-    tar -C /usr/local -xzf golang.tar.gz && \
-    rm golang.tar.gz
+ADD "https://go.dev/dl/go${GOLANG_VERSION}.linux-arm64.tar.gz" golang.tar.gz
+RUN tar -C /usr/local -xzf golang.tar.gz && rm golang.tar.gz
 ENV PATH="/usr/local/go/bin:${PATH}"
 
 WORKDIR /app/api
@@ -38,10 +38,11 @@ WORKDIR /app/api
 RUN --mount=type=cache,target=/go/pkg/mod \
 --mount=type=cache,target=/root/.cache/go-build \
     CGO_ENABLED=1 go build -o its-log
-# RUN go build -o its-log
+
+RUN groupadd -g 1000 ren && adduser -g 1000 -u 1000 ren
 
 # The run stage
-FROM public.ecr.aws/amazonlinux/amazonlinux:2023.12.20261112.0-minimal as prod
+FROM public.ecr.aws/amazonlinux/amazonlinux:2023.12.20261112.0-minimal AS prod
 RUN dnf install -y jq
 
 WORKDIR /app
@@ -50,4 +51,7 @@ COPY --from=builder /app/ops/containers/itslog/scripts/internal/entrypoint.bash 
 ENV PATH="/usr/local/go/bin:${PATH}"
 
 RUN chmod 755 ./its-log
+
+USER ren
+
 CMD ["/app/entrypoint.bash"]

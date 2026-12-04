@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 	"time"
 
+	"github.com/CMSgov/cdap/terraform/services/121-its-log/app/src/api/internal/constants"
 	"github.com/CMSgov/cdap/terraform/services/121-its-log/app/src/api/internal/types"
 	"github.com/spf13/viper"
 )
@@ -67,7 +68,7 @@ func (p *DailyParams) Validate() error {
 }
 
 func (p *DailyParams) Glob() string {
-	return filepath.Join(viper.GetString("storage.path"), fmt.Sprintf("%s_instance_*_%s.%s",
+	return filepath.Join(viper.GetString(constants.VIPER_STORAGE_PATH), fmt.Sprintf("%s_instance_*_%s.%s",
 		p.App.AppId,
 		p.YYYYMMDD,
 		DUCKDB_EXTENSION))
@@ -102,7 +103,7 @@ func (p *MonthlyParams) Glob() string {
 	// To glob a week, we have to convert the year and week number
 	// into a list of valid values, and glob them into the filename... elch.
 	// Perhaps there are only `full` consolidations for a year and month?
-	return filepath.Join(viper.GetString("archive.path"),
+	return filepath.Join(viper.GetString(constants.VIPER_ARCHIVE_PATH),
 		fmt.Sprintf("%s_daily_%d-%02d-*.%s",
 			p.App.AppId,
 			p.YearNumber,
@@ -134,7 +135,7 @@ func (p *YearlyParams) Glob() string {
 	// To glob a week, we have to convert the year and week number
 	// into a list of valid values, and glob them into the filename... elch.
 	// Perhaps there are only `full` consolidations for a year and month?
-	return filepath.Join(viper.GetString("archive.path"),
+	return filepath.Join(viper.GetString(constants.VIPER_ARCHIVE_PATH),
 		fmt.Sprintf("%s_daily_%d-*.%s",
 			p.App.AppId,
 			p.YearNumber,
@@ -160,7 +161,7 @@ func (p *FullParams) Glob() string {
 	// To glob a week, we have to convert the year and week number
 	// into a list of valid values, and glob them into the filename... elch.
 	// Perhaps there are only `full` consolidations for a year and month?
-	return filepath.Join(viper.GetString("archive.path"),
+	return filepath.Join(viper.GetString(constants.VIPER_ARCHIVE_PATH),
 		fmt.Sprintf("%s_daily_*.%s",
 			p.App.AppId,
 			DUCKDB_EXTENSION,
