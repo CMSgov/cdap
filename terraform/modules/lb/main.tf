@@ -62,9 +62,9 @@ module "access_logs_group" {
   count  = local.access_logs_enabled ? 1 : 0
   source = "../cloudwatch_log_group"
 
-  name               = local.access_logs_group_name
-  env                = var.platform.env
-  kms_key_id         = var.platform.kms_alias_primary.target_key_arn
+  name       = local.access_logs_group_name
+  env        = var.platform.env
+  kms_key_id = var.platform.kms_alias_primary.target_key_arn
 
   tags = {
     Name = local.access_logs_group_name
