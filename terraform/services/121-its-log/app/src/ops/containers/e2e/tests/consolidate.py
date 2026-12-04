@@ -1,45 +1,24 @@
-from pathlib import Path
-from .params import PARAMS
-import requests
 import sys
-from .dates import yyyymmdd
 from datetime import datetime
+from pathlib import Path
+
+import requests
+
+from .dates import yyyymmdd
+from .params import PARAMS
 
 
-def consolidate(PARAMS, kind="daily"):
+def consolidate(PARAMS, body={}):
     now = datetime.now()
 
-    if kind == "daily":
-        body = {
-            "consolidation_timeframe": kind,
-            "ymd": yyyymmdd(),
-        }
-    elif kind == "monthly":
-        body = {
-            "consolidation_timeframe": kind,
-            "month": now.month,
-            "year": now.year,
-        }
-    elif kind == "yearly":
-        body = {
-            "consolidation_timeframe": kind,
-            "year": now.year,
-        }
-    elif kind == "full":
-        body = {
-            "consolidation_timeframe": kind,
-        }
-    else:
-        print("🔴 failed to find consolidation kind")
-        sys.exit(-1)
-
     try:
-        url = f'{PARAMS.base()}/v1/consolidate'
-        res: requests.Response = PARAMS.session().post(url,
-                                                       headers=PARAMS.headers(
-                                                           "PUPPERADMIN"),
-                                                       json=body,
-                                                       timeout=PARAMS.get("TIMEOUT"))
+        url = f"{PARAMS.base()}/v1/consolidate"
+        res: requests.Response = PARAMS.session().post(
+            url,
+            headers=PARAMS.headers("PUPPERADMIN"),
+            json=body,
+            timeout=PARAMS.get("TIMEOUT"),
+        )
         if res.status_code > 399:
             print("consolidate:", res.status_code)
             print(res.text)
@@ -50,12 +29,12 @@ def consolidate(PARAMS, kind="daily"):
             res.close()
             return res.status_code
         res.close()
-    except requests.exceptions.Timeout as e:
+    except requests.exceptions.Timeout:
         print("🔴 consolidate timed out")
         return 408
 
 
-def test_consolidate(PARAMS, kind):
-    print(f"== test_consolidate {kind}")
-    code = consolidate(PARAMS, kind)
+def test_consolidate(PARAMS, body):
+    print(f"== test_consolidate: {body}")
+    code = consolidate(PARAMS, body)
     print(f"🟢 test_consolidate {code}")

@@ -31,3 +31,22 @@ data "aws_service_discovery_http_namespace" "service_discovery_namespace" {
   count = var.service_connect_enabled ? 1 : 0
   name  = local.service_discovery_namespace_name
 }
+
+# CrowdStrike Falcon credentials, stored by 010-config (SOPS) and encrypted with the cdap KMS key.
+# with_decryption = false keeps the secret values out of Terraform state; only the ARNs are used.
+data "aws_ssm_parameter" "crowdstrike_cid" {
+  count           = var.enable_crowdstrike_falcon ? 1 : 0
+  name            = "/cdap/common/sensitive/crowdstrike/cid"
+  with_decryption = false
+}
+
+data "aws_ssm_parameter" "crowdstrike_provisioning_token" {
+  count           = var.enable_crowdstrike_falcon ? 1 : 0
+  name            = "/cdap/common/sensitive/crowdstrike/provisioning-token"
+  with_decryption = false
+}
+
+data "aws_kms_alias" "cdap" {
+  count = var.enable_crowdstrike_falcon ? 1 : 0
+  name  = "alias/cdap-${var.platform.cdap_env}"
+}

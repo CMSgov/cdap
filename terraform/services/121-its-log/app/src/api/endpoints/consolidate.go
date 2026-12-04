@@ -2,6 +2,7 @@ package endpoints
 
 import (
 	"errors"
+	"fmt"
 
 	"github.com/CMSgov/cdap/terraform/services/121-its-log/app/src/api/internal/base"
 	"github.com/CMSgov/cdap/terraform/services/121-its-log/app/src/api/internal/consolidate"
@@ -14,9 +15,9 @@ import (
 
 type ConsolidateBody struct {
 	ConsolidationTimeframe string `json:"consolidation_timeframe" binding:"required,oneof=daily monthly yearly full"`
-	YYYYMMDD               string `json:"ymd" binding:"omitempty,validateYMD"`
 	Year                   int    `json:"year" binding:"omitempty,gte=2000"`
 	Month                  int    `json:"month" binding:"omitempty,gte=1,lte=12"`
+	Day                    int    `json:"day" binding:"omitempty,gte=1,lte=31"`
 }
 
 // Archives from all instances databases and makes consolidates files
@@ -28,13 +29,6 @@ func Consolidate(c *gin.Context) {
 		return
 	}
 
-	// FIXME: this could be at the Gin framework level.
-	// validate := setupValidators()
-	// if err := validate.Struct(body); err != nil {
-	// 	BadRequest(c, err, "json does not validate")
-	// 	return
-	// }
-
 	app := types.App{
 		AppId: base.GetOrPanic(c, constants.ITSLOG_APPID),
 		KeyId: base.GetOrPanic(c, constants.ITSLOG_KEYID),
@@ -43,13 +37,14 @@ func Consolidate(c *gin.Context) {
 	err = nil
 	switch body.ConsolidationTimeframe {
 	case "daily":
-		if len(body.YYYYMMDD) < 10 {
-			BadRequest(c, errors.New("must provide YYYY-MM-DD"), "must provide ymd")
+		if body.Month == 0 || body.Year == 0 || body.Day == 0 {
+			BadRequest(c, errors.New("must provide year, month, day"), "missing year, month, or day")
 			return
 		}
+		ymd := fmt.Sprintf("%04d-%02d-%02d", body.Year, body.Month, body.Day)
 		err = consolidate.Consolidate(&metabase.DailyParams{
 			App:      app,
-			YYYYMMDD: body.YYYYMMDD,
+			YYYYMMDD: ymd,
 		})
 	case "monthly":
 		if body.Month == 0 || body.Year == 0 {

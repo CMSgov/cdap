@@ -56,15 +56,10 @@ func RunStarlark(m *metabase.Metabase, etlb RunEtlBody, row types.EtlRow) ([]typ
 			zap.Error(err))
 		return nil, err
 	}
-	// FIXME: Add some checking to make sure the ETL
-	// returns a Starlark list, so the case below works
 
 	// Now, we're going to construct a list of rows that are suitable for insertion into the
 	// summary table from this result. We should get back a Starlark list, which will
 	// contain starlark dictionaries. These need to be turned into Golang structs.
-	// FIXME: what if someone wants `summary` rows? This does not work.
-	// consider using map[string]any instead.
-	// summaries := make([]types.EtlRunResult, 0)
 	summaries := make([]types.M, 0)
 
 	for elem := range v.(*starlark.List).Elements() {
@@ -72,8 +67,6 @@ func RunStarlark(m *metabase.Metabase, etlb RunEtlBody, row types.EtlRow) ([]typ
 		srjs := make(types.M, 0)
 		for _, k := range elem.(*starlark.Dict).Keys() {
 			s, _ := starlark.AsString(k)
-			// FIXME: This can now be simplified.
-			// Build a map without worrying about what the keys are.
 			data, found, _ := elem.(*starlark.Dict).Get(k)
 			if found {
 				data, err := StarlarkToGolang(data)
@@ -83,10 +76,6 @@ func RunStarlark(m *metabase.Metabase, etlb RunEtlBody, row types.EtlRow) ([]typ
 				srjs[s] = data
 			}
 		}
-
-		zap.L().Debug("starlark summary",
-			zap.String("summary", fmt.Sprintf("%v", srjs)))
-
 		summaries = append(summaries, srjs)
 	}
 
@@ -119,7 +108,7 @@ func queryFun(m *metabase.Metabase, etlb RunEtlBody) func(_ *starlark.Thread, _ 
 		rows, err := metabase.QueryNoLock(m, queryString, []embedfs.EmbeddedParam{
 			{Name: "key_id", Value: etlb.App.KeyId, Type: embedfs.EmbeddedString},
 			{Name: "app_id", Value: etlb.App.AppId, Type: embedfs.EmbeddedString},
-			{Name: "date", Value: etlb.YMD, Type: embedfs.EmbeddedString},
+			{Name: "date", Value: fmt.Sprintf("%04d-%02d-%02d", etlb.Year, etlb.Month, etlb.Day), Type: embedfs.EmbeddedString},
 		})
 		// m.Unlock(lockMsg)
 		if err != nil {

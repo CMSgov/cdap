@@ -10,7 +10,6 @@ import (
 	_ "github.com/duckdb/duckdb-go/v2"
 )
 
-// TODO: Add unhappy paths to the test suite.
 var tgnat = []struct {
 	statement string
 	params    []embedfs.EmbeddedParam
@@ -63,11 +62,11 @@ func TestGenerateNamedArgs(t *testing.T) {
 		t.Error(err)
 	}
 	for _, tt := range tgnat {
-		named_args, err := PrepareNamedArgs(tt.statement, tt.params)
+		namedArgs, err := PrepareNamedArgs(tt.statement, tt.params)
 		if err != nil {
 			t.Errorf("could not generate named args: %v", tt.params)
 		}
-		_, err = db.Exec(tt.statement, named_args...)
+		_, err = db.Exec(tt.statement, namedArgs...)
 		if err != nil {
 			if tt.pass {
 				t.Error(err)

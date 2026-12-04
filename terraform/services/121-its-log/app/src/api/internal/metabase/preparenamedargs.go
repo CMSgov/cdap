@@ -71,22 +71,22 @@ func PrepareNamedArgs(theSql string, params []embedfs.EmbeddedParam) ([]any, err
 }
 
 func namesPresent(theSql string) []string {
-	all_matches := make(map[string]any, 0)
+	allMatches := make(map[string]any, 0)
 	re := regexp.MustCompile(`\$(?P<tag>[a-zA-Z0-9_]+)`)
-	match_pairs := re.FindAllStringSubmatch(theSql, -1)
+	matchPairs := re.FindAllStringSubmatch(theSql, -1)
 	// Comes back as a list of pairs, ["$burt", "burt"], ["$ernie", "ernie"]
-	for _, pair := range match_pairs {
-		all_matches[pair[1]] = true
+	for _, pair := range matchPairs {
+		allMatches[pair[1]] = true
 	}
 	// What if we use getvariable?
 	re = regexp.MustCompile(`getvariable\('(?P<tag>[a-zA-Z0-9_]+)'\)`)
-	var_pairs := re.FindAllStringSubmatch(theSql, -1)
-	for _, pair := range var_pairs {
-		all_matches[pair[1]] = true
+	varPairs := re.FindAllStringSubmatch(theSql, -1)
+	for _, pair := range varPairs {
+		allMatches[pair[1]] = true
 	}
 
 	// Uniquify; we want each match only once.
-	matches := slices.Collect(maps.Keys(all_matches))
+	matches := slices.Collect(maps.Keys(allMatches))
 	return matches
 }
 

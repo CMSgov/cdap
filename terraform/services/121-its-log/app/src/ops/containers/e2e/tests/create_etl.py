@@ -1,26 +1,26 @@
-from pathlib import Path
-from .params import PARAMS
 import base64
-import requests
 import sys
+from datetime import datetime
+from pathlib import Path
+
+import requests
 
 from .dates import yyyymmdd
-from datetime import datetime
+from .params import PARAMS
 
 
 def get_contents(filename):
-    contents = open(filename, 'r').read()
+    contents = open(filename, "r").read()
     encoded = base64.b64encode(contents.encode("utf-8")).decode("ascii")
     if len(encoded) % 4 != 0:
         the_length = len(encoded)
         mod = the_length % 4
-        encoded = encoded + "="*mod
+        encoded = encoded + "=" * mod
     return encoded
 
 
-def create_etl(PARAMS, filename, kind):
+def create_etl(PARAMS, filename, body):
     now = datetime.now()
-
     encoded = get_contents(filename)
     language = "INVALID_DEFAULT"
     if ".sql" in filename:
@@ -32,24 +32,19 @@ def create_etl(PARAMS, filename, kind):
         sys.exit(-1)
 
     body = {
-        # Sending a superset of values to
-        # cover all the possible `kind` values.
         "name": Path(filename).stem,
-        "consolidation_timeframe": kind,
         "language": language,
         "b64": encoded,
-        "ymd": yyyymmdd(),
-        "year": now.year,
-        "month": now.month,
-    }
+    } | body
 
     try:
-        url = f'{PARAMS.base()}/v1/etl/create'
-        res: requests.Response = PARAMS.session().post(url,
-                                                       headers=PARAMS.headers(
-                                                           "PUPPERADMIN"),
-                                                       json=body,
-                                                       timeout=PARAMS.get("TIMEOUT"))
+        url = f"{PARAMS.base()}/v1/etl/create"
+        res: requests.Response = PARAMS.session().post(
+            url,
+            headers=PARAMS.headers("PUPPERADMIN"),
+            json=body,
+            timeout=PARAMS.get("TIMEOUT"),
+        )
         if res.status_code > 399:
             print("create_etl:", res.status_code)
             print(res.text)
@@ -62,7 +57,7 @@ def create_etl(PARAMS, filename, kind):
         print(e)
 
 
-def test_create_etl(PARAMS, filename, kind):
+def test_create_etl(PARAMS, filename, body):
     print(f"== test_create_etl {filename}")
-    code = create_etl(PARAMS, filename, kind)
+    code = create_etl(PARAMS, filename, body)
     print(f"🟢 test_create_etl {code}")

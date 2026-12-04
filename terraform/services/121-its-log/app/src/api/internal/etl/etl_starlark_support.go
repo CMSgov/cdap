@@ -25,8 +25,6 @@ func golangSliceToStarlark[T any](data []T) (*starlark.List, error) {
 // GolangToStarlark takes Golang values and converts them to
 // Starlark types, so they can be passed into the interpreter.
 func GolangToStarlark(data any) (starlark.Value, error) {
-	// zap.L().Debug("GolangToStarlark", zap.Any("data", data))
-
 	// If we're converting a Golang nil value, send back
 	// the starlark.None value. Do this first so that we don't
 	// try and do any operations on a `nil` value.
@@ -69,7 +67,6 @@ func GolangToStarlark(data any) (starlark.Value, error) {
 		// Starlark does not have a native time type, so it will
 		// have to become a string. There is a time module that Starlark
 		// developers can use to turn this string back into an object.
-		// FIXME: We could also go to a dictionary, with fields for year, month, etc.
 		return starlark.String(data.Format(time.RFC3339)), nil
 	case []any:
 		sl, err := golangSliceToStarlark(data)
@@ -172,10 +169,6 @@ func convertStarlarkList[T any](data *starlark.List) ([]T, error) {
 // things back to Golang, we have to convert them.
 // See: https://github.com/google/starlark-go/blob/master/starlark/value.go
 func StarlarkToGolang(data starlark.Value) (any, error) {
-	zap.L().Debug("StarlarkToGolang",
-		zap.Any("data", data),
-		zap.String("type", data.Type()))
-
 	switch data.Type() {
 	case "dict":
 		m := make(map[string]any)
