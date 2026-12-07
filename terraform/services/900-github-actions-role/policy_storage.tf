@@ -217,6 +217,7 @@ data "aws_iam_policy_document" "github_actions_storage" {
     sid = "S3ObjectOperations"
     actions = [
       "s3:DeleteObject",
+      "s3:DeleteObjectVersion",
       "s3:GetObject",
       "s3:GetObjectTagging",
       "s3:GetObjectVersion",
