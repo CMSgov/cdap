@@ -79,6 +79,17 @@ data "aws_iam_policy_document" "github_actions_networking" {
     resources = ["*"]
   }
 
+  # Permission-only action checked by logs:PutDeliverySource when the lb
+  # module registers an ALB as an ALB_ACCESS_LOGS source. Unlike the S3
+  # equivalent, this action defines no resource type, so it only matches "*"
+  statement {
+    sid = "ElbVendedLogDelivery"
+    actions = [
+      "elasticloadbalancing:AllowVendedLogDeliveryForResource",
+    ]
+    resources = ["*"]
+  }
+
   # RAM
   statement {
     actions = [
