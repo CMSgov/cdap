@@ -176,6 +176,7 @@ data "aws_iam_policy_document" "github_actions_compute" {
       "ecs:CreateCluster",
       "ecs:CreateService",
       "ecs:DeleteCluster",
+      "ecs:DeleteService",
       "ecs:TagResource",
       "ecs:UpdateService",
     ]
