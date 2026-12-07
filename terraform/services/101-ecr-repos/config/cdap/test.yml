@@ -12,3 +12,5 @@ services:
     untagged_expiry_days: 20
     account_id_paths:
       - "/cdap/test/external/bb/sensitive/aws_account_id"
+  - name: "datadog-private-location"
+    untagged_expiry_days: 20
