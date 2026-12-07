@@ -12,7 +12,7 @@ locals {
 
   # Access logs: ALB -> per-ALB log group -> subscription filter -> shared
   # Firehose (701-log-retention) -> log-retention bucket
-  access_logs_enabled    = var.create_alb && var.enable_access_logs
+  access_logs_enabled    = var.create_alb
   access_logs_group_name = "/aws/alb/access-logs/${local.alb_name}"
   # ALB names are capped at 32 characters, so this stays within the 60
   # character limit on delivery source/destination names
