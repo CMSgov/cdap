@@ -47,6 +47,7 @@ func SetupRouter(params types.ServeParams) (*gin.Engine, []context.CancelFunc) {
 	// If we're in debug mode, include the profiling tools.
 	// Note these are wide open. Do not run in production.
 	if params.Mode == "debug" {
+		zap.L().Debug("enabling pprof debugging support")
 		pprof.Register(engine, "debug/pprof")
 	}
 
