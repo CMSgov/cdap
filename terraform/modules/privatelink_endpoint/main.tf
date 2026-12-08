@@ -4,15 +4,6 @@ locals {
   hosted_zone_base_internal = "${var.platform.env}.${var.platform.app}.internal.cms.gov"
 }
 
-data "aws_ssm_parameter" "service_name" {
-  count = var.ssm_parameter_name != null ? 1 : 0
-  name  = var.ssm_parameter_name
-}
-
-locals {
-  resolved_service_name = coalesce(var.service_name, try(data.aws_ssm_parameter.service_name[0].value, null))
-}
-
 resource "aws_security_group" "this" {
   name        = "${local.base_name}-vpce-sg"
   description = "Security group for the PrivateLink interface endpoint"
@@ -23,7 +14,7 @@ resource "aws_security_group" "this" {
 
 resource "aws_vpc_endpoint" "this" {
   vpc_id              = var.platform.vpc_id
-  service_name        = local.resolved_service_name
+  service_name        = var.service_name
   vpc_endpoint_type   = "Interface"
   subnet_ids          = local.subnet_ids
   security_group_ids  = [aws_security_group.this.id]
