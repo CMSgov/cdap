@@ -529,3 +529,43 @@ variable "additional_dd_environment" {
     value = string
   }))
 }
+
+# -------------------------------------------------------
+# CrowdStrike Falcon container sensor (CLDSPT-117168)
+# -------------------------------------------------------
+variable "enable_crowdstrike_falcon" {
+  description = <<-EOT
+    Adds CrowdStrike Falcon runtime protection to the app container (required by CMS for all
+    container workloads). Adds an init container that copies the sensor into a shared volume,
+    wraps the app container's entrypoint so the sensor starts first, and grants SYS_PTRACE.
+    Requires entry_point and/or command to be set to the image's original ENTRYPOINT/CMD.
+  EOT
+  type        = bool
+  default     = false
+}
+
+variable "crowdstrike_falcon_image_tag" {
+  description = "Tag of the Falcon container sensor image in the account's cdap-crowdstrike-falcon ECR repo, mirrored from CMS Artifactory (crowdstrike-remote/falcon-container/release). CMS requires N-2."
+  type        = string
+  default     = "7.40.0-7903"
+}
+
+variable "crowdstrike_falcon_image_digest" {
+  description = "Optional sha256 digest of the mirrored sensor image (\"sha256:...\"). When set, tasks pull by digest, proving it is the identical CMS Artifactory image."
+  type        = string
+  default     = null
+  validation {
+    condition     = var.crowdstrike_falcon_image_digest == null || can(regex("^sha256:[0-9a-f]{64}$", var.crowdstrike_falcon_image_digest))
+    error_message = "crowdstrike_falcon_image_digest must look like sha256:<64 hex characters>."
+  }
+}
+
+variable "entry_point" {
+  description = <<-EOT
+    The app image's original ENTRYPOINT. Only used when enable_crowdstrike_falcon is true, because
+    the Falcon wrapper replaces the entrypoint and ECS then ignores the image's ENTRYPOINT and CMD.
+    Find it with: docker inspect --format '{{json .Config.Entrypoint}} {{json .Config.Cmd}}' <image>.
+  EOT
+  type        = list(string)
+  default     = null
+}

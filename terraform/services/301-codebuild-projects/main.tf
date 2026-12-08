@@ -79,6 +79,18 @@ module "subnets" {
   use    = "private"
 }
 
+# Created explicitly rather than letting CodeBuild auto-create them, so the
+# groups carry the terraform tag, a retention policy, and the log-retention
+# subscription filter (audited by 702-log-group-audit)
+module "codebuild_logs" {
+  source   = "../../modules/cloudwatch_log_group"
+  for_each = toset(local.repos)
+
+  name       = "/aws/codebuild/${each.key}-${module.standards.account_env_suffix}"
+  env        = var.env
+  kms_key_id = module.platform.kms_alias_primary.target_key_arn
+}
+
 # Create cdap-test and cdap-prod resources separately
 
 resource "aws_codebuild_project" "per_repo" {
@@ -119,7 +131,8 @@ resource "aws_codebuild_project" "per_repo" {
 
   logs_config {
     cloudwatch_logs {
-      status = "ENABLED"
+      status     = "ENABLED"
+      group_name = module.codebuild_logs[each.key].this.name
     }
   }
 
@@ -165,8 +178,7 @@ module "build_cache" {
 
   name          = "${each.key}-buildcache"
   ssm_parameter = "/${each.key}/${module.standards.account_env_suffix}/buildcachebucket"
-  app           = "cdap"
-  env           = var.env
+  platform      = module.platform
   force_destroy = true # cache contents are disposable
 }
 

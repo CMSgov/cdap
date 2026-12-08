@@ -14,6 +14,11 @@
 - **Image tag is managed via SSM.** The build workflow writes the image
   tag to SSM after a successful push. Terraform never overwrites it.
 
+- **CrowdStrike Falcon is opt-in per service.** 'enable_crowdstrike_falcon = true'
+  adds an init container that copies the Falcon sensor into a shared volume,
+  wraps the app container's entrypoint so the sensor starts first, adds
+  'SYS_PTRACE', and injects the CID and provisioning token from SSM. 
+
 
 ## Usage
 A demo example is available in `services/611-tftesting-service`. 
