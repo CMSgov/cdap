@@ -39,7 +39,6 @@ RUN --mount=type=cache,target=/go/pkg/mod \
 --mount=type=cache,target=/root/.cache/go-build \
     CGO_ENABLED=1 go build -o its-log
 
-RUN groupadd -g 1000 ren && adduser -g 1000 -u 1000 ren
 
 # The run stage
 FROM public.ecr.aws/amazonlinux/amazonlinux:2023.12.20261112.0-minimal AS prod
@@ -52,6 +51,7 @@ ENV PATH="/usr/local/go/bin:${PATH}"
 
 RUN chmod 755 ./its-log
 
+RUN groupadd -g 1000 ren && adduser -g 1000 -u 1000 ren
 USER ren
 
 CMD ["/app/entrypoint.bash"]

@@ -122,6 +122,11 @@ jobs:
             $TEST_IMAGE \
             sh -c "cd /app/api && go test ./... -coverprofile=/app/coverage/coverage.out -json > /app/coverage/report.json")
 
+          ls -alh ${{ github.workspace }}/${{ inputs.source_path }}
+          ls -alh ${{ github.workspace }}/${{ inputs.source_path }}/coverage
+          cat ${{ github.workspace }}/${{ inputs.source_path }}/coverage/coverage.out
+          cat ${{ github.workspace }}/${{ inputs.source_path }}/coverage/report.json
+
           if [ $OUT -eq 0 ]; then
             echo "DOCKER EXITED $OUT"
           else
