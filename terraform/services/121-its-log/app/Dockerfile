@@ -8,7 +8,6 @@ RUN dnf update -y && \
         gcc-c++ \
         git \
         gzip \
-        shadow-utils \
         tar
 
 # Ordering will matter for build performance
@@ -42,7 +41,7 @@ RUN --mount=type=cache,target=/go/pkg/mod \
 
 # The run stage
 FROM public.ecr.aws/amazonlinux/amazonlinux:2023.12.20261112.0-minimal AS prod
-RUN dnf install -y jq
+RUN dnf install -y jq shadow-utils
 
 WORKDIR /app
 COPY --from=builder /app/api/its-log .
