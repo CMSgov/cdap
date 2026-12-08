@@ -109,11 +109,13 @@ data "aws_iam_policy_document" "github_actions_compute" {
       "ecr:Describe*",
       "ecr:GetDownloadUrlForLayer",
       "ecr:GetLifecyclePolicy",
+      "ecr:GetRepositoryPolicy",
       "ecr:List*",
     ]
     resources = [
       "arn:aws:ecr:*:*:repository/${var.app}*",
       "arn:aws:ecr:*:*:repository/cdap-mtls-sidecar",
+      "arn:aws:ecr:*:*:repository/cdap-crowdstrike-falcon",
     ]
   }
 
@@ -124,9 +126,11 @@ data "aws_iam_policy_document" "github_actions_compute" {
       "ecr:CompleteLayerUpload",
       "ecr:CreateRepository",
       "ecr:DeleteLifecyclePolicy",
+      "ecr:DeleteRepositoryPolicy",
       "ecr:InitiateLayerUpload",
       "ecr:PutImage",
       "ecr:PutLifecyclePolicy",
+      "ecr:SetRepositoryPolicy",
       "ecr:TagResource",
       "ecr:UnTagResource",
       "ecr:UploadLayerPart",
@@ -172,6 +176,7 @@ data "aws_iam_policy_document" "github_actions_compute" {
       "ecs:CreateCluster",
       "ecs:CreateService",
       "ecs:DeleteCluster",
+      "ecs:DeleteService",
       "ecs:TagResource",
       "ecs:UpdateService",
     ]
