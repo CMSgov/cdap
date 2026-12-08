@@ -21,6 +21,9 @@ test: prep-local
 coverage: prep-local
 	cd src/api ; go test ./... -coverprofile="${HOME}/.its-log/coverage/coverage.out" -json > "${HOME}/.its-log/coverage/report.json"
 
+container-builder: prep-local
+	$(CONTAINER_CMD) build --target="builder" -t itslog-api:builder -f Dockerfile --load .
+
 container-api: prep-local
 	$(CONTAINER_CMD) build -t itslog-api:latest -f Dockerfile --load .
 

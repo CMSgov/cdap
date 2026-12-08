@@ -115,12 +115,19 @@ jobs:
           # Temporary change; what if we get rid of the go mod download?
           # ${{ inputs.test_command }}
           echo "Running coverage in image [${TEST_IMAGE}]"
-          docker run --rm \
+          OUT=$(docker run --rm \
             -v ${{ github.workspace }}/${{ inputs.source_path }}/coverage:/app/coverage \
             -e DD_TRACE_ENABLED=false \
             $TEST_IMAGE \
-            sh -c "cd /app/api && go test ./... -coverprofile=/app/coverage/coverage.out -json > /app/coverage/report.json"
-          
+            sh -c "cd /app/api && go test ./... -coverprofile=/app/coverage/coverage.out -json > /app/coverage/report.json")
+
+          if [ $OUT -eq 0 ]; then
+            echo "DOCKER EXITED $OUT"
+          else
+            echo "DOCKER EXITED $OUT"
+            exit 1
+          fi
+
           echo "Coverage dir after run:"
           ls -la ${{ inputs.source_path }}/coverage/
           
@@ -128,7 +135,7 @@ jobs:
           
           if [ -z "$COVERAGE_FILE" ]; then
             echo "ERROR: no coverage file found in ${{ inputs.source_path }}/coverage/"
-            exit 1
+            exit 2
           fi
           echo "Found coverage file: $COVERAGE_FILE"
 
