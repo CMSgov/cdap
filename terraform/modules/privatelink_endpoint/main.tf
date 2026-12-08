@@ -1,7 +1,6 @@
 locals {
-  base_name                 = "${var.platform.app}-${var.platform.env}-${var.platform.service}"
-  subnet_ids                = [for s in var.platform.private_subnets : s.id]
-  hosted_zone_base_internal = "${var.platform.env}.${var.platform.app}.internal.cms.gov"
+  base_name  = "${var.platform.app}-${var.platform.env}-${var.platform.service}"
+  subnet_ids = [for s in var.platform.private_subnets : s.id]
 }
 
 resource "aws_security_group" "this" {

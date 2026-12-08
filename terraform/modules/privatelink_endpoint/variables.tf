@@ -15,12 +15,6 @@ variable "service_name" {
   default     = null
 }
 
-variable "dns_record_name" {
-  description = "Subdomain label for the friendly CNAME, e.g. 'bcda-target'."
-  type        = string
-  default     = null
-}
-
 variable "target_domain_name" {
   description = <<-EOT
     The target's acm_certificate_private "internal_domain" output, e.g.
