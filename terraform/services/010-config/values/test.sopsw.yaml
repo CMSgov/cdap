@@ -17,7 +17,7 @@
 /cdap/common/nonsensitive/sonarqube/url: https://sonarqube.cloud.cms.gov
 /cdap/${env}/common/sensitive/artifactory/password: ENC[AES256_GCM,data:nscDKdf+wuKMJ+gFpUIDb0zZbdBvsk3qYFey0/wbMw345ARL3u8vq2/YqUTnWAm1fYqieKOzq/yJYvM43CIZCg==,iv:XgWvwq94ShSpJwU659XXX/6bLv77oCECiza9FDJau+o=,tag:2afCpXFqv905cIQ0sRQIFg==,type:str]
 /cdap/common/sensitive/github/service-account-token: ENC[AES256_GCM,data:x9snh/h4BSLp2KUEyYi09hxgDYLkl13cSBK1zLJZ4CVOencO2ReGng==,iv:XP27EpZY4jV3zOOtUxXfuIgScOzByVy5co9PJhb8thI=,tag:ARhK49/X8GJUKMKbXk5oEw==,type:str]
-/cdap/${env}/common/sensitive/security-events/webhook-url: ENC[AES256_GCM,data:Vgp2HifAdY+8wNPltsPt9wZkVDd/YOvGLvzA5wU3Bn4XbEUwTDzJavSLNbTEZwYzGol6tryZBgk8hhP+HxyHNbB0xmJdo783ZZlou9rOQA==,iv:sMxWjUaXd4jfsE6U+cj9ft+8g7sBwVLI9g+1TiwS1eA=,tag:H6YaBowY//nIeppO7pTOQw==,type:str]
+/cdap/${env}/common/sensitive/security-events/webhook-url: ENC[AES256_GCM,data:g3eVM6rU+BGlnDttKDwiTQm4zw65qjDmhcqnk0VVxbAntbcc/XWzbqPNaTGYys2rS1CVljW2G7U8xfJPAtY2IKvKXh/2WtFxCZoUuR+kgA==,iv:fz4NnjPzV39ZcgfKwvXCf63bus4Zpnche0OGeP7g5ZU=,tag:Wy5bqH92mjlLQVtjLGu9WQ==,type:str]
 /cdap/common/sensitive/sonarqube/token: ENC[AES256_GCM,data:t1g5XpyEnh52ZIERScqZJPRNC7s2/yR+uA+AWhnaiyPZcdV7ldKwa1IKpEA=,iv:K+VKtFDAKNXBe4S6raWZfvxiFqNZde7/YdJGgs1W5Ks=,tag:U7UOdE6C1B7lnpojP2X6ZA==,type:str]
 /cdap/common/sensitive/crowdstrike/cid: ENC[AES256_GCM,data:iIhuWlCV79Cs+qVbNYvtyN6XpH2EL4fEvI9e2I4VXinMoiQ=,iv:zkCNWq9vw/b/9maeQpadfNobBu1Zl9Fgvs9Ss+oN1vo=,tag:WLHp0Lm/c7P4mqUOZij4/A==,type:str]
 /cdap/common/sensitive/crowdstrike/provisioning-token: ENC[AES256_GCM,data:AhOBnjZ0F/Y=,iv:3RgAeiY+Kv8vRp7PSJboRanYpRvOrBUK3jb475fC9nE=,tag:9U2M/2/89wH54A4lWdWjBg==,type:str]
