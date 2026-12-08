@@ -112,30 +112,30 @@ jobs:
           else
             TEST_IMAGE="${{ inputs.service_name }}:${{ inputs.docker_image_tag }}"
           fi
-          
+ 
           # Temporary change; what if we get rid of the go mod download?
           # ${{ inputs.test_command }}
           echo "Running coverage in image [${TEST_IMAGE}]"
-          OUT=$(docker run --rm \
+          docker run --rm \
             -v ${{ github.workspace }}/${{ inputs.source_path }}/coverage:/app/coverage \
             -e DD_TRACE_ENABLED=false \
             $TEST_IMAGE \
-            sh -c "cd /app/api && go test ./... -coverprofile=/app/coverage/coverage.out -json > /app/coverage/report.json")
+            sh -c "cd /app/api && go test ./... -coverprofile=/app/coverage/coverage.out -json > /app/coverage/report.json"
 
-          ls -alh ${{ github.workspace }}/${{ inputs.source_path }}
-          ls -alh ${{ github.workspace }}/${{ inputs.source_path }}/coverage
-          cat ${{ github.workspace }}/${{ inputs.source_path }}/coverage/coverage.out
-          cat ${{ github.workspace }}/${{ inputs.source_path }}/coverage/report.json
+          # ls -alh ${{ github.workspace }}/${{ inputs.source_path }}
+          # ls -alh ${{ github.workspace }}/${{ inputs.source_path }}/coverage
+          # cat ${{ github.workspace }}/${{ inputs.source_path }}/coverage/coverage.out
+          # cat ${{ github.workspace }}/${{ inputs.source_path }}/coverage/report.json
 
-          if [ $OUT -eq 0 ]; then
-            echo "DOCKER EXITED $OUT"
-          else
-            echo "DOCKER EXITED $OUT"
-            exit 101
-          fi
+          # if [ $OUT -eq 0 ]; then
+          #   echo "DOCKER EXITED $OUT"
+          # else
+          #   echo "DOCKER EXITED $OUT"
+          #   exit 101
+          # fi
 
           echo "Coverage dir after run:"
-          ls -la ${{ inputs.source_path }}/coverage/
+          ls -hal ${{ github.workspace }}/${{ inputs.source_path }}/coverage
           
           COVERAGE_FILE=$(find ${{ inputs.source_path }}/coverage -maxdepth 1 \( -name "coverage.*" -o -name "lcov.info" \) | head -1)
           
