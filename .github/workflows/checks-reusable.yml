@@ -101,8 +101,9 @@ jobs:
       - name: Run Tests and Generate Coverage (container)
         if: inputs.test_command != '' && inputs.dockerfile != ''
         run: |
-          echo "Creating coverage directory at [${{ inputs.source_path }}]"
-          mkdir -p ${{ inputs.source_path }}/coverage
+          echo "Creating coverage directory at [${{ github.workspace }}/${{ inputs.source_path }}]"
+          # mkdir -p ${{ inputs.source_path }}/coverage
+          mkdir -p ${{ github.workspace }}/${{ inputs.source_path }}/coverage
           echo "Created coverage directory"
           
           if [[ -n "${{ inputs.docker_target }}" ]]; then
@@ -111,12 +112,14 @@ jobs:
             TEST_IMAGE="${{ inputs.service_name }}:${{ inputs.docker_image_tag }}"
           fi
           
+          # Temporary change; what if we get rid of the go mod download?
+          # ${{ inputs.test_command }}
           echo "Running coverage in image [${TEST_IMAGE}]"
           docker run --rm \
             -v ${{ github.workspace }}/${{ inputs.source_path }}/coverage:/app/coverage \
             -e DD_TRACE_ENABLED=false \
             $TEST_IMAGE \
-            sh -c "${{ inputs.test_command }}"
+            sh -c "cd /app/api && go test ./... -coverprofile=/app/coverage/coverage.out -json > /app/coverage/report.json"
           
           echo "Coverage dir after run:"
           ls -la ${{ inputs.source_path }}/coverage/
