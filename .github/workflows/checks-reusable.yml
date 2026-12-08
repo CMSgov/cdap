@@ -101,6 +101,7 @@ jobs:
       - name: Run Tests and Generate Coverage (container)
         if: inputs.test_command != '' && inputs.dockerfile != ''
         run: |
+          set +e
           echo "Creating coverage directory at [${{ github.workspace }}/${{ inputs.source_path }}]"
           # mkdir -p ${{ inputs.source_path }}/coverage
           mkdir -p ${{ github.workspace }}/${{ inputs.source_path }}/coverage
@@ -125,7 +126,7 @@ jobs:
             echo "DOCKER EXITED $OUT"
           else
             echo "DOCKER EXITED $OUT"
-            exit 1
+            exit 101
           fi
 
           echo "Coverage dir after run:"
@@ -135,7 +136,7 @@ jobs:
           
           if [ -z "$COVERAGE_FILE" ]; then
             echo "ERROR: no coverage file found in ${{ inputs.source_path }}/coverage/"
-            exit 2
+            exit 102
           fi
           echo "Found coverage file: $COVERAGE_FILE"
 
