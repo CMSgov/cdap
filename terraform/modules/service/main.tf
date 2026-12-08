@@ -109,7 +109,7 @@ locals {
     name                   = local.service_name
     image                  = local.current_image
     readonlyRootFilesystem = var.readonly_root_filesystem
-    portMappings           = local.effective_port_mappings
+    portMappings           = var.port_mappings
     mountPoints            = var.mount_points
     secrets = concat(
       var.container_secrets,
