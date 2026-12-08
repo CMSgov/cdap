@@ -10,7 +10,7 @@ variable "platform" {
     cdap_env           = string
     cdap_vpc_name      = string
     env                = string
-    primary_region     = object({ name = string })
+    kms_alias_primary  = object({ target_key_arn = string })
     private_subnets    = map(object({ id = string }))
     public_subnets     = map(object({ id = string }))
     service            = string

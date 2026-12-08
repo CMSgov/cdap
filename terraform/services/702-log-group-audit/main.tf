@@ -17,9 +17,8 @@ module "log_group_audit_bucket" {
   # Results are point-in-time snapshots regenerated weekly
   source = "../../modules/bucket"
 
-  app  = module.platform.app
-  env  = var.env
-  name = "cdap-${var.env}-log-group-audit"
+  platform = module.platform
+  name     = "cdap-${var.env}-log-group-audit"
 }
 
 module "log_group_audit_function" {
@@ -62,7 +61,7 @@ module "log_group_audit_function" {
     EXCEPTIONS             = jsonencode(local.exceptions)
     EXCEPTION_PREFIXES     = jsonencode(local.exception_prefixes)
     NOTIFICATION_APPS      = jsonencode(local.notification_apps)
-    log_group_audit_bucket = module.log_group_audit_bucket.id
+    LOG_GROUP_AUDIT_BUCKET = module.log_group_audit_bucket.id
     RESULTS_PREFIX         = local.results_prefix
     SNS_TOPIC_ARN          = data.aws_ssm_parameter.alarms_topic_arn.value
     FIREHOSE_ARN_SSM_PARAM = local.firehose_arn_ssm_param
