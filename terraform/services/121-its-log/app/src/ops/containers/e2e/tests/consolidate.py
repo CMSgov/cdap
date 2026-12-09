@@ -5,19 +5,18 @@ from pathlib import Path
 import requests
 
 from .dates import yyyymmdd
-from .params import PARAMS
 
 
-def consolidate(PARAMS, body={}):
+def consolidate(params, body={}):
     now = datetime.now()
 
     try:
-        url = f"{PARAMS.base()}/v1/consolidate"
-        res: requests.Response = PARAMS.session().post(
+        url = f"{params.base()}/v1/consolidate"
+        res: requests.Response = params.session().post(
             url,
-            headers=PARAMS.headers("PUPPERADMIN"),
+            headers=params.headers("PUPPERADMIN"),
             json=body,
-            timeout=PARAMS.get("TIMEOUT"),
+            timeout=params.get("TIMEOUT"),
         )
         if res.status_code > 399:
             print("consolidate:", res.status_code)

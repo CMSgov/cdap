@@ -6,7 +6,6 @@ from pathlib import Path
 import requests
 
 from .dates import yyyymmdd
-from .params import PARAMS
 
 
 def get_contents(filename):
@@ -19,7 +18,7 @@ def get_contents(filename):
     return encoded
 
 
-def create_etl(PARAMS, filename, body):
+def create_etl(params, filename, body):
     now = datetime.now()
     encoded = get_contents(filename)
     language = "INVALID_DEFAULT"
@@ -38,12 +37,12 @@ def create_etl(PARAMS, filename, body):
     } | body
 
     try:
-        url = f"{PARAMS.base()}/v1/etl/create"
-        res: requests.Response = PARAMS.session().post(
+        url = f"{params.base()}/v1/etl/create"
+        res: requests.Response = params.session().post(
             url,
-            headers=PARAMS.headers("PUPPERADMIN"),
+            headers=params.headers("PUPPERADMIN"),
             json=body,
-            timeout=PARAMS.get("TIMEOUT"),
+            timeout=params.get("TIMEOUT"),
         )
         if res.status_code > 399:
             print("create_etl:", res.status_code)
@@ -57,7 +56,7 @@ def create_etl(PARAMS, filename, body):
         print(e)
 
 
-def test_create_etl(PARAMS, filename, body):
+def test_create_etl(params, filename, body):
     print(f"== test_create_etl {filename}")
-    code = create_etl(PARAMS, filename, body)
+    code = create_etl(params, filename, body)
     print(f"🟢 test_create_etl {code}")

@@ -8,13 +8,10 @@ from time import sleep
 import click
 from tests import (
     KV,
-    params,
+    Params,
     test_consolidate,
     test_create_etl,
-    test_numerical_events,
-    test_pocketchange,
     test_run_etl,
-    test_sequential_event_logging,
     test_simulate_api,
     wait_for_healthcheck,
 )
@@ -29,7 +26,7 @@ from tests import (
 def main(env, daily_lower, daily_upper, start_month, end_month):
     # For multiprocessing
     # Becomes global per process
-    PARAMS = params.Params(env)
+    PARAMS = Params(env)
     kv = KV()
 
     # Set up the simulation parameters
@@ -92,7 +89,8 @@ def main(env, daily_lower, daily_upper, start_month, end_month):
                 "year": 2026,
             },
         )
-        test_run_etl(PARAMS, script, {"consolidation_timeframe": "full", "year": 2026})
+        test_run_etl(PARAMS, script, {
+                     "consolidation_timeframe": "full", "year": 2026})
     print("====================")
     print("==     SUCCESS    ==")
     print("====================")
