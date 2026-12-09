@@ -41,14 +41,7 @@ func PrepareNamedArgs(theSql string, params []embedfs.EmbeddedParam) ([]any, err
 				Value: v,
 				Type:  param.Type,
 			})
-		case embedfs.EmbeddedRaw:
-			// Pass it through
-			coerced = append(coerced, embedfs.EmbeddedParam{
-				Name:  param.Name,
-				Value: param.Value,
-				Type:  param.Type,
-			})
-		case embedfs.EmbeddedTime:
+		case embedfs.EmbeddedRaw, embedfs.EmbeddedTime:
 			// Pass it through
 			coerced = append(coerced, embedfs.EmbeddedParam{
 				Name:  param.Name,

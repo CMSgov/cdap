@@ -1,9 +1,8 @@
-from .params import PARAMS
 from datetime import datetime
 
 
-def log_create(PARAMS, cluster, tags, data, event_date=None):
-    url = f'{PARAMS.base()}/v1/log/create'
+def log_create(params, cluster, tags, data, event_date=None):
+    url = f'{params.base()}/v1/log/create'
     body = {}
     if len(str(cluster)) > 1:
         body["cluster"] = str(cluster)
@@ -14,7 +13,7 @@ def log_create(PARAMS, cluster, tags, data, event_date=None):
         dt_local = event_date.strftime("%Y-%m-%dT%H:%M:%SZ")
         body["timestamp"] = str(dt_local)
     # print("POSTING: " + str(body))
-    res = PARAMS.session().post(
-        url, headers=PARAMS.headers("PUPPERLOG"), json=body)
+    res = params.session().post(
+        url, headers=params.headers("PUPPERLOG"), json=body)
 
     return res

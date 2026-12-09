@@ -1,7 +1,6 @@
 package metabase
 
 import (
-	"context"
 	"database/sql"
 	"errors"
 	"fmt"
@@ -9,8 +8,9 @@ import (
 	"path"
 	"sync"
 
+	"github.com/CMSgov/cdap/terraform/services/121-its-log/app/src/api/internal/constants"
 	"github.com/CMSgov/cdap/terraform/services/121-its-log/app/src/api/internal/embedfs"
-	_ "github.com/duckdb/duckdb-go/v2"
+	_ "github.com/duckdb/duckdb-go/v2" // DuckDB SQL driver
 	"github.com/spf13/viper"
 	"go.uber.org/zap"
 )
@@ -21,10 +21,10 @@ type Metabase struct {
 	lock                   sync.Mutex
 	path                   string
 	filename               string
-	Context                context.Context
-	db                     *sql.DB
-	location               FilesystemLocation
-	openMode               MetabaseOpenMode
+	// Context                context.Context
+	db       *sql.DB
+	location FilesystemLocation
+	openMode MetabaseOpenMode
 }
 
 const DUCKDB_EXTENSION = "duckdb"
@@ -39,15 +39,15 @@ func getPath(kind MetaType) string {
 	p := "BAD_PATH"
 	switch kind {
 	case Instance:
-		p = viper.GetString("storage.path")
+		p = viper.GetString(constants.VIPER_STORAGE_PATH)
 	case Daily:
-		p = viper.GetString("archive.path")
+		p = viper.GetString(constants.VIPER_ARCHIVE_PATH)
 	case Monthly:
-		p = viper.GetString("archive.path")
+		p = viper.GetString(constants.VIPER_ARCHIVE_PATH)
 	case Yearly:
-		p = viper.GetString("archive.path")
+		p = viper.GetString(constants.VIPER_ARCHIVE_PATH)
 	case Full:
-		p = viper.GetString("archive.path")
+		p = viper.GetString(constants.VIPER_ARCHIVE_PATH)
 	default:
 		panic("cannot get path for invalid MetaType")
 	}
@@ -57,7 +57,6 @@ func NewMetabase(kind MetaType, filename string) (*Metabase, error) {
 
 	return &Metabase{
 		ConsolidationTimeframe: kind,
-		Context:                context.Background(),
 		db:                     nil,
 		path:                   getPath(kind),
 		filename:               filename,
@@ -65,10 +64,9 @@ func NewMetabase(kind MetaType, filename string) (*Metabase, error) {
 }
 
 func NewInstanceDatabase(config MetaParams) (*Metabase, error) {
-	config.(*InstanceParams).instanceId = viper.GetString("instance.id")
+	config.(*InstanceParams).instanceId = viper.GetString(constants.VIPER_INSTANCE_ID)
 	return &Metabase{
 		ConsolidationTimeframe: Instance,
-		Context:                context.Background(),
 		db:                     nil,
 		path:                   getPath(Instance),
 		config:                 config,
@@ -78,7 +76,6 @@ func NewInstanceDatabase(config MetaParams) (*Metabase, error) {
 func NewDailyDatabase(config MetaParams) (*Metabase, error) {
 	return &Metabase{
 		ConsolidationTimeframe: Daily,
-		Context:                context.Background(),
 		db:                     nil,
 		path:                   getPath(Daily),
 		config:                 config,
@@ -88,7 +85,6 @@ func NewDailyDatabase(config MetaParams) (*Metabase, error) {
 func NewMonthlyDatabase(config MetaParams) (*Metabase, error) {
 	return &Metabase{
 		ConsolidationTimeframe: Monthly,
-		Context:                context.Background(),
 		db:                     nil,
 		path:                   getPath(Monthly),
 		config:                 config,
@@ -98,7 +94,6 @@ func NewMonthlyDatabase(config MetaParams) (*Metabase, error) {
 func NewYearlyDatabase(config MetaParams) (*Metabase, error) {
 	return &Metabase{
 		ConsolidationTimeframe: Yearly,
-		Context:                context.Background(),
 		db:                     nil,
 		path:                   getPath(Yearly),
 		config:                 config,
@@ -108,7 +103,6 @@ func NewYearlyDatabase(config MetaParams) (*Metabase, error) {
 func NewFullDatabase(config MetaParams) (*Metabase, error) {
 	return &Metabase{
 		ConsolidationTimeframe: Full,
-		Context:                context.Background(),
 		db:                     nil,
 		path:                   getPath(Full),
 		config:                 config,
@@ -117,14 +111,6 @@ func NewFullDatabase(config MetaParams) (*Metabase, error) {
 
 func (M *Metabase) GetDB() *sql.DB {
 	return M.db
-}
-
-func (M *Metabase) GetContext() context.Context {
-	return M.Context
-}
-
-func (M *Metabase) ContextDone() {
-	M.Context.Done()
 }
 
 func (M *Metabase) FullFilename() string {
@@ -203,57 +189,67 @@ func (M *Metabase) Unlock(loc string) {
 	M.lock.Unlock()
 }
 
-func (M *Metabase) Open(mode MetabaseOpenMode) error {
-	touch := false
-	switch mode {
-	case OpenExistingOnly:
+type openHandlerMap map[MetabaseOpenMode]func(M *Metabase) (bool, error)
+
+var openHandlers openHandlerMap = openHandlerMap{
+	OpenExistingOnly: func(M *Metabase) (bool, error) {
 		if M.CheckExists() {
 			zap.L().Info("OpenExistingOnly")
-			// fall through to open
 		} else {
-			return errors.New("database does not exist")
+			return false, errors.New("database does not exist")
 		}
-	case OpenExistingOrCreateNew:
+		return false, nil
+	},
+	OpenExistingOrCreateNew: func(M *Metabase) (bool, error) {
 		if M.CheckExists() {
 			zap.L().Info("OpenExisting")
-			// fall through to open
+			return false, nil
 		} else {
 			zap.L().Info("CreateNew")
-			touch = true
-			// fall through; the open call will create
+			return true, nil
 		}
-	case CreateNew:
-		if M.CheckExists() {
-			zap.L().Info("CreateNew")
-			return errors.New("cannot open; already exists")
-		}
-		touch = true
-	case ReplaceExisting:
+	},
+	ReplaceExisting: func(M *Metabase) (bool, error) {
 		if M.CheckExists() {
 			zap.L().Info("ReplaceIfExists")
 			// delete if it exists, and then fall through.
 			delErr := M.Delete()
 			if delErr != nil {
-				return delErr
+				return false, delErr
 			}
-			touch = true
+			return true, nil
 		} else {
-			return errors.New("cannot replace on open; database does not exist: " + M.FullFilename())
+			return false, errors.New("cannot replace on open; database does not exist: " + M.FullFilename())
 		}
-	case ReplaceExistingOrCreateNew:
+	},
+	CreateNew: func(M *Metabase) (bool, error) {
+		if M.CheckExists() {
+			zap.L().Info("CreateNew")
+			return false, errors.New("cannot open; already exists")
+		}
+		return true, nil
+	},
+	ReplaceExistingOrCreateNew: func(M *Metabase) (bool, error) {
 		if M.CheckExists() {
 			zap.L().Info("ReplaceExistingOrCreateNew")
 			// delete if it exists, and then fall through.
 			delErr := M.Delete()
 			if delErr != nil {
-				return delErr
+				return false, delErr
 			}
-			touch = true
 		}
 		if M.CheckExists() {
 			zap.L().Fatal("database should not exist at this point")
 		}
-		// fall through
+		return true, nil
+	},
+}
+
+func (M *Metabase) Open(mode MetabaseOpenMode) error {
+	// Handle the mode, and decide if we have to touch a file.
+	touch, err := openHandlers[mode](M)
+	if err != nil {
+		return err
 	}
 
 	if touch {
@@ -267,7 +263,6 @@ func (M *Metabase) Open(mode MetabaseOpenMode) error {
 			return errors.New("database is nil")
 		}
 		db.Close()
-
 	}
 
 	db, err := sql.Open("duckdb", M.FullFilename())

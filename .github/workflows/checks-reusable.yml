@@ -101,28 +101,32 @@ jobs:
       - name: Run Tests and Generate Coverage (container)
         if: inputs.test_command != '' && inputs.dockerfile != ''
         run: |
-          mkdir -p ${{ inputs.source_path }}/coverage
+          set +e
+          echo "Creating coverage directory at [${{ github.workspace }}/${{ inputs.source_path }}]"
+          mkdir -p ${{ github.workspace }}/${{ inputs.source_path }}/coverage
+          echo "Created coverage directory"
           
           if [[ -n "${{ inputs.docker_target }}" ]]; then
             TEST_IMAGE="${{ inputs.service_name }}:${{ inputs.docker_image_tag }}-test"
           else
             TEST_IMAGE="${{ inputs.service_name }}:${{ inputs.docker_image_tag }}"
           fi
-          
+ 
+          echo "Running coverage in image [${TEST_IMAGE}]"
           docker run --rm \
             -v ${{ github.workspace }}/${{ inputs.source_path }}/coverage:/app/coverage \
             -e DD_TRACE_ENABLED=false \
             $TEST_IMAGE \
             sh -c "${{ inputs.test_command }}"
-          
+
           echo "Coverage dir after run:"
-          ls -la ${{ inputs.source_path }}/coverage/
+          ls -hal ${{ github.workspace }}/${{ inputs.source_path }}/coverage
           
           COVERAGE_FILE=$(find ${{ inputs.source_path }}/coverage -maxdepth 1 \( -name "coverage.*" -o -name "lcov.info" \) | head -1)
           
           if [ -z "$COVERAGE_FILE" ]; then
             echo "ERROR: no coverage file found in ${{ inputs.source_path }}/coverage/"
-            exit 1
+            exit 102
           fi
           echo "Found coverage file: $COVERAGE_FILE"
 
