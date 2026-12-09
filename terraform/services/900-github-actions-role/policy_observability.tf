@@ -97,6 +97,11 @@ data "aws_iam_policy_document" "github_actions_observability" {
       # module, named by generated bucket id (not app-env prefixed)
       "arn:aws:logs:*:*:log-group:/aws/s3/access-logs/*",
       "arn:aws:logs:*:*:log-group:/aws/s3/access-logs/*:*",
+
+      # ALB access logs. Per-ALB log groups created by the lb module, named
+      # by ALB name (ElbWrite already restricts ALB names to ${app}-*)
+      "arn:aws:logs:*:*:log-group:/aws/alb/access-logs/${var.app}-*",
+      "arn:aws:logs:*:*:log-group:/aws/alb/access-logs/${var.app}-*:*",
     ]
   }
 

@@ -9,7 +9,7 @@ import (
 	"github.com/CMSgov/cdap/terraform/services/121-its-log/app/src/api/internal/constants"
 	"github.com/CMSgov/cdap/terraform/services/121-its-log/app/src/api/internal/metabase"
 	"github.com/CMSgov/cdap/terraform/services/121-its-log/app/src/api/internal/types"
-	_ "github.com/duckdb/duckdb-go/v2"
+	_ "github.com/duckdb/duckdb-go/v2" // DuckDB SQL driver
 	"github.com/gin-gonic/gin"
 )
 

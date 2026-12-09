@@ -1,4 +1,3 @@
-from .params import PARAMS
 import requests
 import sys
 
@@ -6,10 +5,10 @@ from .dates import yyyymmdd
 from datetime import datetime
 
 
-def run_etl(PARAMS, etl, body={}):
+def run_etl(params, etl, body={}):
     now = datetime.now()
 
-    url = f'{PARAMS.base()}/v1/etl/run'
+    url = f'{params.base()}/v1/etl/run'
     default = {
         "name": etl,
         "ymd": yyyymmdd(),
@@ -20,11 +19,11 @@ def run_etl(PARAMS, etl, body={}):
     body = default | body
 
     try:
-        res: requests.Response = PARAMS.session().post(url,
-                                                       headers=PARAMS.headers(
+        res: requests.Response = params.session().post(url,
+                                                       headers=params.headers(
                                                            "PUPPERADMIN"),
                                                        json=body,
-                                                       timeout=PARAMS.get("TIMEOUT"))
+                                                       timeout=params.get("TIMEOUT"))
         if res.status_code in [200, 201]:
             return
         if res.status_code > 399:
