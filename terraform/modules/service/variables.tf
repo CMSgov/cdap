@@ -266,6 +266,21 @@ variable "load_balancers" {
 #--------------------
 
 variable "alb_configuration" {
+  description = <<-EOT
+    Map of ALB integrations.
+    Each entry creates an aws_lb_target_group and aws_lb_listener_rule and wires
+    one ECS service port mapping to that listener. Leave empty ({}) for no ALB
+    integration.
+
+    listener_arn            - ARN of the ALB HTTPS listener to attach a rule to
+    port_name               - Name of the entry in var.port_mappings to route to
+    priority                - Listener rule priority (1-50000), unique per entry
+    path_patterns           - Path pattern conditions for the listener rule
+    target_group_protocol   - Protocol for the target group (HTTP or HTTPS)
+    security_group_id       - Security group ID for the ALB
+    health_check            - Target group health check settings
+  EOT
+
   type = map(object({
     listener_arn          = string
     port_name             = string
@@ -287,20 +302,6 @@ variable "alb_configuration" {
   }))
 
   default = {}
-
-  description = <<-EOT
-    Map of ALB integrations.
-    Each entry creates an aws_lb_target_group and aws_lb_listener_rule and wires
-    one ECS service port mapping to that listener. Leave empty ({}) for no ALB
-    integration.
-
-    listener_arn           - ARN of the ALB HTTPS listener to attach a rule to
-    port_name               - Name of the entry in var.port_mappings to route to
-    priority                - Listener rule priority (1-50000), unique per entry
-    path_patterns           - Path pattern conditions for the listener rule
-    target_group_protocol - Protocol for the target group (HTTP or HTTPS)
-    health_check            - Target group health check settings
-  EOT
 
   validation {
     condition = alltrue([
