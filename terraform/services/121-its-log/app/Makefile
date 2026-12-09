@@ -27,7 +27,11 @@ container-builder: prep-local
 container-api: prep-local
 	$(CONTAINER_CMD) build -t itslog-api:latest -f Dockerfile --load .
 
-container-e2e: prep-local
+e2e-reqs:
+	cd src/ops/containers/e2e ; $(CONTAINER_CMD) build -t itslog:reqs -f Dockerfile.generate_reqs .
+	cd src/ops/containers/e2e ; echo ${PWD} ; $(CONTAINER_CMD) run -v ${PWD}/src/ops/containers/e2e:/reqs -t itslog:reqs
+
+container-e2e: prep-local e2e-reqs
 	$(CONTAINER_CMD) build -t itslog-e2e:latest -f src/ops/containers/e2e/Dockerfile --load .
 
 container-k6: prep-local
