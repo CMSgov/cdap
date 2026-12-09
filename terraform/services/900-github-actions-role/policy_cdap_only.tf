@@ -69,6 +69,28 @@ data "aws_iam_policy_document" "github_actions_cdap" {
     resources = ["*"]
   }
 
+  # CodeBuild log groups. Managed by 301-codebuild-projects. Named per repo
+  # with the account env suffix (/aws/codebuild/<repo>-<non-prod|prod>), so
+  # they do not fit the ${app}-${env} patterns in the shared LogsWrite statement
+  statement {
+    sid = "CodebuildLogsWrite"
+    actions = [
+      "logs:AssociateKmsKey",
+      "logs:CreateLogGroup",
+      "logs:DeleteLogGroup",
+      "logs:DeleteSubscriptionFilter",
+      "logs:DisassociateKmsKey",
+      "logs:PutRetentionPolicy",
+      "logs:PutSubscriptionFilter",
+      "logs:TagResource",
+      "logs:UntagResource",
+    ]
+    resources = [
+      "arn:aws:logs:*:*:log-group:/aws/codebuild/*",
+      "arn:aws:logs:*:*:log-group:/aws/codebuild/*:*",
+    ]
+  }
+
   # VPC network management
   statement {
     sid = "VPCNetwork"
