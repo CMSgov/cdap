@@ -149,7 +149,20 @@ locals {
   falcon_volume_name = "crowdstrike-falcon-volume"
   falcon_mount_path  = "/tmp/CrowdStrike"
   falcon_init_name   = "crowdstrike-falcon-init-container"
-  falcon_repo        = "${var.platform.account_id}.dkr.ecr.${var.platform.primary_region.name}.amazonaws.com/cdap-crowdstrike-falcon"
+
+  # Writable sensor workspace, as added by the CMS patching utility. The init container (root) makes
+  # it world-writable so the sensor can use it while the app's root filesystem stays read-only.
+  falcon_private_volume_name = "crowdstrike-private-${local.service_name}"
+  falcon_private_init_path   = "/tmp/CrowdStrike-private-${local.service_name}"
+  falcon_private_app_path    = "/tmp/CrowdStrike-private"
+
+  # Init command per CPU architecture, from the CMS patching utility output (falcon-container 7.40.0-7903 and 8.12.0-8207).
+  # ARM64 also copies the aarch64 loader into rootfs/lib, which the ARM64 entrypoint prefix calls.
+  falcon_init_commands = {
+    ARM64  = "chmod u+rwx ${local.falcon_mount_path} && mkdir -p ${local.falcon_mount_path}/rootfs/lib && cp /lib/ld-linux-aarch64.so.1 ${local.falcon_mount_path}/rootfs/lib/ && cp -r /bin /etc /lib64 /usr /entrypoint-ecs.sh ${local.falcon_mount_path}/rootfs && chmod -R a=rX ${local.falcon_mount_path} && chmod -R a=rwX ${local.falcon_private_init_path}"
+    X86_64 = "chmod u+rwx ${local.falcon_mount_path} && mkdir -p ${local.falcon_mount_path}/rootfs && cp -r /bin /etc /lib64 /usr /entrypoint-ecs.sh ${local.falcon_mount_path}/rootfs && chmod -R a=rX ${local.falcon_mount_path} && chmod -R a=rwX ${local.falcon_private_init_path}"
+  }
+  falcon_repo = "${var.platform.account_id}.dkr.ecr.${var.platform.primary_region.name}.amazonaws.com/cdap-crowdstrike-falcon"
   falcon_image = (var.crowdstrike_falcon_image_digest != null
     ? "${local.falcon_repo}@${var.crowdstrike_falcon_image_digest}"
     : "${local.falcon_repo}:${var.crowdstrike_falcon_image_tag}"
@@ -165,8 +178,8 @@ locals {
   falcon_tags = "${var.platform.app},${var.platform.env},${local.cluster_name},${local.service_name}"
 
   # Dynamic-loader prefix that starts the sensor before the app's own entrypoint, per CPU architecture.
-  # Copied from the utility's output. ARM64 is null until captured from an ARM64 run
-  # (most services are ARM64, so this is required before team rollout).
+  # Copied from the CMS patching utility output (ARM64 verified with 7.40.0-7903 and 8.12.0-8207; X86_64 per
+  # CrowdStrike's documented pattern, to be confirmed on an x86 task definition).
   falcon_entrypoint_prefixes = {
     X86_64 = [
       "${local.falcon_mount_path}/rootfs/lib64/ld-linux-x86-64.so.2",
@@ -189,12 +202,10 @@ locals {
     essential              = false
     readonlyRootFilesystem = true # writes only to the shared volume
     user                   = "0:0"
-    entryPoint = [
-      "/bin/bash", "-c",
-      "chmod u+rwx ${local.falcon_mount_path} && mkdir ${local.falcon_mount_path}/rootfs && cp -r /bin /etc /lib64 /usr /entrypoint-ecs.sh ${local.falcon_mount_path}/rootfs && chmod -R a=rX ${local.falcon_mount_path}"
-    ]
+    entryPoint             = ["/bin/bash", "-c", lookup(local.falcon_init_commands, var.cpu_architecture, "")]
     mountPoints = [
-      { sourceVolume = local.falcon_volume_name, containerPath = local.falcon_mount_path, readOnly = false }
+      { sourceVolume = local.falcon_volume_name, containerPath = local.falcon_mount_path, readOnly = false },
+      { sourceVolume = local.falcon_private_volume_name, containerPath = local.falcon_private_init_path, readOnly = false },
     ]
     logConfiguration = {
       logDriver = "awslogs"
@@ -211,7 +222,10 @@ locals {
     entryPoint = var.enable_crowdstrike_falcon ? concat(coalesce(local.falcon_entrypoint_prefix, []), coalesce(var.entry_point, [])) : null
     mountPoints = var.enable_crowdstrike_falcon ? concat(
       coalesce(var.mount_points, []),
-      [{ sourceVolume = local.falcon_volume_name, containerPath = local.falcon_mount_path, readOnly = true }]
+      [
+        { sourceVolume = local.falcon_volume_name, containerPath = local.falcon_mount_path, readOnly = true },
+        { sourceVolume = local.falcon_private_volume_name, containerPath = local.falcon_private_app_path, readOnly = false },
+      ]
     ) : var.mount_points
     linuxParameters = var.enable_crowdstrike_falcon ? { capabilities = { add = ["SYS_PTRACE"] } } : null
     # SUCCESS (exit 0), not COMPLETE: the app never starts if the sensor setup failed (fail closed).
@@ -456,7 +470,7 @@ resource "aws_ecs_task_definition" "this" {
   }
 
   dynamic "volume" {
-    for_each = var.enable_crowdstrike_falcon ? [local.falcon_volume_name] : []
+    for_each = var.enable_crowdstrike_falcon ? [local.falcon_volume_name, local.falcon_private_volume_name] : []
     content {
       name = volume.value
     }
