@@ -6,7 +6,6 @@ on:
       - '../../terraform/services/201-alarm-to-slack/lambda_src/*.py'
       - '../../terraform/services/201-alarm-to-slack/lambda_src/requirements.txt'
       - '.github/workflows/alarm-to-slack-checks.yml'
-      - '.github/workflows/checks-reusable.yml'
   workflow_dispatch:
     inputs:
       env:
