@@ -13,12 +13,16 @@ RUN dnf update -y && \
     dnf install -y python3 python3-pip shadow-utils && \
     dnf clean all
 
+# Non-root user to run app and appease SonarQube
+RUN useradd -m -u 1000 appuser
+
 # Establish working directory
 WORKDIR /app
 
 # Copy and install requirements separately to leverage Docker layer caching
 COPY build_reqs.sh /util/build_reqs.sh
-RUN chmod 755 /util/build_reqs.sh
+RUN chmod 755 /util/build_reqs.sh && \
+    chown -R appuser:appuser /app /reqs 2>/dev/null || mkdir -p /reqs && chown appuser:appuser /reqs
 
 # Specify the command to run your app
 CMD ["/util/build_reqs.sh"]

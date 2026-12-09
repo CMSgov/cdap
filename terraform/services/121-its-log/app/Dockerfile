@@ -48,9 +48,10 @@ COPY --from=builder /app/api/its-log .
 COPY --from=builder /app/ops/containers/itslog/scripts/internal/entrypoint.bash .
 ENV PATH="/usr/local/go/bin:${PATH}"
 
-RUN chmod 755 ./its-log
+RUN chmod 755 ./its-log && \
+    groupadd -g 1000 ren && \
+    adduser -g 1000 -u 1000 ren
 
-RUN groupadd -g 1000 ren && adduser -g 1000 -u 1000 ren
 USER ren
 
 CMD ["/app/entrypoint.bash"]
