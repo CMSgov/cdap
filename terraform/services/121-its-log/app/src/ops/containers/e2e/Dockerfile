@@ -16,7 +16,7 @@ WORKDIR /app
 # Copy and install requirements separately to leverage Docker layer caching
 COPY src/ops/containers/e2e .
 
-RUN pip3 install --require-hashes -r requirements.txt && \
+RUN pip3 install --require-hashes --only-binary :all: -r requirements.txt && \
     groupadd -g 1000 ren && \
     adduser -g 1000 -u 1000 ren
 
