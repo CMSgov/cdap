@@ -58,7 +58,7 @@ func Consolidate(cp metabase.MetaParams) error {
 	// https://duckdb.org/docs/2.0/sql/query_syntax/prepared_statements
 	// The substitution here is safe because we compute this filename.
 	attachDestinationQ := fmt.Sprintf(`ATTACH '%s' AS destination`, destination.FullFilename()) // NOSONAR
-	_, err = inMem.Exec(attachDestinationQ)
+	_, err = inMem.Exec(attachDestinationQ)                                                     // NOSONAR
 	if err != nil {
 		return err
 	}
