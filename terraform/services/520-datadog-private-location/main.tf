@@ -86,30 +86,9 @@ module "ecs_datadog_synthetics" {
   }
 }
 
-data "aws_ram_resource_share" "pace_ca" {
-  resource_owner = "OTHER-ACCOUNTS"
-  name           = "pace-ca-g1"
-}
-
-data "aws_acmpca_certificate_authority" "pace_acmpca_bundle" {
-  arn = data.aws_ram_resource_share.pace_ca.resource_arns[0]
-}
-
 resource "aws_ssm_parameter" "task_security_group_id" {
   name        = "/cdap/${var.env}/datadog/nonsensitive/private_location_task_security_group_id"
   value       = module.ecs_datadog_synthetics.task_security_group_id
   type        = "String"
   description = "Security group ID for the Datadog private location ECS task"
-}
-
-resource "aws_ssm_parameter" "pace_ca_bundle" {
-  name        = "/cdap/${var.env}/datadog/datadog-private-location/nonsensitive/pace-ca-bundle"
-  value       = data.aws_acmpca_certificate_authority.pace_acmpca_bundle.certificate_chain
-  type        = "String"
-  description = "Pace CA Bundle to allow for TLS Datadog Sythentics"
-}
-
-resource "local_file" "ssm_output" {
-  content  = aws_ssm_parameter.pace_ca_bundle.value
-  filename = "/app/pace-ca.pem"
 }
