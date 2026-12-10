@@ -7,7 +7,7 @@ ENV PYTHONUNBUFFERED=1 \
 
 # Install Python 3, Pip, and clean the cache to keep the layer small
 RUN dnf update -y && \
-    dnf install -y python3 python3-pip && \
+    dnf install -y python3 python3-pip shadow-utils && \
     dnf clean all
 
 # Establish working directory
@@ -15,7 +15,12 @@ WORKDIR /app
 
 # Copy and install requirements separately to leverage Docker layer caching
 COPY src/ops/containers/e2e .
-RUN pip3 install --no-cache-dir -r requirements.txt
+
+RUN pip3 install --require-hashes --only-binary :all: -r requirements.txt && \
+    groupadd -g 1000 ren && \
+    adduser -g 1000 -u 1000 ren
+
+USER ren
 
 # Specify the command to run your app
 CMD ["python3", "/app/e2e.py", "--env", "config-container.json"]

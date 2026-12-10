@@ -80,14 +80,17 @@ module "service_caller" {
     { name = "http", containerPort = 8080, protocol = "tcp" }
   ]
 
-  enable_alb_integration = true
-  alb_listener_arn       = module.alb[0].https_listener_arns["default"]
-  alb_security_group_id  = module.alb[0].alb_security_group_id
-  alb_port_name          = "http"
-  alb_priority           = 100
-  alb_path_patterns      = ["/*"]
-  alb_health_check = {
-    path = "/health"
+  alb_configuration = {
+    internal = {
+      listener_arn      = module.alb[0].https_listener_arns["default"]
+      port_name         = "http"
+      priority          = 100
+      path_patterns     = ["/*"]
+      security_group_id = module.alb[0].alb_security_group_id
+      health_check = {
+        path = "/health"
+      }
+    }
   }
 
   container_environment = [
