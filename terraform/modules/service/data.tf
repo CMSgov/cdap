@@ -50,3 +50,8 @@ data "aws_kms_alias" "cdap" {
   count = var.enable_crowdstrike_falcon ? 1 : 0
   name  = "alias/cdap-${var.platform.cdap_env}"
 }
+
+data "aws_ecr_repository" "crowdstrike_falcon" {
+  count = var.enable_crowdstrike_falcon ? 1 : 0
+  name  = "cdap-crowdstrike-falcon"
+}
