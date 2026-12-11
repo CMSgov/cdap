@@ -169,7 +169,7 @@ locals {
     ARM64  = "chmod u+rwx ${local.falcon_mount_path} && mkdir -p ${local.falcon_mount_path}/rootfs/lib && cp /lib/ld-linux-aarch64.so.1 ${local.falcon_mount_path}/rootfs/lib/ && cp -r /bin /etc /lib64 /usr /entrypoint-ecs.sh ${local.falcon_mount_path}/rootfs && chmod -R a=rX ${local.falcon_mount_path} && chmod -R a=rwX ${local.falcon_private_init_path}"
     X86_64 = "chmod u+rwx ${local.falcon_mount_path} && mkdir -p ${local.falcon_mount_path}/rootfs && cp -r /bin /etc /lib64 /usr /entrypoint-ecs.sh ${local.falcon_mount_path}/rootfs && chmod -R a=rX ${local.falcon_mount_path} && chmod -R a=rwX ${local.falcon_private_init_path}"
   }
-  falcon_repo = "${var.platform.account_id}.dkr.ecr.${var.platform.primary_region.name}.amazonaws.com/cdap-crowdstrike-falcon"
+  falcon_repo = var.enable_crowdstrike_falcon ? data.aws_ecr_repository.crowdstrike_falcon[0].repository_url : ""
   falcon_image = (var.crowdstrike_falcon_image_digest != null
     ? "${local.falcon_repo}@${var.crowdstrike_falcon_image_digest}"
     : "${local.falcon_repo}:${var.crowdstrike_falcon_image_tag}"
