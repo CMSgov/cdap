@@ -522,9 +522,9 @@ variable "enable_crowdstrike_falcon" {
 }
 
 variable "crowdstrike_falcon_image_tag" {
-  description = "Tag of the Falcon container sensor image in the account's cdap-crowdstrike-falcon ECR repo, mirrored from CMS Artifactory (crowdstrike-remote/falcon-container/release). CMS requires N-2."
+  description = "Tag of the Falcon container sensor image in the account's cdap-crowdstrike-falcon ECR repo, mirrored from CMS Artifactory (crowdstrike-remote/falcon-container/release). Use the tag CMS currently recommends on the onboarding ticket."
   type        = string
-  default     = "7.40.0-7903"
+  default     = "8.12.0-8207"
 }
 
 variable "crowdstrike_falcon_image_digest" {
