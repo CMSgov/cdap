@@ -26,6 +26,11 @@ locals {
   )
 }
 
+data "aws_vpc" "external" {
+  for_each   = (var.create_nlb && var.nlb_mode == "front_alb") ? toset(var.privatelink_eni_cidrs) : toset([])
+  cidr_block = each.value
+}
+
 # -------------------------------------------------------
 # Application Load Balancer
 # -------------------------------------------------------
