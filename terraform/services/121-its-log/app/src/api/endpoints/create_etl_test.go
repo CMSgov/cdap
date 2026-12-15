@@ -64,6 +64,7 @@ func TestCreateEtl(t *testing.T) {
 			"day":                     now.Day(),
 			"consolidation_timeframe": "daily",
 			"language":                "sql",
+			"destination":             "summary",
 			"name":                    tt.name,
 			"b64":                     encoded,
 		}

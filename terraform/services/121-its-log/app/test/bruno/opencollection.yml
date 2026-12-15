@@ -44,6 +44,9 @@ request:
 
         var date = new Date();
         bru.setVar("YMD", date.yyyymmdd());
+        bru.setVar("year", date.getFullYear());
+        bru.setVar("month", date.getMonth() + 1);
+        bru.setVar("day", date.getDate());
 
 docs:
   content: |+

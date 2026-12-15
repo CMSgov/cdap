@@ -16,7 +16,9 @@ http:
         "consolidation_timeframe": "daily",
         "name": "starlark-sentinel",
         "destination": "summary",
-        "ymd": "{{YMD}}",
+        "year": {{year}},
+        "month": {{month}},
+        "day": {{day}},
         "params": [
           { 
             "name": "importantnumber",
