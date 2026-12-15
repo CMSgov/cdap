@@ -1,4 +1,4 @@
-FROM datadog/synthetics-private-location-worker:latest
+FROM --platform=linux/amd64 datadog/synthetics-private-location-worker:1.68.0
 
 WORKDIR /app
 
@@ -6,9 +6,11 @@ FROM python:3.13-slim
 
 RUN pip install --no-cache-dir boto3
 
-COPY entrypoint.sh /app/entrypoint.py
-RUN chmod +x /entrypoint.py
-ENTRYPOINT ["/entrypoint.py"]
+RUN mkdir -p /etc/datadog/certs
+
+COPY entrypoint.py /app/entrypoint.py
+RUN chmod +x /app/entrypoint.py
+ENTRYPOINT ["python", "/app/entrypoint.py"]
 
 RUN apt-get update && apt-get install -y --no-install-recommends curl \
     && rm -rf /var/lib/apt/lists/*

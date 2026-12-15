@@ -29,7 +29,7 @@ ca_response = pca_client.get_certificate_authority_certificate(
 ca_cert = ca_response['Certificate']
 cert_chain = ca_response.get('CertificateChain')
 
-# Write cert to datadog certificate dorectory
+# Write cert to datadog certificate directory
 ca_bundle = f"{ca_cert}\n{cert_chain}\n" if cert_chain else f"{ca_cert}\n"
 datadog_path = "/etc/datadog/certs/pace-ca.pem"
 with open(datadog_path, 'w', encoding='utf-8') as f:
