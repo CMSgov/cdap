@@ -5,7 +5,7 @@ services:
   e2e:
     image: itslog-e2e
     user: "1000:1000"
-    command: python3 /app/e2e.py --env config-container.json
+    command: python3.12 /app/e2e.py --env config-container.json
     volumes:
       - ./e2e/config-container.json:/app/config-container.json
     depends_on:
