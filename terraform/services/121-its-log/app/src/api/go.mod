@@ -4,6 +4,7 @@ go 1.27.4
 
 require (
 	github.com/duckdb/duckdb-go/v2 v2.10505.0
+	github.com/elliotchance/orderedmap/v3 v3.3.0
 	github.com/gin-contrib/cors v1.7.9
 	github.com/gin-contrib/pprof v1.5.6
 	github.com/gin-contrib/zap v1.1.9
