@@ -1,7 +1,7 @@
 info:
   name: etl run starlark csv sentinel
   type: http
-  seq: 81
+  seq: 23
 
 http:
   method: POST
@@ -17,9 +17,15 @@ http:
         "name": "starlark-csv-sentinel",
         "year": {{year}},
         "month": {{month}},
-        "day": {{day}},
+        "day": {{day}}
       }
   auth: inherit
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
 
 settings:
   encodeUrl: true

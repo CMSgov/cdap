@@ -25,7 +25,7 @@ request:
     - name: api-key-logging
       value: "1234567890123456123456789012345612345678901234561234567890123456"
     - name: api-key-admin
-      value: abcdefghabcdefghabcdefghabcdefghabcdefghabcdefghabcdefghabcdefgh
+      value: "abcdefghabcdefghabcdefghabcdefghabcdefghabcdefghabcdefghabcdefgh"
   scripts:
     - type: before-request
       code: |-

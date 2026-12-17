@@ -1,7 +1,7 @@
 info:
   name: etl create starlark csv sentinel
   type: http
-  seq: 80
+  seq: 12
 
 http:
   method: POST
@@ -41,6 +41,10 @@ runtime:
             ]`
         encoded = btoa(sql.trim())
         bru.setVar("B64", encoded);
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
 
 settings:
   encodeUrl: true

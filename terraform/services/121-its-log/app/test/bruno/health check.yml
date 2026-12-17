@@ -14,6 +14,10 @@ runtime:
       value: localhost
     - name: port
       value: "8888"
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
 
 settings:
   encodeUrl: true

@@ -1,7 +1,7 @@
 info:
   name: consolidate
   type: http
-  seq: 3
+  seq: 5
 
 http:
   method: POST
@@ -13,12 +13,24 @@ http:
     type: json
     data: |-
       {
-        "consolidation_timeframe": "daily",
+        "consolidation_timeframe": "yearly",
         "year": {{year}},
         "month": {{month}},
         "day": {{day}}
       }
   auth: inherit
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+    - expression: res.body.status
+      operator: eq
+      value: "ok"
+    - expression: res.body.message
+      operator: eq
+      value: "archive created"
 
 settings:
   encodeUrl: true

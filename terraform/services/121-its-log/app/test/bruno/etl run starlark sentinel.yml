@@ -1,7 +1,7 @@
 info:
   name: etl run starlark sentinel
   type: http
-  seq: 9
+  seq: 21
 
 http:
   method: POST
@@ -28,6 +28,12 @@ http:
         ]
       }
   auth: inherit
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
 
 settings:
   encodeUrl: true
