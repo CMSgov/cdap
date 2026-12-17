@@ -31,6 +31,10 @@ data "aws_iam_policy_document" "github_actions_storage" {
       "elasticfilesystem:DeleteMountTarget",
       "elasticfilesystem:ModifyMountTargetSecurityGroups",
 
+      # Access point lifecycle (aws_efs_access_point)
+      "elasticfilesystem:CreateAccessPoint",
+      "elasticfilesystem:DeleteAccessPoint",
+
       # Read / describe — used by data sources and Terraform refresh
       # (data.aws_efs_file_system, data.aws_efs_access_points)
       "elasticfilesystem:Describe*",

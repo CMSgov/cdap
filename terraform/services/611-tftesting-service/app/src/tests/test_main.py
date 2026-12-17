@@ -11,7 +11,7 @@ os.environ.setdefault("DD_SERVICE", "apm-test")
 os.environ.setdefault("DD_ENV",     "test")
 os.environ.setdefault("DD_VERSION", "0.0.1")
 
-from main import emit_metric, run_trace_example, call_downstream, HealthHandler, DD_SERVICE, DD_ENV, DD_VERSION
+from main import emit_metric, run_trace_example, call_downstream, efs_write_test, check_efs, HealthHandler, DD_SERVICE, DD_ENV, DD_VERSION
 
 
 # -------------------------------------------------------
@@ -394,3 +394,141 @@ def test_log_message_suppressed():
     # Should not raise and should return None
     result = handler.log_message("%s", "test")
     assert result is None
+
+# -------------------------------------------------------
+# efs_write_test tests
+# -------------------------------------------------------
+
+@patch("main.EFS_MOUNT_PATH", "")
+def test_efs_write_test_raises_when_not_configured():
+    """efs_write_test should refuse to run without a mount path."""
+    with pytest.raises(RuntimeError):
+        efs_write_test()
+
+
+def test_efs_write_test_round_trips_and_cleans_up(tmp_path):
+    """efs_write_test should write, read back, remove the file, and report ok."""
+    with patch("main.EFS_MOUNT_PATH", str(tmp_path)):
+        result = efs_write_test()
+
+    assert result["status"] == "ok"
+    assert result["mount_path"] == str(tmp_path)
+    assert result["bytes"] > 0
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_efs_write_test_raises_when_mount_missing(tmp_path):
+    """efs_write_test should surface filesystem errors instead of hiding them."""
+    with patch("main.EFS_MOUNT_PATH", str(tmp_path / "missing")):
+        with pytest.raises(OSError):
+            efs_write_test()
+
+# -------------------------------------------------------
+# check_efs tests
+# -------------------------------------------------------
+
+@patch("main.EFS_MOUNT_PATH", "")
+@patch("main.tracer")
+def test_check_efs_skips_when_not_configured(mock_tracer):
+    """check_efs should do nothing when EFS_MOUNT_PATH is empty."""
+    check_efs()
+    mock_tracer.trace.assert_not_called()
+
+
+@patch("datadog.statsd.gauge")
+@patch("main.tracer")
+def test_check_efs_success_metric(mock_tracer, mock_gauge, tmp_path):
+    """check_efs should emit a success metric when the write test passes."""
+    mock_span = MagicMock()
+    mock_tracer.trace.return_value.__enter__ = MagicMock(return_value=mock_span)
+    mock_tracer.trace.return_value.__exit__ = MagicMock(return_value=False)
+
+    with patch("main.EFS_MOUNT_PATH", str(tmp_path)):
+        check_efs()
+
+    mock_gauge.assert_called_once_with(
+        "cdap.efs_test.write",
+        1.0,
+        tags=[
+            f"env:{DD_ENV}",
+            f"service:{DD_SERVICE}",
+            "status:success",
+        ],
+    )
+
+
+@patch("datadog.statsd.gauge")
+@patch("main.tracer")
+def test_check_efs_failure_metric(mock_tracer, mock_gauge, tmp_path):
+    """check_efs should emit a failure metric and tag the span when the write test fails."""
+    mock_span = MagicMock()
+    mock_tracer.trace.return_value.__enter__ = MagicMock(return_value=mock_span)
+    mock_tracer.trace.return_value.__exit__ = MagicMock(return_value=False)
+
+    with patch("main.EFS_MOUNT_PATH", str(tmp_path / "missing")):
+        check_efs()
+
+    mock_gauge.assert_called_once_with(
+        "cdap.efs_test.write",
+        0.0,
+        tags=[
+            f"env:{DD_ENV}",
+            f"service:{DD_SERVICE}",
+            "status:failure",
+        ],
+    )
+    mock_span.set_tag.assert_any_call("error", True)
+
+# -------------------------------------------------------
+# HealthHandler /efs-test tests
+# -------------------------------------------------------
+
+@patch("main.EFS_MOUNT_PATH", "")
+def test_efs_test_endpoint_no_mount_path():
+    """Should return 503 when EFS_MOUNT_PATH is not configured."""
+    handler = HealthHandler.__new__(HealthHandler)
+    handler.path = "/efs-test"
+    handler.send_response = MagicMock()
+    handler.send_header   = MagicMock()
+    handler.end_headers   = MagicMock()
+    handler.wfile         = MagicMock()
+
+    handler.do_GET()
+
+    handler.send_response.assert_called_once_with(503)
+    handler.wfile.write.assert_called_once_with(b'{"error": "EFS_MOUNT_PATH not configured"}')
+
+
+def test_efs_test_endpoint_success(tmp_path):
+    """Should return 200 and JSON body when the write test passes."""
+    handler = HealthHandler.__new__(HealthHandler)
+    handler.path = "/efs-test"
+    handler.send_response = MagicMock()
+    handler.send_header   = MagicMock()
+    handler.end_headers   = MagicMock()
+    handler.wfile         = MagicMock()
+
+    with patch("main.EFS_MOUNT_PATH", str(tmp_path)):
+        handler.do_GET()
+
+    handler.send_response.assert_called_once_with(200)
+    written = handler.wfile.write.call_args[0][0]
+    assert b'"status": "ok"' in written
+    assert str(tmp_path).encode() in written
+
+
+def test_efs_test_endpoint_failure(tmp_path):
+    """Should return 500 and error JSON when the write test fails."""
+    handler = HealthHandler.__new__(HealthHandler)
+    handler.path = "/efs-test"
+    handler.send_response = MagicMock()
+    handler.send_header   = MagicMock()
+    handler.end_headers   = MagicMock()
+    handler.wfile         = MagicMock()
+
+    with patch("main.EFS_MOUNT_PATH", str(tmp_path / "missing")):
+        handler.do_GET()
+
+    handler.send_response.assert_called_once_with(500)
+    written = handler.wfile.write.call_args[0][0]
+    assert b'"status": "error"' in written

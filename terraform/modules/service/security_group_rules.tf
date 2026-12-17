@@ -8,6 +8,42 @@ resource "aws_vpc_security_group_egress_rule" "https" {
   description       = "Allow HTTPS outbound (ECR, CloudWatch, SSM)"
 }
 
+# EFS
+# One pair of rules per security group listed on an EFS volume, keyed
+# "<volume name>-<index>" so the keys are known at plan time.
+locals {
+  efs_security_group_rules = length(var.security_groups) == 0 ? merge([
+    for name, efs in local.efs_volumes : {
+      for i, sg in efs.security_group_ids : "${name}-${i}" => {
+        volume            = name
+        security_group_id = sg
+      }
+    } if length(efs.security_group_ids) > 0
+  ]...) : {}
+}
+
+resource "aws_vpc_security_group_egress_rule" "task_to_efs" {
+  for_each = local.efs_security_group_rules
+
+  security_group_id            = aws_security_group.task[0].id
+  referenced_security_group_id = each.value.security_group_id
+  from_port                    = 2049
+  to_port                      = 2049
+  ip_protocol                  = "tcp"
+  description                  = "Allow NFS egress to EFS mount targets for volume ${each.value.volume}"
+}
+
+resource "aws_vpc_security_group_ingress_rule" "efs_from_task" {
+  for_each = local.efs_security_group_rules
+
+  security_group_id            = each.value.security_group_id
+  referenced_security_group_id = aws_security_group.task[0].id
+  from_port                    = 2049
+  to_port                      = 2049
+  ip_protocol                  = "tcp"
+  description                  = "Allow NFS ingress from ${local.service_name_full} for volume ${each.value.volume}"
+}
+
 # ALB
 resource "aws_vpc_security_group_ingress_rule" "alb_to_task" {
   for_each = length(var.security_groups) == 0 ? local.effective_alb_configuration : {}
