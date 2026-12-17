@@ -114,7 +114,7 @@ func (M *Metabase) GetDB() *sql.DB {
 	return M.db
 }
 
-func (M *Metabase) MakeDestinationFilename(extension string, suffix string) string {
+func (M *Metabase) MakeDestinationFilename(export bool, extension string, suffix string) string {
 	segments := []string{}
 
 	segments = append(segments, M.config.GetApp().AppId)
@@ -150,11 +150,16 @@ func (M *Metabase) MakeDestinationFilename(extension string, suffix string) stri
 
 	filename := strings.Join(segments, "_") + "." + extension
 
-	return path.Join(M.path, filename)
+	p := M.path
+	if export {
+		p = viper.GetString(constants.VIPER_EXPORT_PATH)
+	}
+
+	return path.Join(p, filename)
 }
 
 func (M *Metabase) FullFilename() string {
-	return M.MakeDestinationFilename(DUCKDB_EXTENSION, "")
+	return M.MakeDestinationFilename(false, DUCKDB_EXTENSION, "")
 }
 
 func (M *Metabase) CheckExists() bool {

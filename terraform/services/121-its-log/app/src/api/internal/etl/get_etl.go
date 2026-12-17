@@ -88,7 +88,7 @@ func insertEtlSummaryRows(m *metabase.Metabase, output []types.M, etlb RunEtlBod
 
 func writeEtlCsvRows(m *metabase.Metabase, output []types.M, etlb RunEtlBody) (int, error) {
 	// TODO could probably use more validation
-	csvFullPath := m.MakeDestinationFilename("csv", etlb.Name)
+	csvFullPath := m.MakeDestinationFilename(true, "csv", etlb.Name)
 
 	file, err := os.Create(csvFullPath)
 	if err != nil {
