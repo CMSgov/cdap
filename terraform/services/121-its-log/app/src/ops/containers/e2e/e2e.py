@@ -1,15 +1,16 @@
-import click
-from pathlib import Path
 from datetime import datetime
+
+import click
 from tests import (
     Params,
-    test_create_etl,
-    test_run_etl,
-    test_pocketchange,
-    wait_for_healthcheck,
-    test_sequential_event_logging,
     test_consolidate,
+    test_create_etl,
+    test_csv_export,
     test_numerical_events,
+    test_pocketchange,
+    test_run_etl,
+    test_sequential_event_logging,
+    wait_for_healthcheck,
 )
 
 # Waits until the its-log healthcheck returns a good value.
@@ -100,6 +101,13 @@ def main(env):
     test_pocketchange(params, {
         "consolidation_timeframe": "daily",
         "destination": "summary",
+        "year": now.year,
+        "month": now.month,
+        "day": now.day,
+    })
+
+    test_csv_export(params, {
+        "consolidation_timeframe": "daily",
         "year": now.year,
         "month": now.month,
         "day": now.day,
