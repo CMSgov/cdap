@@ -62,7 +62,7 @@ func insertEtlSummaryRows(m *metabase.Metabase, output []types.M, etlb RunEtlBod
 		}
 		tags, ok := summary.Get("tags")
 		if !ok {
-			return -1, fmt.Errorf("missing tags")
+			tags = nil
 		}
 		data, ok := summary.Get("data")
 		if !ok {
