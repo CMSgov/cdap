@@ -43,6 +43,12 @@ e2e: container-api container-e2e
 	up \
 	--abort-on-container-exit
 
+bruno: container-api
+	$(CONTAINER_CMD) compose \
+	-f src/ops/containers/docker-compose-bruno.yaml \
+	up \
+	--abort-on-container-exit
+
 k6: container-api container-k6
 	$(CONTAINER_CMD) compose \
 	-f src/ops/containers/docker-compose-k6.yaml \
@@ -72,3 +78,6 @@ debug: prep-local
 	ITSLOG_ARCHIVE_PATH="~/.its-log/archive" \
 	ITSLOG_EXPORT_PATH="~/.its-log/export" \
 	dlv debug -- serve
+
+bruno-local:
+	bru run --sandbox='developer' --delay 1200 test/bruno
