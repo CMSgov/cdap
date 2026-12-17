@@ -94,6 +94,16 @@ resource "aws_vpc_security_group_ingress_rule" "nlb_from_vpc" {
   description       = "Allow HTTPS from PrivateLink endpoint ENIs in this VPC"
 }
 
+resource "aws_vpc_security_group_ingress_rule" "nlb_from_external_vpc" {
+  for_each          = (var.create_nlb && var.nlb_mode == "front_alb") ? data.aws_vpc.external : {}
+  security_group_id = aws_security_group.nlb[0].id
+  from_port         = var.privatelink_target_port
+  to_port           = var.privatelink_target_port
+  ip_protocol       = "tcp"
+  cidr_ipv4         = each.value.cidr_block
+  description       = "Allow HTTPS from PrivateLink endpoint ENIs in ${each.value.tags["Name"]}"
+}
+
 # Enable NLB to reach the ALB (front_alb mode only)
 resource "aws_vpc_security_group_ingress_rule" "https_from_nlb" {
   count = (
