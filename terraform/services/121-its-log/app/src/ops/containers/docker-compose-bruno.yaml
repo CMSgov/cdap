@@ -1,0 +1,12 @@
+include:
+  - path: ./docker-compose.yaml
+services:
+  
+  bruno:
+    image: usebruno/cli:latest
+    command: run --sandbox='developer' --delay 1200 --env-var='host=proxy'
+    volumes:
+      - ../../../test/bruno:/bruno
+    depends_on:
+      itslog:
+        condition: service_healthy
