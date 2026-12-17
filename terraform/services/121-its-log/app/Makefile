@@ -74,9 +74,9 @@ debug: prep-local
 	ITSLOG_ZAPMODE="debug" \
 	ITSLOG_HASH_SEED="42" \
 	ITSLOG_PROXIES_TRUSTED="TBD" \
-	ITSLOG_STORAGE_PATH="~/.its-log/data" \
-	ITSLOG_ARCHIVE_PATH="~/.its-log/archive" \
-	ITSLOG_EXPORT_PATH="~/.its-log/export" \
+	ITSLOG_STORAGE_PATH="${HOME}/.its-log/data" \
+	ITSLOG_ARCHIVE_PATH="${HOME}/.its-log/archive" \
+	ITSLOG_EXPORT_PATH="${HOME}/.its-log/export" \
 	dlv debug -- serve
 
 bruno-local:
