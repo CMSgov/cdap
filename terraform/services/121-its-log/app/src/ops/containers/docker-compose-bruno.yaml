@@ -6,7 +6,7 @@ services:
     image: usebruno/cli:latest
     command: run --sandbox='developer' --delay 1200 --env-var='host=proxy'
     volumes:
-      - ../../../test/bruno:/bruno
+      - ../../../test/bruno:/bruno:ro
     depends_on:
       itslog:
         condition: service_healthy
