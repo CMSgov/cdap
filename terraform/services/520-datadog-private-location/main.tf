@@ -174,7 +174,7 @@ module "ecs_datadog_synthetics_ca" {
 }
 
 resource "aws_ssm_parameter" "task_security_group_id_ca" {
-  name        = "/cdap/${var.env}/datadog/nonsensitive/private_location_task_security_group_id"
+  name        = "/cdap/${var.env}/datadog/nonsensitive/private_location_task_security_group_id_ca"
   value       = module.ecs_datadog_synthetics_ca.task_security_group_id
   type        = "String"
   description = "Security group ID for the Datadog private location ECS task"
