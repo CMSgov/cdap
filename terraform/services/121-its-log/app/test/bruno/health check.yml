@@ -9,11 +9,24 @@ http:
   auth: inherit
 
 runtime:
-  variables:
-    - name: host
-      value: localhost
-    - name: port
-      value: "8888"
+  scripts:
+    - type: before-request
+      code: |-
+        const axios = require('axios');
+        const url = bru.interpolate(req.getUrl());
+        var response = {status: 9000}
+        while (response.status != 200) {
+          try {
+            var response = await axios.get(url, {});
+          } catch (error) {
+            if (error.code ==='ECONNREFUSED') {
+              console.log('server is offline');
+              await bru.sleep(1000);
+            } else {
+              throw error;
+            }
+          }
+        }
   assertions:
     - expression: res.status
       operator: eq
