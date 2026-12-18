@@ -1,6 +1,5 @@
 services:
   app:
-    platform: linux/amd64
     build:
       context: .
       dockerfile: Dockerfile
@@ -17,3 +16,4 @@ services:
       timeout: 5s
       retries: 3
       start_period: 60s
+      

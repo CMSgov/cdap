@@ -1,4 +1,4 @@
-FROM datadog/synthetics-private-location-worker:1.68.0
+FROM --platform=linux/amd64 datadog/synthetics-private-location-worker:1.68.0
 
 WORKDIR /app
 
@@ -27,3 +27,4 @@ EXPOSE 8080
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 \
     CMD ["wget", "-O", "/dev/null", "-q", "http://localhost:8080/liveness"]
+    
