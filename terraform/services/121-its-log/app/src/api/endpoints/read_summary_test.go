@@ -36,7 +36,7 @@ var srts = []struct {
 		"admin",
 		"/v1/summary/read",
 		http.StatusOK,
-		types.M{
+		map[string]any{
 			"consolidation_timeframe": "daily",
 			"operation":               "just.%",
 			"tags":                    []string{"a"},
@@ -51,7 +51,7 @@ var srts = []struct {
 		"admin",
 		"/v1/summary/read",
 		http.StatusOK,
-		types.M{
+		map[string]any{
 			"consolidation_timeframe": "daily",
 			"operation":               "map.42",
 			"tags":                    []string{"a"},
@@ -59,7 +59,7 @@ var srts = []struct {
 			"month":                   now.Month(),
 			"day":                     now.Day(),
 		},
-		types.M{
+		map[string]any{
 			"count": float64(42),
 		},
 	},
@@ -70,7 +70,7 @@ var srts = []struct {
 		// expected value will not happen. We check to see that
 		// it is specified as `nil`.
 		http.StatusBadRequest,
-		types.M{
+		map[string]any{
 			"consolidation_timeframe": "daily",
 			"operation":               "map.42",
 			"tags":                    "bad-tags",
@@ -84,7 +84,7 @@ var srts = []struct {
 		"admin",
 		"/v1/summary/read",
 		http.StatusOK,
-		types.M{
+		map[string]any{
 			"consolidation_timeframe": "daily",
 			"operation":               "map.42",
 			"tags":                    []string{"a"},
@@ -100,7 +100,7 @@ var srts = []struct {
 		"admin",
 		"/v1/summary/read",
 		http.StatusOK,
-		types.M{
+		map[string]any{
 			"consolidation_timeframe": "daily",
 			"language":                "sql",
 			"operation":               "empty.object",
@@ -109,7 +109,7 @@ var srts = []struct {
 			"month":                   now.Month(),
 			"day":                     now.Day(),
 		},
-		types.M{},
+		map[string]any{},
 	},
 }
 

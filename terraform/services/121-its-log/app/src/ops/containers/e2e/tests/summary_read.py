@@ -1,5 +1,7 @@
-import requests
 import sys
+
+import requests
+
 from .dates import yyyymmdd
 
 

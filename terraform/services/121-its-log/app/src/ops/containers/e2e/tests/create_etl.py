@@ -1,15 +1,13 @@
 import base64
 import sys
-from datetime import datetime
 from pathlib import Path
 
 import requests
 
-from .dates import yyyymmdd
-
 
 def get_contents(filename):
-    contents = open(filename, "r").read()
+    with open(filename, "r") as f:
+        contents = f.read()
     encoded = base64.b64encode(contents.encode("utf-8")).decode("ascii")
     if len(encoded) % 4 != 0:
         the_length = len(encoded)
@@ -19,7 +17,6 @@ def get_contents(filename):
 
 
 def create_etl(params, filename, body):
-    now = datetime.now()
     encoded = get_contents(filename)
     language = "INVALID_DEFAULT"
     if ".sql" in filename:

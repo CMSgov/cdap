@@ -470,6 +470,8 @@ def summarize():
 
         if event.get('data') == None:
             continue
+        elif type(event.get('data')) != 'dict':
+            continue
         else:
             v = event.get('data')
 

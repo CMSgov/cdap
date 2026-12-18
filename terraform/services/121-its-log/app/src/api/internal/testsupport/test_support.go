@@ -70,11 +70,14 @@ func SetupTestEnv(t *testing.T, location TestStorageLocation) {
 		tmpDir := t.TempDir()
 		os.Setenv("ITSLOG_STORAGE_PATH", path.Join(tmpDir, "data"))
 		os.Setenv("ITSLOG_ARCHIVE_PATH", path.Join(tmpDir, "archive"))
+		os.Setenv("ITSLOG_EXPORT_PATH", path.Join(tmpDir, "export"))
 	case TestStorageHomeDirectory:
 		storagePath := path.Join(os.Getenv("HOME"), ".its-log", "unit-test", "data")
 		archivePath := path.Join(os.Getenv("HOME"), ".its-log", "unit-test", "archive")
+		exportPath := path.Join(os.Getenv("HOME"), ".its-log", "unit-test", "export")
 		os.Setenv("ITSLOG_STORAGE_PATH", storagePath)
 		os.Setenv("ITSLOG_ARCHIVE_PATH", archivePath)
+		os.Setenv("ITSLOG_EXPORT_PATH", exportPath)
 	default:
 		panic("invalid test storage location")
 	}
@@ -88,9 +91,13 @@ func SetupTestEnv(t *testing.T, location TestStorageLocation) {
 	if err != nil {
 		t.Error("could not create storage directory for testing")
 	}
-	err = os.MkdirAll(viper.GetString(constants.VIPER_STORAGE_PATH), 0755)
+	err = os.MkdirAll(viper.GetString(constants.VIPER_ARCHIVE_PATH), 0755)
 	if err != nil {
 		t.Error("could not create archive directory for testing")
+	}
+	err = os.MkdirAll(viper.GetString(constants.VIPER_EXPORT_PATH), 0755)
+	if err != nil {
+		t.Error("could not create export directory for testing")
 	}
 
 	// https://github.com/go-delve/delve/issues/4092
