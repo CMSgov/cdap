@@ -106,8 +106,17 @@ def main(env):
         "day": now.day,
     })
 
-    test_csv_export(params, {
+    test_csv_export(params, 'sql/csv-sentinel.sql', {
         "consolidation_timeframe": "daily",
+        "destination": "csv",
+        "year": now.year,
+        "month": now.month,
+        "day": now.day,
+    })
+
+    test_csv_export(params, 'starlark/csv-sentinel.star', {
+        "consolidation_timeframe": "daily",
+        "destination": "csv",
         "year": now.year,
         "month": now.month,
         "day": now.day,
