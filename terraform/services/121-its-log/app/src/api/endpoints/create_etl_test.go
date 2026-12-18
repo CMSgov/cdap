@@ -58,7 +58,7 @@ func TestCreateEtl(t *testing.T) {
 	for ndx, tt := range cett {
 		t.Logf("%d | %s", ndx, tt.name)
 		encoded := base64.StdEncoding.EncodeToString([]byte(tt.sql))
-		body := types.M{
+		body := map[string]any{
 			"year":                    now.Year(),
 			"month":                   now.Month(),
 			"day":                     now.Day(),

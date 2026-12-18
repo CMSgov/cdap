@@ -124,7 +124,7 @@ func writeEtlCsvRows(m *metabase.Metabase, output []types.M, etlb RunEtlBody) (i
 
 			err := writer.Write(csvRow)
 			if err != nil {
-				return -1, fmt.Errorf("could not write row: %s", row)
+				return -1, fmt.Errorf("could not write row: %v", row)
 			}
 		}
 	}

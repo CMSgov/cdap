@@ -10,7 +10,6 @@ import (
 
 	"github.com/CMSgov/cdap/terraform/services/121-its-log/app/src/api/internal/constants"
 	"github.com/CMSgov/cdap/terraform/services/121-its-log/app/src/api/internal/testsupport"
-	"github.com/CMSgov/cdap/terraform/services/121-its-log/app/src/api/internal/types"
 	"github.com/spf13/viper"
 	testify "github.com/stretchr/testify/assert"
 	"go.uber.org/goleak"
@@ -27,7 +26,7 @@ func TestCreateLog(t *testing.T) {
 
 	t.Log("goroutines at start:", runtime.NumGoroutine())
 
-	b, w := testsupport.TestPost(t, engine, "log", "/v1/log/create", types.M{"tags": []string{"uno"}}, http.StatusOK)
+	b, w := testsupport.TestPost(t, engine, "log", "/v1/log/create", map[string]any{"tags": []string{"uno"}}, http.StatusOK)
 	t.Log(string(b))
 	testify.Equal(t, 200, w.Code)
 	// Need to wait for the buffer to flush
@@ -42,7 +41,7 @@ func TestCreateManyLogs(t *testing.T) {
 	engine, cancels := testsupport.SetupTestRouter(t, SetupRouter)
 	t.Log("goroutines at start:", runtime.NumGoroutine())
 	for range 20 {
-		_, w := testsupport.TestPost(t, engine, "log", "/v1/log/create", types.M{"tags": []string{"many"}}, http.StatusOK)
+		_, w := testsupport.TestPost(t, engine, "log", "/v1/log/create", map[string]any{"tags": []string{"many"}}, http.StatusOK)
 		testify.Equal(t, 200, w.Code)
 	}
 	// Need to wait for the buffer to flush
@@ -68,7 +67,7 @@ func TestCreateWithClusters(t *testing.T) {
 	firstCluster := uuid.New().String()
 	secondCluster := uuid.New().String()
 	for range 5 {
-		body := types.M{
+		body := map[string]any{
 			"tags":    []string{"clustered"},
 			"cluster": firstCluster,
 		}
@@ -76,10 +75,10 @@ func TestCreateWithClusters(t *testing.T) {
 		testify.Equal(t, 200, w.Code)
 	}
 	for i := range 5 {
-		body := types.M{
+		body := map[string]any{
 			"tags":    []string{"data'd"},
 			"cluster": secondCluster,
-			"data":    types.M{"number": i},
+			"data":    map[string]any{"number": i},
 		}
 		_, w := testsupport.TestPost(t, engine, "log", "/v1/log/create", body, http.StatusOK)
 		testify.Equal(t, 200, w.Code)
