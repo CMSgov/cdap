@@ -1,0 +1,19 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    working_dir: /app
+    volumes:
+      - ./coverage:/app/coverage
+    ports:
+      - "8080:8080"
+    environment:
+      - DATADOG_ENABLE_DEFAULT_BLOCKED_IP_RANGES=true
+    healthcheck:
+      test: ["CMD", "wget", "-O", "/dev/null", "-q", "http://localhost:8080/liveness"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+      
