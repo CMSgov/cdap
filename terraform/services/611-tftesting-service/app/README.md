@@ -8,11 +8,6 @@ The service can come up "healthy".
 ## For multi service use 
 An upstream service can connect a downstream service.
 
-## For EFS use 
-The service can write to, read from, and delete a file on a mounted EFS volume. 
-Set `EFS_MOUNT_PATH` to the container mount path. `GET /efs-test` runs the check on demand and the main loop reports it as the `cdap.efs_test.write` metric. 
-When `EFS_MOUNT_PATH` is unset the check is skipped and the endpoint returns 503. 
-
 ## Synthetic/e2e test validation 
 A data object is returned.
 The service can come up "healthy" behind a load balancer. 

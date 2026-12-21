@@ -17,7 +17,6 @@ DD_ENV     = os.environ.get("DD_ENV", "test")
 DD_VERSION = os.environ.get("DD_VERSION", "unknown")
 
 DOWNSTREAM_URL = os.environ.get("DOWNSTREAM_URL", "")
-EFS_MOUNT_PATH = os.environ.get("EFS_MOUNT_PATH", "")
 EMIT_INTERVAL  = int(os.environ.get("EMIT_INTERVAL_SECONDS", 30))
 CONTENT_TYPE_JSON = "application/json"
 
@@ -92,19 +91,6 @@ class HealthHandler(BaseHTTPRequestHandler):
                     span.set_tag("error.message", str(e))
                     result = {"status": "error", "error": str(e)}
                     self._respond(502, json.dumps(result).encode(), CONTENT_TYPE_JSON)
-
-        elif self.path == "/efs-test":
-            if not EFS_MOUNT_PATH:
-                body = b'{"error": "EFS_MOUNT_PATH not configured"}'
-                self._respond(503, body, CONTENT_TYPE_JSON)
-                return
-
-            try:
-                result = efs_write_test()
-                self._respond(200, json.dumps(result).encode(), CONTENT_TYPE_JSON)
-            except Exception as e:
-                result = {"status": "error", "error": str(e)}
-                self._respond(500, json.dumps(result).encode(), CONTENT_TYPE_JSON)
         else:
             self.send_response(404)
             self.send_header("Content-Length", "0")
@@ -124,74 +110,6 @@ def emit_metric(metric_name: str, value: float, tags: list[str] = None):
     tags = tags or []
     statsd.gauge(metric_name, value, tags=tags)
     logger.info(f"Emitted metric: {metric_name}={value} tags={tags}")
-
-
-def efs_write_test() -> dict:
-    """Write a file to the EFS mount, read it back, then remove it.
-
-    Proves the task can reach the mount target, that IAM and the access point
-    allow writes, and that the data round trips. The file is removed so repeated
-    checks do not fill the file system.
-    """
-    if not EFS_MOUNT_PATH:
-        raise RuntimeError("EFS_MOUNT_PATH not configured")
-
-    filename = f"{socket.gethostname()}-{int(time.time())}.txt"
-    file_path = os.path.join(EFS_MOUNT_PATH, filename)
-    content = f"{DD_SERVICE} {DD_ENV} {DD_VERSION} {time.time()}"
-
-    with open(file_path, "w") as f:
-        f.write(content)
-
-    with open(file_path) as f:
-        read_back = f.read()
-
-    os.remove(file_path)
-
-    if read_back != content:
-        raise RuntimeError("EFS read back did not match what was written")
-
-    return {
-        "status": "ok",
-        "mount_path": EFS_MOUNT_PATH,
-        "file": filename,
-        "bytes": len(content),
-        "entries": len(os.listdir(EFS_MOUNT_PATH)),
-    }
-
-
-def check_efs():
-    """Run the EFS write test and report the result as a metric."""
-    if not EFS_MOUNT_PATH:
-        return
-
-    with tracer.trace("efs-test.write", service=DD_SERVICE, resource=EFS_MOUNT_PATH) as span:
-        span.set_tag("efs.mount_path", EFS_MOUNT_PATH)
-        try:
-            result = efs_write_test()
-            logger.info(f"EFS write test succeeded: {result}")
-            emit_metric(
-                "cdap.efs_test.write",
-                value=1.0,
-                tags=[
-                    f"env:{DD_ENV}",
-                    f"service:{DD_SERVICE}",
-                    "status:success",
-                ],
-            )
-        except Exception as e:
-            span.set_tag("error", True)
-            span.set_tag("error.message", str(e))
-            logger.exception(f"EFS write test failed: {e}")
-            emit_metric(
-                "cdap.efs_test.write",
-                value=0.0,
-                tags=[
-                    f"env:{DD_ENV}",
-                    f"service:{DD_SERVICE}",
-                    "status:failure",
-                ],
-            )
 
 
 def call_downstream():
@@ -257,9 +175,6 @@ def run_trace_example():
 
         # If this is Service A, call Service B over Service Connect
         call_downstream()
-
-        # If an EFS volume is mounted, prove it is writable
-        check_efs()
 
         logger.info("Trace complete.")
 

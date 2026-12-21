@@ -440,21 +440,7 @@ variable "subnets" {
 }
 
 variable "volumes" {
-  description = <<-EOT
-    Configuration block for volumes that containers in your task may use.
-
-    For EFS volumes the module always enables transit encryption and grants the
-    task role elasticfilesystem:ClientMount, ClientWrite, and ClientRootAccess on
-    the file system. When authorization_config.access_point_id is set the grant is
-    limited to that access point. Set authorization_config.iam = "ENABLED" so the
-    mount uses the task role.
-
-    efs_volume_configuration.security_group_ids takes the EFS mount target security
-    group(s), normally [module.efs.security_group_id]. For each entry the module
-    creates a task egress rule and a mount target ingress rule on TCP 2049. It is a
-    list so the number of rules is known at plan time even when the ID comes from a
-    module that has not been applied yet. Pass a list literal, not a list output.
-  EOT
+  description = "Configuration block for volumes that containers in your task may use"
   type = list(object({
     configure_at_launch = optional(bool)
     efs_volume_configuration = optional(object({
@@ -464,7 +450,6 @@ variable "volumes" {
       }))
       file_system_id     = string
       root_directory     = optional(string)
-      security_group_ids = optional(list(string), [])
       transit_encryption = optional(string) # deprecated: accepted but ignored, always ENABLED
     }))
     s3files_volume_configuration = optional(object({
