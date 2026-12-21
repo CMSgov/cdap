@@ -88,19 +88,6 @@ resource "aws_s3_object" "empty_function_zip" {
   source = "${path.module}/dummy_function.zip"
 }
 
-module "vpc" {
-  source = "../vpc"
-
-  app = local.app
-  env = local.env
-}
-
-module "subnets" {
-  source = "../subnets"
-
-  vpc_id = module.vpc.id
-}
-
 resource "aws_lambda_function" "this" {
   description   = var.description
   function_name = local.full_name_string
@@ -124,8 +111,11 @@ resource "aws_lambda_function" "this" {
   }
 
   vpc_config {
-    subnet_ids         = module.subnets.ids
-    security_group_ids = [aws_security_group.function.id]
+    subnet_ids = [for s in var.platform.private_subnets : s.id]
+    security_group_ids = [
+      aws_security_group.function.id,
+      data.aws_security_group.vpce_clients_all.id
+    ]
   }
 
   dynamic "file_system_config" {
