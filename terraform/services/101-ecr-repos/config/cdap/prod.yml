@@ -1,0 +1,5 @@
+services:
+  # CrowdStrike Falcon Container sensor, mirrored from CMS Artifactory, for ECS Fargate runtime
+  # protection (CLDSPT-117168). Resolves to repo "cdap-crowdstrike-falcon": one per AWS account.
+  - name: "crowdstrike-falcon"
+    untagged_expiry_days: 20

@@ -180,7 +180,6 @@ jobs:
             -Dsonar.projectName=${{ inputs.sonar_project_key }}
             -Dsonar.sources=.
             -Dsonar.ci.autoconfig.disabled=true
-            -Dsonar.exclusions=**/__pycache__/**,**/*.pyc,**/.terraform/**,**/node_modules/**,**/dist/**,**/lib/**,**/requirements.in
             -Dsonar.python.coverage.reportPaths=coverage/coverage.xml
             -Dsonar.javascript.lcov.reportPaths=coverage/lcov.info
             -Dsonar.go.coverage.reportPaths=coverage/coverage.out
