@@ -54,51 +54,45 @@ locals {
 resource "aws_vpc_endpoint" "all" {
   for_each            = toset(local.all_interface_services)
   vpc_id              = module.platform.vpc_id
-  service_name        = "com.amazonaws.${module.platform.primary_region.name}.${each.value}"
+  service_name        = each.value
   vpc_endpoint_type   = "Interface"
   subnet_ids          = local.endpoint_subnet_ids
   security_group_ids  = [aws_security_group.endpoints_all.id]
   private_dns_enabled = true
-  tags = {
-    Name = "${module.platform.vpc_name}-vpce-${each.value}"
-  }
-}
 
-resource "aws_vpc_endpoint" "all_global" {
-  for_each            = toset(local.all_global_interface_services)
-  vpc_id              = module.platform.vpc_id
-  service_name        = "com.amazonaws.${each.value}"
-  vpc_endpoint_type   = "Interface"
-  subnet_ids          = local.endpoint_subnet_ids
-  security_group_ids  = [aws_security_group.endpoints_all.id]
-  private_dns_enabled = true
   tags = {
-    Name = "${module.platform.vpc_name}-vpce-${each.value}"
+    Name = "${module.platform.vpc_name}-vpce-${local.service_short_names[each.value]}"
   }
+
+  depends_on = [
+    aws_vpc_security_group_ingress_rule.endpoints_all_from_clients,
+    aws_vpc_security_group_ingress_rule.endpoints_all_from_zscaler,
+  ]
 }
 
 resource "aws_vpc_endpoint" "build" {
   for_each            = toset(local.build_interface_services)
   vpc_id              = module.platform.vpc_id
-  service_name        = "com.amazonaws.${module.platform.primary_region.name}.${each.value}"
+  service_name        = each.value
   vpc_endpoint_type   = "Interface"
   subnet_ids          = local.endpoint_subnet_ids
   security_group_ids  = [aws_security_group.endpoints_build.id]
   private_dns_enabled = true
+
   tags = {
-    Name = "${module.platform.vpc_name}-vpce-${each.value}"
+    Name = "${module.platform.vpc_name}-vpce-${local.service_short_names[each.value]}"
   }
+
+  depends_on = [
+    aws_vpc_security_group_ingress_rule.endpoints_build_from_clients,
+    aws_vpc_security_group_ingress_rule.endpoints_build_from_zscaler,
+  ]
 }
 
-resource "aws_vpc_endpoint" "build_global" {
-  for_each            = toset(local.build_global_interface_services)
-  vpc_id              = module.platform.vpc_id
-  service_name        = "com.amazonaws.${each.value}"
-  vpc_endpoint_type   = "Interface"
-  subnet_ids          = local.endpoint_subnet_ids
-  security_group_ids  = [aws_security_group.endpoints_build.id]
-  private_dns_enabled = true
-  tags = {
-    Name = "${module.platform.vpc_name}-vpce-${each.value}"
+
+check "no_duplicate_services" {
+  assert {
+    condition     = length(setintersection(toset(local.all_interface_services), toset(local.build_interface_services))) == 0
+    error_message = "A service appears in both the all and build endpoint lists."
   }
 }

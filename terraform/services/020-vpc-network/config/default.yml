@@ -1,47 +1,47 @@
 enable_interface_endpoints: false # all services must be enrolled in security groups before turned to true per vpc
 
+# Full AWS service names. "{region}" is replaced with the platform's primary region.
+# Available names: https://docs.aws.amazon.com/vpc/latest/privatelink/aws-services-privatelink-support.html
+# Verify with: aws ec2 describe-vpc-endpoint-services --query "ServiceNames"
+
 # Needed by every provisioned resource (ECS tasks, Lambdas, Aurora) at runtime,
 # plus CodeBuild and Zscaler. Attach vpce_clients_all to get this set.
 all_interface_services:
-  - ec2messages # SSM Session Manager agent (EC2)
-  - ecr.api # ECR control-plane (auth tokens, private repo metadata)
-  - ecr.dkr # ECR image layer push/pull
-  - ecs-agent # Service Connect's Envoy proxy management traffic
-  - ecs
-  - kms
-  - lambda # covers Invoke/InvokeAsync and other control-plane calls. does NOT cover Function URLs, which have no PrivateLink path
-  - logs # CloudWatch Logs API; required for every Lambda function and ECS task
-  - monitoring # CloudWatch metrics/alarms API
-  - secretsmanager
-  - sns
-  - sqs
-  - ssm # parameter lookups, GetParameter, etc.
-  - ssmmessages # SSM Session Manager agent channel
-  - states
-  - sts # requires AWS_STS_REGIONAL_ENDPOINTS=regional on callers as SDK defaults to the global endpoint, which this does NOT cover
+  - com.amazonaws.{region}.ec2messages # SSM Session Manager agent (EC2)
+  - com.amazonaws.{region}.ecr.api # ECR control-plane (auth tokens, private repo metadata)
+  - com.amazonaws.{region}.ecr.dkr # ECR image layer push/pull
+  - com.amazonaws.{region}.ecs-agent # Service Connect's Envoy proxy management traffic
+  - com.amazonaws.{region}.kms
+  - com.amazonaws.{region}.lambda # Invoke and control-plane calls. Does NOT cover Function URLs
+  - com.amazonaws.{region}.logs # CloudWatch Logs API; required for every Lambda function and ECS task
+  - com.amazonaws.{region}.monitoring # CloudWatch metrics/alarms API
+  - com.amazonaws.{region}.secretsmanager
+  - com.amazonaws.{region}.sns
+  - com.amazonaws.{region}.sqs
+  - com.amazonaws.{region}.ssm # parameter lookups, GetParameter, etc.
+  - com.amazonaws.{region}.ssmmessages # SSM Session Manager agent channel
+  - com.amazonaws.{region}.sts # callers need AWS_STS_REGIONAL_ENDPOINTS=regional
 
-all_global_interface_services: [] # none today; kept for future additions
-
-# Only called by tofu apply (provisioning/control-plane), never by a
-# running resource. Attach vpce_clients_build, in addition to vpce_clients_all, to get this set.
+# Only called by tofu apply (provisioning/control-plane), never by a running resource.
+# Attach vpce_clients_build, in addition to vpce_clients_all, to get this set.
 build_interface_services:
-  - application-autoscaling # ECS target-tracking scaling policies (control-plane only)
-  - backup # (us-east-1) AWS Backup vault only; secondary us-west-2 vault calls use the general egress path
-  - codebuild # CodeBuild's own tofu apply managing its own project definition
-  - ec2 # EC2/VPC "data" lookups in tofu
-  - elasticfilesystem
-  - elasticloadbalancing
-  - events # classic CloudWatch Events / EventBridge rules (control-plane only)
-  - kinesis-firehose # provisioning delivery streams via tofu; does not cover the CloudWatch Logs to Firehose to S3 data path, which is AWS-internal not interface
-  - rds # Aurora cluster provisioning and the local-exec modify-db-cluster call
-  - scheduler # EventBridge Scheduler (aws_scheduler_schedule)
-  - servicediscovery # Used for namespaces for service connect managed clusters
-  - tagging # Provider calls for tag lookups
+  - com.amazonaws.{region}.application-autoscaling # ECS target-tracking scaling policies
+  - com.amazonaws.{region}.backup # AWS Backup vault only
+  - com.amazonaws.{region}.codebuild # CodeBuild managing its own project definition
+  - com.amazonaws.{region}.ec2 # EC2/VPC "data" lookups in tofu
+  - com.amazonaws.{region}.elasticfilesystem # EFS API (provisioning only; NFS mounts need port 2049, not this)
+  - com.amazonaws.{region}.events # CloudWatch Events / EventBridge rules
+  - com.amazonaws.{region}.kinesis-firehose # provisioning delivery streams via tofu
+  - com.amazonaws.{region}.rds # Aurora provisioning and modify-db-cluster
+  - com.amazonaws.{region}.scheduler # EventBridge Scheduler
+  - com.amazonaws.{region}.servicediscovery # Cloud Map HTTP namespaces via tofu
+  - aws.api.{region}.s3files # S3 Files API. Different prefix. Verify the name in your region before enabling
 
+# Global services (us-east-1 only). Names have no region.
 build_global_interface_services:
-  - cloudfront # control plane limited by AWS to us-east-1
-  - iam # control-plane limited by AWS to us-east-1 access/availability
-  - route53 # hosted zone/record management via tofu; not for actual DNS resolution, which uses the VPC's built-in resolver
+  - com.amazonaws.cloudfront # control plane limited by AWS to us-east-1
+  - com.amazonaws.iam # control plane limited by AWS to us-east-1
+  - com.amazonaws.route53 # hosted zones/records via tofu; not DNS resolution
 
 
 # A list of available interfaces can be found: https://docs.aws.amazon.com/vpc/latest/privatelink/aws-services-privatelink-support.html

@@ -10,9 +10,23 @@ locals {
   config = merge(local.default_config, local.env_config_path_config)
 
   enable_interface_endpoints = local.config.enable_interface_endpoints
+  region                     = module.platform.primary_region.name
 
-  all_interface_services          = local.enable_interface_endpoints ? local.config.all_interface_services : []
-  all_global_interface_services   = local.enable_interface_endpoints ? local.config.all_global_interface_services : []
-  build_interface_services        = local.enable_interface_endpoints ? local.config.build_interface_services : []
-  build_global_interface_services = local.enable_interface_endpoints ? local.config.build_global_interface_services : []
+  all_interface_services = local.enable_interface_endpoints ? [
+    for s in local.config.all_interface_services : replace(s, "{region}", local.region)
+  ] : []
+
+  build_interface_services = local.enable_interface_endpoints ? [
+    for s in concat(
+      local.config.build_interface_services,
+      try(local.config.build_global_interface_services, [])
+    ) : replace(s, "{region}", local.region)
+  ] : []
+
+  # Short name for tags, e.g. "ecr.api", "iam", "s3files"
+  service_short_names = {
+    for s in concat(local.all_interface_services, local.build_interface_services) :
+    s => replace(s, "/^(com\\.amazonaws|aws\\.api)\\.(${local.region}\\.)?/", "")
+  }
 }
+
