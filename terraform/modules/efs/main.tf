@@ -84,10 +84,6 @@ resource "aws_efs_access_point" "this" {
 
   file_system_id = aws_efs_file_system.this.id
 
-  # The file system DNS name only resolves once a mount target is available.
-  # Waiting here keeps consumers from starting tasks before they can mount.
-  depends_on = [aws_efs_mount_target.this]
-
   dynamic "posix_user" {
     for_each = each.value.posix_user != null ? [each.value.posix_user] : []
     content {

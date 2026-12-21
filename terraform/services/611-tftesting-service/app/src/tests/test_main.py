@@ -44,11 +44,10 @@ def test_emit_metric_defaults_empty_tags(mock_gauge):
 # run_trace_example tests
 # -------------------------------------------------------
 
-@patch("main.check_efs")
 @patch("main.call_downstream")
 @patch("datadog.statsd.gauge")
 @patch("main.tracer")
-def test_run_trace_example_creates_span(mock_tracer, mock_gauge, mock_downstream, mock_check_efs):
+def test_run_trace_example_creates_span(mock_tracer, mock_gauge, mock_downstream):
     """run_trace_example should create a span with correct service and resource."""
     mock_span = MagicMock()
     mock_tracer.trace.return_value.__enter__ = MagicMock(return_value=mock_span)
@@ -63,11 +62,10 @@ def test_run_trace_example_creates_span(mock_tracer, mock_gauge, mock_downstream
     )
 
 
-@patch("main.check_efs")
 @patch("main.call_downstream")
 @patch("datadog.statsd.gauge")
 @patch("main.tracer")
-def test_run_trace_example_sets_tags(mock_tracer, mock_gauge, mock_downstream, mock_check_efs):
+def test_run_trace_example_sets_tags(mock_tracer, mock_gauge, mock_downstream):
     """run_trace_example should set env and version tags on the span."""
     mock_span = MagicMock()
     mock_tracer.trace.return_value.__enter__ = MagicMock(return_value=mock_span)
@@ -79,11 +77,10 @@ def test_run_trace_example_sets_tags(mock_tracer, mock_gauge, mock_downstream, m
     mock_span.set_tag.assert_any_call("version", DD_VERSION)
 
 
-@patch("main.check_efs")
 @patch("main.call_downstream")
 @patch("datadog.statsd.gauge")
 @patch("main.tracer")
-def test_run_trace_example_emits_metric(mock_tracer, mock_gauge, mock_downstream, mock_check_efs):
+def test_run_trace_example_emits_metric(mock_tracer, mock_gauge, mock_downstream):
     """run_trace_example should emit a metric with correct tags."""
     mock_span = MagicMock()
     mock_tracer.trace.return_value.__enter__ = MagicMock(return_value=mock_span)
