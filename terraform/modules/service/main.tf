@@ -669,12 +669,17 @@ resource "aws_ecs_service" "this" {
 # ALB and Networking
 # -------------------------------------------------------
 locals {
-  # AWS target group name limit is 32 characters.
-  # Also requires a unique name, meaning we must account
-  # for each alb_configuration passed into the module.
+  # AWS target group names are limited to 32 characters and must not end
+  # with a hyphen. The default name is "{app}-{env}-{service}-{protocol}",
+  # built only from values that exist outside of tofu (no map keys) and
+  # truncated from the end so the result is predictable across environments.
+  # Callers may pin an exact name via alb_configuration[*].target_group_name.
   target_group_names = {
     for k, v in local.effective_alb_configuration :
-    k => "${substr("${local.service_name_full}-${k}", 0, 26)}-${substr(lower(v.target_group_protocol), 0, 6)}"
+    k => coalesce(
+      v.target_group_name,
+      replace(substr("${local.service_name_full}-${lower(v.target_group_protocol)}", 0, 32), "/-+$/", "")
+    )
   }
 }
 
@@ -707,6 +712,11 @@ resource "aws_lb_target_group" "this" {
     precondition {
       condition     = each.value.port_name == null || contains(keys(local.port_map), each.value.port_name)
       error_message = "alb_port_name '${coalesce(each.value.port_name, "(null)")}' does not match any named port in port_mappings."
+    }
+
+    precondition {
+      condition     = length(distinct(values(local.target_group_names))) == length(local.target_group_names)
+      error_message = "alb_configuration entries resolve to duplicate target group names (${join(", ", values(local.target_group_names))}). Set alb_configuration[*].target_group_name to give each entry a unique name."
     }
 
     # Catch accidental HTTP misconfiguration when mTLS is enabled
