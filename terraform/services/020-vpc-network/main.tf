@@ -45,12 +45,18 @@ resource "aws_security_group" "vpce_clients_build" {
 
 # VPC Endpoints 
 
+locals {
+  endpoint_subnet_ids = [
+    for az, ids in { for k, s in module.platform.private_subnets : s.availability_zone => k... } : ids[0]
+  ]
+}
+
 resource "aws_vpc_endpoint" "all" {
   for_each            = toset(local.all_interface_services)
   vpc_id              = module.platform.vpc_id
   service_name        = "com.amazonaws.${module.platform.primary_region.name}.${each.value}"
   vpc_endpoint_type   = "Interface"
-  subnet_ids          = keys(module.platform.private_subnets)
+  subnet_ids          = local.endpoint_subnet_ids
   security_group_ids  = [aws_security_group.endpoints_all.id]
   private_dns_enabled = true
   tags = {
@@ -63,7 +69,7 @@ resource "aws_vpc_endpoint" "all_global" {
   vpc_id              = module.platform.vpc_id
   service_name        = "com.amazonaws.${each.value}"
   vpc_endpoint_type   = "Interface"
-  subnet_ids          = keys(module.platform.private_subnets)
+  subnet_ids          = local.endpoint_subnet_ids
   security_group_ids  = [aws_security_group.endpoints_all.id]
   private_dns_enabled = true
   tags = {
@@ -76,7 +82,7 @@ resource "aws_vpc_endpoint" "build" {
   vpc_id              = module.platform.vpc_id
   service_name        = "com.amazonaws.${module.platform.primary_region.name}.${each.value}"
   vpc_endpoint_type   = "Interface"
-  subnet_ids          = keys(module.platform.private_subnets)
+  subnet_ids          = local.endpoint_subnet_ids
   security_group_ids  = [aws_security_group.endpoints_build.id]
   private_dns_enabled = true
   tags = {
@@ -89,7 +95,7 @@ resource "aws_vpc_endpoint" "build_global" {
   vpc_id              = module.platform.vpc_id
   service_name        = "com.amazonaws.${each.value}"
   vpc_endpoint_type   = "Interface"
-  subnet_ids          = keys(module.platform.private_subnets)
+  subnet_ids          = local.endpoint_subnet_ids
   security_group_ids  = [aws_security_group.endpoints_build.id]
   private_dns_enabled = true
   tags = {

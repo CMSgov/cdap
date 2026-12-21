@@ -7,6 +7,7 @@ all_interface_services:
   - ecr.api # ECR control-plane (auth tokens, private repo metadata)
   - ecr.dkr # ECR image layer push/pull
   - ecs-agent # Service Connect's Envoy proxy management traffic
+  - ecs
   - kms
   - lambda # covers Invoke/InvokeAsync and other control-plane calls. does NOT cover Function URLs, which have no PrivateLink path
   - logs # CloudWatch Logs API; required for every Lambda function and ECS task
@@ -16,6 +17,7 @@ all_interface_services:
   - sqs
   - ssm # parameter lookups, GetParameter, etc.
   - ssmmessages # SSM Session Manager agent channel
+  - states
   - sts # requires AWS_STS_REGIONAL_ENDPOINTS=regional on callers as SDK defaults to the global endpoint, which this does NOT cover
 
 all_global_interface_services: [] # none today; kept for future additions
@@ -27,10 +29,14 @@ build_interface_services:
   - backup # (us-east-1) AWS Backup vault only; secondary us-west-2 vault calls use the general egress path
   - codebuild # CodeBuild's own tofu apply managing its own project definition
   - ec2 # EC2/VPC "data" lookups in tofu
+  - elasticfilesystem
+  - elasticloadbalancing
   - events # classic CloudWatch Events / EventBridge rules (control-plane only)
   - kinesis-firehose # provisioning delivery streams via tofu; does not cover the CloudWatch Logs to Firehose to S3 data path, which is AWS-internal not interface
   - rds # Aurora cluster provisioning and the local-exec modify-db-cluster call
   - scheduler # EventBridge Scheduler (aws_scheduler_schedule)
+  - servicediscovery # Used for namespaces for service connect managed clusters
+  - tagging # Provider calls for tag lookups
 
 build_global_interface_services:
   - cloudfront # control plane limited by AWS to us-east-1
