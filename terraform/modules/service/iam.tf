@@ -313,6 +313,23 @@ locals {
       v.s3files_volume_configuration.access_point_arn,
     ] if v.s3files_volume_configuration != null
   ])))
+
+  # EFS volumes keyed by volume name. Keys are known at plan time even when the
+  # file system and access point IDs come from a module that has not been applied.
+  efs_volumes = {
+    for v in coalesce(var.volumes, []) : v.name => v.efs_volume_configuration
+    if v.efs_volume_configuration != null
+  }
+  efs_arn_prefix = "arn:aws:elasticfilesystem:${var.platform.primary_region.name}:${var.platform.account_id}"
+
+  efs_volumes_with_access_point = {
+    for k, v in local.efs_volumes : k => v
+    if v.authorization_config != null && v.authorization_config.access_point_id != null
+  }
+  efs_volumes_without_access_point = {
+    for k, v in local.efs_volumes : k => v
+    if v.authorization_config == null || v.authorization_config.access_point_id == null
+  }
 }
 
 data "aws_iam_policy_document" "task" {
@@ -368,6 +385,51 @@ data "aws_iam_policy_document" "task" {
         "s3files:ClientRootAccess",
       ]
       resources = local.s3files_arns
+    }
+  }
+
+  # EFS client access. Only used by EFS when the volume mounts with iam = "ENABLED".
+  # Access point mounts are limited to their access point.
+  dynamic "statement" {
+    for_each = length(local.efs_volumes_with_access_point) > 0 ? [1] : []
+    content {
+      sid    = "AllowEFSClientAccessViaAccessPoint"
+      effect = "Allow"
+      actions = [
+        "elasticfilesystem:ClientMount",
+        "elasticfilesystem:ClientWrite",
+        "elasticfilesystem:ClientRootAccess",
+      ]
+      resources = [
+        for k, v in local.efs_volumes_with_access_point :
+        "${local.efs_arn_prefix}:file-system/${v.file_system_id}"
+      ]
+
+      condition {
+        test     = "StringEquals"
+        variable = "elasticfilesystem:AccessPointArn"
+        values = [
+          for k, v in local.efs_volumes_with_access_point :
+          "${local.efs_arn_prefix}:access-point/${v.authorization_config.access_point_id}"
+        ]
+      }
+    }
+  }
+
+  dynamic "statement" {
+    for_each = length(local.efs_volumes_without_access_point) > 0 ? [1] : []
+    content {
+      sid    = "AllowEFSClientAccess"
+      effect = "Allow"
+      actions = [
+        "elasticfilesystem:ClientMount",
+        "elasticfilesystem:ClientWrite",
+        "elasticfilesystem:ClientRootAccess",
+      ]
+      resources = [
+        for k, v in local.efs_volumes_without_access_point :
+        "${local.efs_arn_prefix}:file-system/${v.file_system_id}"
+      ]
     }
   }
   # -------------------------------------------------------

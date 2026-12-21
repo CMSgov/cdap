@@ -2,6 +2,28 @@ data "aws_ecs_cluster" "tftesting" {
   cluster_name = local.cluster_name
 }
 
+# Exercises modules/efs in IAM only mode. The task mounts through an access
+# point with iam = "ENABLED" and the app proves the volume is writable.
+module "efs" {
+  count  = local.services_enabled ? 1 : 0
+  source = "../../modules/efs"
+
+  platform = module.platform
+  name     = "tftesting"
+
+  allow_anonymous_access = false
+
+  access_points = {
+    app = {
+      posix_user = { uid = 1000, gid = 1000 }
+      root_directory = {
+        path          = "/app"
+        creation_info = { owner_uid = 1000, owner_gid = 1000, permissions = "0755" }
+      }
+    }
+  }
+}
+
 module "tftesting_service" {
   count                        = local.services_enabled ? 1 : 0
   enable_execute_command       = false
@@ -30,6 +52,29 @@ module "tftesting_service" {
     enable   = true
     rollback = false
   }
+
+  # EFS volume, see modules/efs README
+  container_environment = [
+    { name = "EFS_MOUNT_PATH", value = "/mnt/efs" },
+  ]
+
+  mount_points = [
+    { containerPath = "/mnt/efs", sourceVolume = "efs" }
+  ]
+
+  volumes = [
+    {
+      name = "efs"
+      efs_volume_configuration = {
+        file_system_id     = module.efs[0].id
+        security_group_ids = [module.efs[0].security_group_id]
+        authorization_config = {
+          access_point_id = module.efs[0].access_point_ids["app"]
+          iam             = "ENABLED"
+        }
+      }
+    }
+  ]
 
   platform = module.platform
 }
