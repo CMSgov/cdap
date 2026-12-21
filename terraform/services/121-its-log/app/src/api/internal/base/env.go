@@ -49,7 +49,7 @@ func ConfirmEnvVars() error {
 
 func ConfirmApiKeyMapKeys(envvar string, m map[string]string) error {
 	keys := slices.Collect(maps.Keys(m))
-	must_haves := []string{
+	mustHaves := []string{
 		"app_id",
 		"key_id",
 		"permission",
@@ -57,14 +57,14 @@ func ConfirmApiKeyMapKeys(envvar string, m map[string]string) error {
 	}
 
 	for _, key := range keys {
-		if !slices.Contains(must_haves, key) {
+		if !slices.Contains(mustHaves, key) {
 			return fmt.Errorf("%s is not a valid JSON key", key)
 		}
 	}
 
-	for _, must_have := range must_haves {
-		if !slices.Contains(keys, must_have) {
-			return fmt.Errorf("%s missing JSON key %s", envvar, must_have)
+	for _, mustHave := range mustHaves {
+		if !slices.Contains(keys, mustHave) {
+			return fmt.Errorf("%s missing JSON key %s", envvar, mustHave)
 		}
 	}
 	// Make the key is long enough.
@@ -78,9 +78,9 @@ func ConfirmApiKeyMapKeys(envvar string, m map[string]string) error {
 // ITSLOG_APIKEY_<appId>='{"app_id": "the_app", "key_id": "uniq", "permission": "log", "key": "32-byte-string"}'
 func GetApiKeys() error {
 
-	allvars := os.Environ()
+	allVars := os.Environ()
 
-	for _, e := range allvars {
+	for _, e := range allVars {
 		key := types.ApiKey{}
 		pair := strings.SplitN(e, "=", 2)
 

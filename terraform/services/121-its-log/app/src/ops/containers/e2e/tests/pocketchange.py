@@ -1,4 +1,3 @@
-from .params import PARAMS
 from .create_etl import create_etl
 from .log_create import log_create
 from .run_etl import run_etl
@@ -11,13 +10,13 @@ import sys
 import time
 
 
-def test_pocketchange(PARAMS, body):
+def test_pocketchange(params, body):
     NUMBER_OF_PENNIES = 10
     existing_pennies = 0
 
-    create_etl(PARAMS, 'starlark/sum-pocket-change.star', body)
-    run_etl(PARAMS, "sum-pocket-change", body)
-    js = summary_read(PARAMS, "total.pocketchange", body)
+    create_etl(params, 'starlark/sum-pocket-change.star', body)
+    run_etl(params, "sum-pocket-change", body)
+    js = summary_read(params, "total.pocketchange", body)
 
     if js and "data" in js and "count" in js["data"]:
         existing_pennies = js["data"]["count"]
@@ -29,7 +28,7 @@ def test_pocketchange(PARAMS, body):
     for _ in range(NUMBER_OF_PENNIES):
         counter += 1
         res: requests.Response = log_create(
-            PARAMS, None, ["pocketchange"], {"pennies": 1})
+            params, None, ["pocketchange"], {"pennies": 1})
         if res.status_code > 399:
             print("🔴 failed to insert penny")
             res.close()
@@ -42,14 +41,14 @@ def test_pocketchange(PARAMS, body):
     time.sleep(3)
 
     # And, we have to re-consolidate, because the data is not in the summary table.
-    consolidate(PARAMS, body)
+    consolidate(params, body)
     # Which means the DB gets deleted, so we need to re-load the ETLs.
-    create_etl(PARAMS, 'starlark/sum-pocket-change.star', body)
+    create_etl(params, 'starlark/sum-pocket-change.star', body)
 
     # Re-run the ETL to update the count
-    run_etl(PARAMS, "sum-pocket-change", body)
+    run_etl(params, "sum-pocket-change", body)
 
-    js = summary_read(PARAMS, "total.pocketchange", body)
+    js = summary_read(params, "total.pocketchange", body)
 
     found = js["data"]["count"]
     expected = NUMBER_OF_PENNIES + existing_pennies

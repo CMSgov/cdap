@@ -1,0 +1,27 @@
+# Run with 
+# docker build -t itslog:reqs -f Dockerfile.generate_reqs .
+# docker run -v ${PWD}:/reqs -t itslog:reqs
+
+FROM public.ecr.aws/amazonlinux/amazonlinux:2023.12.20261112.0-minimal
+
+# Set environment variables
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1
+
+# Install Python 3, Pip, and clean the cache to keep the layer small
+# Add a non-root user to run app and appease SonarQube
+RUN dnf update -y && \
+    dnf install -y python3.12 python3.12-pip shadow-utils && \
+    dnf clean all && \
+    useradd -m -u 1000 appuser
+
+# Establish working directory
+WORKDIR /app
+
+# Copy and install requirements separately to leverage Docker layer caching
+COPY build_reqs.sh /util/build_reqs.sh
+RUN chmod 755 /util/build_reqs.sh && \
+    chown -R appuser:appuser /app /reqs 2>/dev/null || mkdir -p /reqs && chown appuser:appuser /reqs
+
+# Specify the command to run your app
+CMD ["/util/build_reqs.sh"]

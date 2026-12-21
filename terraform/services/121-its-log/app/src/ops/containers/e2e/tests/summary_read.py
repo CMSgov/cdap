@@ -1,12 +1,10 @@
-from .params import Params, PARAMS
-
 import requests
 import sys
 from .dates import yyyymmdd
 
 
-def summary_read(PARAMS, operation, body):
-    url = f'{PARAMS.base()}/v1/summary/read'
+def summary_read(params, operation, body):
+    url = f'{params.base()}/v1/summary/read'
     body = {
         "operation": operation,
         "consolidation_timeframe": "daily",
@@ -14,11 +12,11 @@ def summary_read(PARAMS, operation, body):
         "ymd": yyyymmdd()
     } | body
     try:
-        res: requests.Response = PARAMS.session().post(url,
-                                                       headers=PARAMS.headers(
+        res: requests.Response = params.session().post(url,
+                                                       headers=params.headers(
                                                            "PUPPERADMIN"),
                                                        json=body,
-                                                       timeout=PARAMS.get("TIMEOUT"))
+                                                       timeout=params.get("TIMEOUT"))
         if res.status_code in [200, 201]:
             return res.json()
         if res.status_code in [204]:

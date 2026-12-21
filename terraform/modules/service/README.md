@@ -33,7 +33,7 @@ A demo with use of ALB and ACM is in `services/612-tftesting-ecs-stack`
 ## Providers
 
 | Name | Version |
-|------|---------|
+| ---- | ------- |
 | <a name="provider_aws"></a> [aws](#provider\_aws) | >= 6.40.0 |
 
 <!--WARNING: GENERATED CONTENT with terraform-docs, e.g.
@@ -44,7 +44,7 @@ A demo with use of ALB and ACM is in `services/612-tftesting-ecs-stack`
 ## Requirements
 
 | Name | Version |
-|------|---------|
+| ---- | ------- |
 | <a name="requirement_aws"></a> [aws](#requirement\_aws) | >= 6.40.0 |
 
 <!--WARNING: GENERATED CONTENT with terraform-docs, e.g.
@@ -55,20 +55,15 @@ A demo with use of ALB and ACM is in `services/612-tftesting-ecs-stack`
 ## Inputs
 
 | Name | Description | Type | Default | Required |
-|------|-------------|------|---------|:--------:|
+| ---- | ----------- | ---- | ------- | :------: |
 | <a name="input_cluster_arn"></a> [cluster\_arn](#input\_cluster\_arn) | The ecs cluster ARN hosting the service and task. | `string` | n/a | yes |
 | <a name="input_cpu"></a> [cpu](#input\_cpu) | Number of cpu units used by the task. | `number` | n/a | yes |
 | <a name="input_memory"></a> [memory](#input\_memory) | Amount (in MiB) of memory used by the task. | `number` | n/a | yes |
 | <a name="input_platform"></a> [platform](#input\_platform) | Object representing the CDAP plaform module. | <pre>object({<br/>    app                = string<br/>    cdap_env           = string<br/>    env                = string<br/>    kms_alias_primary  = object({ target_key_arn = string })<br/>    primary_region     = object({ name = string })<br/>    private_subnets    = map(object({ id = string }))<br/>    service            = string<br/>    account_id         = string<br/>    vpc_id             = string<br/>    account_env_suffix = string<br/>  })</pre> | n/a | yes |
 | <a name="input_additional_dd_environment"></a> [additional\_dd\_environment](#input\_additional\_dd\_environment) | A list of additional environment variables to append to the default Datadog environment. | <pre>list(object({<br/>    name  = string,<br/>    value = string<br/>  }))</pre> | `[]` | no |
 | <a name="input_additional_task_role_policies"></a> [additional\_task\_role\_policies](#input\_additional\_task\_role\_policies) | List of IAM managed policy ARNs to attach to the module-managed task role.<br/>Use this to grant the running container access to AWS resources<br/>(e.g., S3 buckets, DynamoDB tables, SQS queues) without modifying the module.<br/>Has no effect when task\_role\_arn is set (external role). | `map(string)` | `{}` | no |
-| <a name="input_alb_health_check"></a> [alb\_health\_check](#input\_alb\_health\_check) | Health check configuration for the ALB target group.<br/><br/>path                - HTTP path to probe (default: /health)<br/>port                - Port to probe. Use "traffic-port" to match the target group port<br/>matcher             - HTTP response codes considered healthy (default: "200-299")<br/>interval            - Seconds between health checks (default: 30)<br/>timeout             - Seconds before a check times out (default: 5)<br/>healthy\_threshold   - Consecutive successes to mark healthy (default: 2)<br/>unhealthy\_threshold - Consecutive failures to mark unhealthy (default: 3) | <pre>object({<br/>    path                = optional(string, "/health")<br/>    port                = optional(string, "traffic-port")<br/>    protocol            = optional(string, null)<br/>    matcher             = optional(string, "200-299")<br/>    interval            = optional(number, 30)<br/>    timeout             = optional(number, 5)<br/>    healthy_threshold   = optional(number, 2)<br/>    unhealthy_threshold = optional(number, 3)<br/>  })</pre> | `{}` | no |
-| <a name="input_alb_listener_arn"></a> [alb\_listener\_arn](#input\_alb\_listener\_arn) | ARN of the ALB HTTPS listener to attach a listener rule to.<br/>When set, the module creates an aws\_lb\_target\_group and aws\_lb\_listener\_rule<br/>and wires the ECS service to the ALB.<br/>When null, no ALB integration is created. | `string` | `null` | no |
-| <a name="input_alb_path_patterns"></a> [alb\_path\_patterns](#input\_alb\_path\_patterns) | Path pattern conditions for the ALB listener rule. Required when alb\_listener\_arn is set. | `list(string)` | <pre>[<br/>  "/*"<br/>]</pre> | no |
-| <a name="input_alb_port_name"></a> [alb\_port\_name](#input\_alb\_port\_name) | Name of the port mapping to route ALB traffic to. Must match a name in var.port\_mappings. Required when alb\_listener\_arn is set. | `string` | `null` | no |
-| <a name="input_alb_priority"></a> [alb\_priority](#input\_alb\_priority) | Listener rule priority (1–50000). Required when alb\_listener\_arn is set. | `number` | `null` | no |
+| <a name="input_alb_configuration"></a> [alb\_configuration](#input\_alb\_configuration) | Map of ALB integrations.<br/>Each entry creates an aws\_lb\_target\_group and aws\_lb\_listener\_rule and wires<br/>one ECS service port mapping to that listener. Leave empty ({}) for no ALB<br/>integration.<br/><br/>listener\_arn           - ARN of the ALB HTTPS listener to attach a rule to<br/>port\_name               - Name of the entry in var.port\_mappings to route to<br/>priority                - Listener rule priority (1-50000), unique per entry<br/>path\_patterns           - Path pattern conditions for the listener rule<br/>target\_group\_protocol - Protocol for the target group (HTTP or HTTPS)<br/>health\_check            - Target group health check settings | <pre>map(object({<br/>    listener_arn          = string<br/>    port_name             = string<br/>    priority              = number<br/>    path_patterns         = optional(list(string), ["/*"])<br/>    target_group_protocol = optional(string, "HTTP")<br/>    security_group_id     = optional(string, null)<br/><br/>    health_check = optional(object({<br/>      path                = optional(string, "/health")<br/>      port                = optional(string, "traffic-port")<br/>      protocol            = optional(string, null)<br/>      matcher             = optional(string, "200-299")<br/>      interval            = optional(number, 30)<br/>      timeout             = optional(number, 5)<br/>      healthy_threshold   = optional(number, 2)<br/>      unhealthy_threshold = optional(number, 3)<br/>    }), {})<br/>  }))</pre> | `{}` | no |
 | <a name="input_alb_security_group_id"></a> [alb\_security\_group\_id](#input\_alb\_security\_group\_id) | Security group ID of the ALB. Required for enable\_alb\_integration are both set. Used to create security group rules allowing ALB traffic to reach the mTLS proxy. | `string` | `null` | no |
-| <a name="input_alb_target_group_protocol"></a> [alb\_target\_group\_protocol](#input\_alb\_target\_group\_protocol) | Protocol for the ALB target group. Use HTTPS if the container expects TLS traffic. | `string` | `"HTTP"` | no |
 | <a name="input_command"></a> [command](#input\_command) | Only for testing. Setting this will trigger a SecurityHub alert. Overrides the default container command. | `list(string)` | `null` | no |
 | <a name="input_container_environment"></a> [container\_environment](#input\_container\_environment) | The environment variables to pass to the container | <pre>list(object({<br/>    name  = string<br/>    value = string<br/>  }))</pre> | `[]` | no |
 | <a name="input_container_secrets"></a> [container\_secrets](#input\_container\_secrets) | The secrets to pass to the container. For more information, see [Specifying Sensitive Data](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/specifying-sensitive-data.html) in the Amazon Elastic Container Service Developer Guide | <pre>list(object({<br/>    name      = string<br/>    valueFrom = string<br/>  }))</pre> | `[]` | no |
@@ -79,7 +74,6 @@ A demo with use of ALB and ACM is in `services/612-tftesting-ecs-stack`
 | <a name="input_deployment_minimum_healthy_percent"></a> [deployment\_minimum\_healthy\_percent](#input\_deployment\_minimum\_healthy\_percent) | Lower limit (as a percentage of desired\_count) of the number of running tasks<br/>that must remain healthy during a deployment.<br/>Default is 100 — no tasks are taken down before new ones are healthy. | `number` | `100` | no |
 | <a name="input_desired_count"></a> [desired\_count](#input\_desired\_count) | Number of instances of the task definition to place and keep running. | `number` | `1` | no |
 | <a name="input_ecr_repository_url"></a> [ecr\_repository\_url](#input\_ecr\_repository\_url) | ECR repository URL. If not provided, will be constructed from<br/>platform and service variables using the standard naming convention:<br/>{account}.dkr.ecr.{region}.amazonaws.com/{app}-{env}-{service} | `string` | `null` | no |
-| <a name="input_enable_alb_integration"></a> [enable\_alb\_integration](#input\_enable\_alb\_integration) | Enable ALB integration. Must be set to true when alb\_listener\_arn is provided.<br/>Required as a separate flag because count on data sources and resources<br/>must be determinable at plan time, before the listener ARN is known. | `bool` | `false` | no |
 | <a name="input_enable_datadog_agent"></a> [enable\_datadog\_agent](#input\_enable\_datadog\_agent) | Whether to include the Datadog agent sidecar container. Disable for batch/job tasks, tasks with tight resource limits, or tasks without Datadog network access. | `bool` | `true` | no |
 | <a name="input_enable_datadog_synthetics_ingress"></a> [enable\_datadog\_synthetics\_ingress](#input\_enable\_datadog\_synthetics\_ingress) | Whether to include the security group ingress rule allowing traffic from the CDAP Datadog private location synthetic test runner. | `bool` | `false` | no |
 | <a name="input_enable_execute_command"></a> [enable\_execute\_command](#input\_enable\_execute\_command) | Used only for testing. Requires task role to have ssm Permissions for ECS Exec. | `bool` | `false` | no |
@@ -117,7 +111,7 @@ A demo with use of ALB and ACM is in `services/612-tftesting-ecs-stack`
 ## Modules
 
 | Name | Source | Version |
-|------|--------|---------|
+| ---- | ------ | ------- |
 | <a name="module_app_logs"></a> [app\_logs](#module\_app\_logs) | ../cloudwatch_log_group | n/a |
 | <a name="module_datadog_logs"></a> [datadog\_logs](#module\_datadog\_logs) | ../cloudwatch_log_group | n/a |
 
@@ -129,7 +123,7 @@ A demo with use of ALB and ACM is in `services/612-tftesting-ecs-stack`
 ## Resources
 
 | Name | Type |
-|------|------|
+| ---- | ---- |
 | [aws_ecs_service.this](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/ecs_service) | resource |
 | [aws_ecs_task_definition.this](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/ecs_task_definition) | resource |
 | [aws_iam_policy.ecs_exec](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/iam_policy) | resource |
@@ -175,14 +169,14 @@ A demo with use of ALB and ACM is in `services/612-tftesting-ecs-stack`
 ## Outputs
 
 | Name | Description |
-|------|-------------|
+| ---- | ----------- |
 | <a name="output_ecs_service_id"></a> [ecs\_service\_id](#output\_ecs\_service\_id) | ID of the ECS service. |
 | <a name="output_ecs_service_name"></a> [ecs\_service\_name](#output\_ecs\_service\_name) | Full name of the ECS service. |
 | <a name="output_full_name_override"></a> [full\_name\_override](#output\_full\_name\_override) | Full name of the ECS service. |
-| <a name="output_listener_rule_arn"></a> [listener\_rule\_arn](#output\_listener\_rule\_arn) | ARN of the ALB listener rule (if ALB integration is enabled). |
+| <a name="output_listener_rule_arns"></a> [listener\_rule\_arns](#output\_listener\_rule\_arns) | Map of ALB listener rule ARNs, keyed by alb\_configuration key. |
 | <a name="output_service"></a> [service](#output\_service) | The ECS service resource. |
 | <a name="output_service_connect_role_arn"></a> [service\_connect\_role\_arn](#output\_service\_connect\_role\_arn) | ARN of the Service Connect IAM role (if Service Connect is enabled). |
-| <a name="output_target_group_arn"></a> [target\_group\_arn](#output\_target\_group\_arn) | ARN of the ALB target group (if ALB integration is enabled). |
+| <a name="output_target_group_arns"></a> [target\_group\_arns](#output\_target\_group\_arns) | Map of ALB target group ARNs, keyed by alb\_configuration key. |
 | <a name="output_task_definition"></a> [task\_definition](#output\_task\_definition) | The ECS task definition resource. |
 | <a name="output_task_role_arn"></a> [task\_role\_arn](#output\_task\_role\_arn) | ARN of the ECS task role (module-managed or externally provided). |
 | <a name="output_task_security_group_id"></a> [task\_security\_group\_id](#output\_task\_security\_group\_id) | ID of the ECS task security group (module-managed or first caller-provided). |

@@ -185,13 +185,13 @@ func StarlarkToGolang(data starlark.Value) (any, error) {
 		f64, _ := starlark.AsFloat(data)
 		return f64, nil
 	case "int":
-		var i int64
-		starlark.AsInt(data, &i)
-		return i, nil
+		var anInt int64
+		starlark.AsInt(data, &anInt)
+		return anInt, nil
 	case "int64":
-		var i int64
-		starlark.AsInt(data, &i)
-		return i, nil
+		var anInt64 int64
+		starlark.AsInt(data, &anInt64)
+		return anInt64, nil
 	case "list":
 		t := getListType(data.(*starlark.List))
 		switch t {
@@ -201,16 +201,10 @@ func StarlarkToGolang(data starlark.Value) (any, error) {
 				return nil, err
 			}
 			return ls, nil
-		case "int":
+		case "int", "int64":
 			// All lists of integers in Starlark will contain
 			// values of type starlark.Int. We want those to always
 			// come back as int64 values. So, catch this as type int64.
-			ls, err := convertStarlarkList[int64](data.(*starlark.List))
-			if err != nil {
-				return nil, err
-			}
-			return ls, nil
-		case "int64":
 			ls, err := convertStarlarkList[int64](data.(*starlark.List))
 			if err != nil {
 				return nil, err

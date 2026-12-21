@@ -7,6 +7,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/CMSgov/cdap/terraform/services/121-its-log/app/src/api/internal/constants"
 	"github.com/CMSgov/cdap/terraform/services/121-its-log/app/src/api/internal/metabase"
 	"github.com/CMSgov/cdap/terraform/services/121-its-log/app/src/api/internal/testsupport"
 	"github.com/CMSgov/cdap/terraform/services/121-its-log/app/src/api/internal/types"
@@ -23,10 +24,21 @@ var instanceCount int = 4
 // creation of instance databases and the archived data. Good for debugging
 // and local testing. Leaving it `false` will use a t.TempDir() which is
 // cleaned up automatically by the test engine.
-var useHomeDirectory bool = false
+//
+// WARNING: On a Mac, there is a complex interplay with /tmp, and it is likely
+// because it is simlinked to /var. This seems to cause problems for DuckDB
+// while working under the unit tests. For now, leave this value as true.
+// That will force using a "real" filesystem at a location determined by
+// the test config.
+var useHomeDirectory bool = true
 
 func TestConsolidate(t *testing.T) {
-	testsupport.SetupTestEnv(t, testsupport.TestStorageTempDirectory)
+	if useHomeDirectory {
+		testsupport.SetupTestEnv(t, testsupport.TestStorageHomeDirectory)
+	} else {
+		testsupport.SetupTestEnv(t, testsupport.TestStorageTempDirectory)
+	}
+
 	app := testsupport.RandomApp("puppers")
 	testsupport.CreateInstanceDbs(t, app, instanceCount, eventsPerInstance)
 	// This consolidates the DBs, and makes sure they exist
@@ -126,7 +138,10 @@ func createConsolidatedDbs(app types.App, t *testing.T) {
 }
 
 func assertConsolidated(t *testing.T, cp metabase.MetaParams) {
-	Consolidate(cp)
+	err := Consolidate(cp)
+	if err != nil {
+		t.Error(err)
+	}
 	count := countFiles(cp.Glob())
 	assert.Greater(t, count, 0)
 }
@@ -138,9 +153,9 @@ func cleanupDirectories(t *testing.T, app types.App) {
 			baseDir = path.Join(os.Getenv("HOME"), ".its-log", dir)
 		} else {
 			if dir == "data" {
-				baseDir = viper.GetString("storage.path")
+				baseDir = viper.GetString(constants.VIPER_STORAGE_PATH)
 			} else {
-				baseDir = viper.GetString("archive.path")
+				baseDir = viper.GetString(constants.VIPER_ARCHIVE_PATH)
 			}
 		}
 

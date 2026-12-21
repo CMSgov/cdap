@@ -220,6 +220,19 @@ variable "privatelink_private_dns_name" {
   default     = null
 }
 
+variable "privatelink_eni_cidrs" {
+  description = "List of additional VPC CIDRs to allow VPC endpoint ENI connection cross-VPC."
+  type        = list(string)
+  default     = []
+
+  validation {
+    condition = alltrue([
+      for c in var.privatelink_eni_cidrs : can(cidrhost(c, 0))
+    ])
+    error_message = "Each value in privatelink_eni_cidrs must be a valid CIDR block."
+  }
+}
+
 variable "enable_deletion_protection" {
   description = "Override deletion protection on the ALB. Leave null to default to true for external (!internal) ALBs and false for internal ones."
   type        = bool

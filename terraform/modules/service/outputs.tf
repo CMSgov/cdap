@@ -23,14 +23,14 @@ output "task_definition" {
   value       = aws_ecs_task_definition.this
 }
 
-output "target_group_arn" {
-  description = "ARN of the ALB target group (if ALB integration is enabled)."
-  value       = local.enable_alb_integration ? aws_lb_target_group.this[0].arn : null
+output "target_group_arns" {
+  description = "Map of ALB target group ARNs, keyed by alb_configuration key."
+  value       = { for k, v in aws_lb_target_group.this : k => v.arn }
 }
 
-output "listener_rule_arn" {
-  description = "ARN of the ALB listener rule (if ALB integration is enabled)."
-  value       = local.enable_alb_integration ? aws_lb_listener_rule.this[0].arn : null
+output "listener_rule_arns" {
+  description = "Map of ALB listener rule ARNs, keyed by alb_configuration key."
+  value       = { for k, v in aws_lb_listener_rule.this : k => v.arn }
 }
 
 output "service_connect_role_arn" {

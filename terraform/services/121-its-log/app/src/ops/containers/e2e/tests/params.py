@@ -50,4 +50,6 @@ class KV:
         return len(self._data)
 
 
-PARAMS = None
+# Export the symbol, but expect it
+# to be initialized by the user
+params = None

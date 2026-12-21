@@ -8,4 +8,4 @@ image:
 ecs:
   cluster: cdap-test-tftesting
 
-services_enabled: false
+services_enabled: true

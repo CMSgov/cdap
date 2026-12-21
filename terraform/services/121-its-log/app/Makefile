@@ -5,6 +5,7 @@ prep-local:
 	mkdir -p ${HOME}/.its-log/data
 	mkdir -p ${HOME}/.its-log/archive
 	mkdir -p ${HOME}/.its-log/export
+	mkdir -p ${HOME}/.its-log/coverage
 
 # Changes to go.mod should always happen locally, and undergo review.
 # Never run `go mod tidy` as part of a build process.
@@ -13,16 +14,24 @@ build: prep-local
 		go build \
 		-o its-log .
 
-test:
-	cd src/api ; go test -cover -coverprofile=coverage.out ./...
+test: prep-local
+	cd src/api ; go test ./...
 
-coverage: test
-	cd src/api ; go tool cover -html=coverage.out
+#cd src/api ; go tool cover -html=coverage.out
+coverage: prep-local
+	cd src/api ; go test ./... -coverprofile="${HOME}/.its-log/coverage/coverage.out" -json > "${HOME}/.its-log/coverage/report.json"
+
+container-builder: prep-local
+	$(CONTAINER_CMD) build --target="builder" -t itslog-api:builder -f Dockerfile --load .
 
 container-api: prep-local
 	$(CONTAINER_CMD) build -t itslog-api:latest -f Dockerfile --load .
 
-container-e2e: prep-local
+e2e-reqs:
+	cd src/ops/containers/e2e ; $(CONTAINER_CMD) build -t itslog:reqs -f Dockerfile.generate_reqs .
+	cd src/ops/containers/e2e ; echo ${PWD} ; $(CONTAINER_CMD) run -v ${PWD}/src/ops/containers/e2e:/reqs -t itslog:reqs
+
+container-e2e: prep-local e2e-reqs
 	$(CONTAINER_CMD) build -t itslog-e2e:latest -f src/ops/containers/e2e/Dockerfile --load .
 
 container-k6: prep-local

@@ -1,6 +1,5 @@
 from .create_etl import create_etl
 from .log_create import log_create
-from .params import PARAMS
 from .run_etl import run_etl
 from .summary_read import summary_read
 from http import HTTPStatus
@@ -8,11 +7,11 @@ import sys
 import time
 
 
-def create_N_events(PARAMS, N, cluster, tags, data):
+def create_N_events(params, N, cluster, tags, data):
     # Create one event
     created = 0
     for _ in range(N):
-        res = log_create(PARAMS, cluster, tags, data)
+        res = log_create(params, cluster, tags, data)
         if res.status_code == HTTPStatus.OK:
             created += 1
         else:

@@ -16,6 +16,7 @@ import (
 	"go.uber.org/zap"
 
 	"github.com/CMSgov/cdap/terraform/services/121-its-log/app/src/api/internal/base"
+	"github.com/CMSgov/cdap/terraform/services/121-its-log/app/src/api/internal/constants"
 	"github.com/CMSgov/cdap/terraform/services/121-its-log/app/src/api/internal/types"
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
@@ -83,11 +84,11 @@ func SetupTestEnv(t *testing.T, location TestStorageLocation) {
 	viper.SetEnvPrefix("ITSLOG")
 	viper.AutomaticEnv()
 
-	err := os.MkdirAll(viper.GetString("storage.path"), 0755)
+	err := os.MkdirAll(viper.GetString(constants.VIPER_STORAGE_PATH), 0755)
 	if err != nil {
 		t.Error("could not create storage directory for testing")
 	}
-	err = os.MkdirAll(viper.GetString("archive.path"), 0755)
+	err = os.MkdirAll(viper.GetString(constants.VIPER_STORAGE_PATH), 0755)
 	if err != nil {
 		t.Error("could not create archive directory for testing")
 	}
@@ -106,7 +107,7 @@ func SetupTestEnv(t *testing.T, location TestStorageLocation) {
 
 func SetupTestRouter(t *testing.T, rsf func(types.ServeParams) (*gin.Engine, []context.CancelFunc)) (*gin.Engine, []context.CancelFunc) {
 	engine, cancels := rsf(types.ServeParams{
-		Mode: viper.GetString("ginmode"),
+		Mode: viper.GetString(constants.VIPER_GINMODE),
 	})
 
 	gin.SetMode(gin.TestMode)

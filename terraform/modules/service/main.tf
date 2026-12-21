@@ -16,14 +16,17 @@ locals {
     "sc.${local.cluster_name}.internal.cms.gov"
   )
 
-  enable_alb_integration = var.enable_alb_integration && var.alb_listener_arn != null
+  effective_alb_configuration = {
+    for k, v in var.alb_configuration : k => merge(v, {
+      target_group_protocol = coalesce(v.target_group_protocol, "HTTP")
+      health_check = merge(v.health_check, {
+        protocol = coalesce(v.health_check.protocol, "HTTP")
+        port     = coalesce(v.health_check.port, "traffic-port")
+      })
+    })
+  }
 
-  effective_tg_protocol = coalesce(var.alb_target_group_protocol, "HTTP")
-
-  effective_health_check_protocol = coalesce(var.alb_health_check.protocol, "HTTP")
-
-  # ALB health check targets the dedicated plain HTTP health port
-  effective_health_check_port = coalesce(var.alb_health_check.port, "traffic-port")
+  enable_alb_integration = length(local.effective_alb_configuration) > 0
 
   proxy_upstream_port = var.enable_mtls_sidecar ? try(
     [for pm in coalesce(var.port_mappings, []) : pm.containerPort
@@ -62,8 +65,12 @@ locals {
     }
   ]
 
-  alb_container_port          = local.enable_alb_integration && var.alb_port_name != null ? try(local.port_map[var.alb_port_name], null) : null
-  alb_ingress_port            = local.enable_mtls_sidecar ? var.proxy_listen_port : local.alb_container_port
+  alb_container_ports = {
+    for k, v in local.effective_alb_configuration : k => try(local.port_map[v.port_name], null)
+  }
+  alb_ingress_ports = local.enable_mtls_sidecar ? {
+    for k, v in local.effective_alb_configuration : k => var.proxy_listen_port
+  } : local.alb_container_ports
   use_external_load_balancers = var.load_balancers != null && !local.enable_alb_integration
 
   ###############
@@ -149,7 +156,20 @@ locals {
   falcon_volume_name = "crowdstrike-falcon-volume"
   falcon_mount_path  = "/tmp/CrowdStrike"
   falcon_init_name   = "crowdstrike-falcon-init-container"
-  falcon_repo        = "${var.platform.account_id}.dkr.ecr.${var.platform.primary_region.name}.amazonaws.com/cdap-crowdstrike-falcon"
+
+  # Writable sensor workspace, as added by the CMS patching utility. The init container (root) makes
+  # it world-writable so the sensor can use it while the app's root filesystem stays read-only.
+  falcon_private_volume_name = "crowdstrike-private-${local.service_name}"
+  falcon_private_init_path   = "/tmp/CrowdStrike-private-${local.service_name}"
+  falcon_private_app_path    = "/tmp/CrowdStrike-private"
+
+  # Init command per CPU architecture, from the CMS patching utility output (falcon-container 7.40.0-7903 and 8.12.0-8207).
+  # ARM64 also copies the aarch64 loader into rootfs/lib, which the ARM64 entrypoint prefix calls.
+  falcon_init_commands = {
+    ARM64  = "chmod u+rwx ${local.falcon_mount_path} && mkdir -p ${local.falcon_mount_path}/rootfs/lib && cp /lib/ld-linux-aarch64.so.1 ${local.falcon_mount_path}/rootfs/lib/ && cp -r /bin /etc /lib64 /usr /entrypoint-ecs.sh ${local.falcon_mount_path}/rootfs && chmod -R a=rX ${local.falcon_mount_path} && chmod -R a=rwX ${local.falcon_private_init_path}"
+    X86_64 = "chmod u+rwx ${local.falcon_mount_path} && mkdir -p ${local.falcon_mount_path}/rootfs && cp -r /bin /etc /lib64 /usr /entrypoint-ecs.sh ${local.falcon_mount_path}/rootfs && chmod -R a=rX ${local.falcon_mount_path} && chmod -R a=rwX ${local.falcon_private_init_path}"
+  }
+  falcon_repo = var.enable_crowdstrike_falcon ? data.aws_ecr_repository.crowdstrike_falcon[0].repository_url : ""
   falcon_image = (var.crowdstrike_falcon_image_digest != null
     ? "${local.falcon_repo}@${var.crowdstrike_falcon_image_digest}"
     : "${local.falcon_repo}:${var.crowdstrike_falcon_image_tag}"
@@ -165,8 +185,8 @@ locals {
   falcon_tags = "${var.platform.app},${var.platform.env},${local.cluster_name},${local.service_name}"
 
   # Dynamic-loader prefix that starts the sensor before the app's own entrypoint, per CPU architecture.
-  # Copied from the utility's output. ARM64 is null until captured from an ARM64 run
-  # (most services are ARM64, so this is required before team rollout).
+  # Copied from the CMS patching utility output (ARM64 verified with 7.40.0-7903 and 8.12.0-8207; X86_64 per
+  # CrowdStrike's documented pattern, to be confirmed on an x86 task definition).
   falcon_entrypoint_prefixes = {
     X86_64 = [
       "${local.falcon_mount_path}/rootfs/lib64/ld-linux-x86-64.so.2",
@@ -189,12 +209,10 @@ locals {
     essential              = false
     readonlyRootFilesystem = true # writes only to the shared volume
     user                   = "0:0"
-    entryPoint = [
-      "/bin/bash", "-c",
-      "chmod u+rwx ${local.falcon_mount_path} && mkdir ${local.falcon_mount_path}/rootfs && cp -r /bin /etc /lib64 /usr /entrypoint-ecs.sh ${local.falcon_mount_path}/rootfs && chmod -R a=rX ${local.falcon_mount_path}"
-    ]
+    entryPoint             = ["/bin/bash", "-c", lookup(local.falcon_init_commands, var.cpu_architecture, "")]
     mountPoints = [
-      { sourceVolume = local.falcon_volume_name, containerPath = local.falcon_mount_path, readOnly = false }
+      { sourceVolume = local.falcon_volume_name, containerPath = local.falcon_mount_path, readOnly = false },
+      { sourceVolume = local.falcon_private_volume_name, containerPath = local.falcon_private_init_path, readOnly = false },
     ]
     logConfiguration = {
       logDriver = "awslogs"
@@ -211,7 +229,10 @@ locals {
     entryPoint = var.enable_crowdstrike_falcon ? concat(coalesce(local.falcon_entrypoint_prefix, []), coalesce(var.entry_point, [])) : null
     mountPoints = var.enable_crowdstrike_falcon ? concat(
       coalesce(var.mount_points, []),
-      [{ sourceVolume = local.falcon_volume_name, containerPath = local.falcon_mount_path, readOnly = true }]
+      [
+        { sourceVolume = local.falcon_volume_name, containerPath = local.falcon_mount_path, readOnly = true },
+        { sourceVolume = local.falcon_private_volume_name, containerPath = local.falcon_private_app_path, readOnly = false },
+      ]
     ) : var.mount_points
     linuxParameters = var.enable_crowdstrike_falcon ? { capabilities = { add = ["SYS_PTRACE"] } } : null
     # SUCCESS (exit 0), not COMPLETE: the app never starts if the sensor setup failed (fail closed).
@@ -366,6 +387,15 @@ locals {
   }
 }
 
+check "alb_configuration_port_names_resolvable" {
+  assert {
+    condition = alltrue([
+      for k, v in var.alb_configuration : contains(keys(local.port_map), v.port_name)
+    ])
+    error_message = "Each alb_configuration[*].port_name must match a name in port_mappings, including the synthesized \"proxy\"/\"health\" entries created when enable_mtls_sidecar = true."
+  }
+}
+
 ##################
 # Cloudwatch
 ##################
@@ -456,7 +486,7 @@ resource "aws_ecs_task_definition" "this" {
   }
 
   dynamic "volume" {
-    for_each = var.enable_crowdstrike_falcon ? [local.falcon_volume_name] : []
+    for_each = var.enable_crowdstrike_falcon ? [local.falcon_volume_name, local.falcon_private_volume_name] : []
     content {
       name = volume.value
     }
@@ -550,11 +580,11 @@ resource "aws_ecs_service" "this" {
   }
 
   dynamic "load_balancer" {
-    for_each = local.enable_alb_integration ? [1] : []
+    for_each = local.effective_alb_configuration
     content {
-      target_group_arn = aws_lb_target_group.this[0].arn
+      target_group_arn = aws_lb_target_group.this[load_balancer.key].arn
       container_name   = var.service_name_override != null ? var.service_name_override : local.service_name
-      container_port   = local.alb_container_port
+      container_port   = local.alb_container_ports[load_balancer.key]
     }
   }
 
@@ -639,69 +669,73 @@ resource "aws_ecs_service" "this" {
 # ALB and Networking
 # -------------------------------------------------------
 locals {
-  # AWS target group name limit is 32 characters
-  target_group_name = "${substr("${local.service_name_full}-tg", 0, 26)}-${substr(lower(local.effective_tg_protocol), 0, 6)}"
+  # AWS target group name limit is 32 characters.
+  # Also requires a unique name, meaning we must account
+  # for each alb_configuration passed into the module.
+  target_group_names = {
+    for k, v in local.effective_alb_configuration :
+    k => "${substr("${local.service_name_full}-${k}", 0, 26)}-${substr(lower(v.target_group_protocol), 0, 6)}"
+  }
 }
 
 resource "aws_lb_target_group" "this" {
-  count = var.enable_alb_integration ? 1 : 0
-
-  name        = local.target_group_name
-  port        = local.alb_container_port
-  protocol    = local.effective_tg_protocol
+  for_each    = local.effective_alb_configuration
+  name        = local.target_group_names[each.key]
+  port        = local.alb_container_ports[each.key]
+  protocol    = each.value.target_group_protocol
   vpc_id      = var.platform.vpc_id
   target_type = "ip"
 
   health_check {
-    path                = var.alb_health_check.path
-    port                = local.effective_health_check_port
-    protocol            = local.effective_health_check_protocol
-    matcher             = var.alb_health_check.matcher
-    interval            = var.alb_health_check.interval
-    timeout             = var.alb_health_check.timeout
-    healthy_threshold   = var.alb_health_check.healthy_threshold
-    unhealthy_threshold = var.alb_health_check.unhealthy_threshold
+    path                = each.value["health_check"].path
+    port                = each.value["health_check"].port
+    protocol            = each.value["health_check"].protocol
+    matcher             = each.value["health_check"].matcher
+    interval            = each.value["health_check"].interval
+    timeout             = each.value["health_check"].timeout
+    healthy_threshold   = each.value["health_check"].healthy_threshold
+    unhealthy_threshold = each.value["health_check"].unhealthy_threshold
   }
 
   lifecycle {
     create_before_destroy = true
     precondition {
-      condition     = var.alb_port_name != null
+      condition     = each.value.port_name != null
       error_message = "alb_port_name is required when alb_listener_arn is set."
     }
 
     precondition {
-      condition     = var.alb_port_name == null || contains(keys(local.port_map), var.alb_port_name)
-      error_message = "alb_port_name '${coalesce(var.alb_port_name, "(null)")}' does not match any named port in port_mappings."
+      condition     = each.value.port_name == null || contains(keys(local.port_map), each.value.port_name)
+      error_message = "alb_port_name '${coalesce(each.value.port_name, "(null)")}' does not match any named port in port_mappings."
     }
 
     # Catch accidental HTTP misconfiguration when mTLS is enabled
     precondition {
-      condition     = !local.enable_mtls_sidecar || local.effective_tg_protocol == "HTTPS"
+      condition     = !local.enable_mtls_sidecar || local.effective_alb_configuration.target_group_protocol == "HTTPS"
       error_message = "Target group protocol must be HTTPS when mtls_cert_arn is set."
     }
 
     precondition {
-      condition     = !local.enable_mtls_sidecar || var.alb_target_group_protocol == null
+      condition     = !local.enable_mtls_sidecar || each.value.target_group_protocol == null
       error_message = "enable_mtls_sidecar is not supported with this ALB-integration path. The mTLS sidecar requires raw TLS pass-through, which only an NLB provides — an ALB terminates TLS before the container ever sees it. Front this service with an NLB target group instead."
     }
   }
 }
 
 resource "aws_lb_listener_rule" "this" {
-  count = var.enable_alb_integration ? 1 : 0
+  for_each = local.effective_alb_configuration
 
-  listener_arn = var.alb_listener_arn
-  priority     = var.alb_priority
+  listener_arn = each.value.listener_arn
+  priority     = each.value.priority
 
   action {
     type             = "forward"
-    target_group_arn = aws_lb_target_group.this[0].arn
+    target_group_arn = aws_lb_target_group.this[each.key].arn
   }
 
   condition {
     path_pattern {
-      values = var.alb_path_patterns
+      values = each.value.path_patterns
     }
   }
 }

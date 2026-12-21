@@ -160,7 +160,8 @@ data "aws_iam_policy_document" "service_connect_base" {
     sid = "AllowPCATrustChainRefad"
     actions = [
       "acm-pca:GetCertificateAuthorityCertificate",
-      "acm-pca:DescribeCertificateAuthority"
+      "acm-pca:DescribeCertificateAuthority",
+      "acm-pca:GetCertificate"
     ]
     resources = data.aws_ram_resource_share.pace_ca.resource_arns
   }

@@ -200,9 +200,9 @@ fhir_generators = {
 }
 
 
-def test_simulate_api(PARAMS, kv: KV):
+def test_simulate_api(params, kv: KV):
     print("== test_simulate_api")
-    time.sleep(PARAMS.get("TIMEOUT"))
+    time.sleep(params.get("TIMEOUT"))
     created = 0
     for month in range(kv.get("start_month"), kv.get("end_month")):
         days_in_month = calendar.monthrange(2026, month)[1]
@@ -211,7 +211,8 @@ def test_simulate_api(PARAMS, kv: KV):
             the_day = datetime(2026, month, day, 0, 0, 0, 0, None)
             # Start daily inserts
             for _ in range(
-                random.randint(kv.get("daily_lower_bound"), kv.get("daily_upper_bound"))
+                random.randint(kv.get("daily_lower_bound"),
+                               kv.get("daily_upper_bound"))
             ):
                 key = random.choice(list(generators.keys()))
                 event = generators[key]()
@@ -224,7 +225,7 @@ def test_simulate_api(PARAMS, kv: KV):
                         tags.append("v2")
                     if "/v3" in event["path"]:
                         tags.append("v3")
-                res = log_create(PARAMS, None, tags, event, the_day)
+                res = log_create(params, None, tags, event, the_day)
                 if res.status_code == HTTPStatus.OK:
                     created += 1
                 else:
@@ -243,7 +244,8 @@ def test_simulate_api(PARAMS, kv: KV):
                             fhir_tags.append("v2")
                         if "/v3" in fhir_event["path"]:
                             fhir_tags.append("v3")
-                    res = log_create(PARAMS, None, fhir_tags, fhir_event, the_day)
+                    res = log_create(params, None, fhir_tags,
+                                     fhir_event, the_day)
                     if res.status_code == HTTPStatus.OK:
                         created += 1
                     else:
@@ -254,7 +256,7 @@ def test_simulate_api(PARAMS, kv: KV):
             # Sleep so buffers flush
             time.sleep(1.5)
             test_consolidate(
-                PARAMS,
+                params,
                 {
                     "consolidation_timeframe": "daily",
                     "year": 2026,
@@ -264,7 +266,7 @@ def test_simulate_api(PARAMS, kv: KV):
             )
             for script in ["app-metrics", "global-metrics"]:
                 test_create_etl(
-                    PARAMS,
+                    params,
                     "starlark/" + script + ".star",
                     {
                         "consolidation_timeframe": "daily",
@@ -274,9 +276,9 @@ def test_simulate_api(PARAMS, kv: KV):
                     },
                 )
             for script in ["app-metrics", "global-metrics"]:
-                PARAMS.set("TIMEOUT", 20)
+                params.set("TIMEOUT", 20)
                 test_run_etl(
-                    PARAMS,
+                    params,
                     script,
                     {
                         "consolidation_timeframe": "daily",
@@ -285,5 +287,5 @@ def test_simulate_api(PARAMS, kv: KV):
                         "day": day,
                     },
                 )
-                PARAMS.set("TIMEOUT", 4)
+                params.set("TIMEOUT", 4)
     return created

@@ -8,6 +8,7 @@ import (
 	"time"
 	"uuid"
 
+	"github.com/CMSgov/cdap/terraform/services/121-its-log/app/src/api/internal/constants"
 	"github.com/CMSgov/cdap/terraform/services/121-its-log/app/src/api/internal/testsupport"
 	"github.com/CMSgov/cdap/terraform/services/121-its-log/app/src/api/internal/types"
 	"github.com/spf13/viper"
@@ -31,7 +32,7 @@ func TestCreateLog(t *testing.T) {
 	testify.Equal(t, 200, w.Code)
 	// Need to wait for the buffer to flush
 	// if we want to see data in a database
-	time.Sleep(time.Duration(viper.GetInt("buffer.flushwaitsec")+1) * time.Second)
+	time.Sleep(time.Duration(viper.GetInt(constants.VIPER_BUFFER_FLUSHWAITSEC)+1) * time.Second)
 	t.Log("goroutines at end:", runtime.NumGoroutine())
 }
 
@@ -46,7 +47,7 @@ func TestCreateManyLogs(t *testing.T) {
 	}
 	// Need to wait for the buffer to flush
 	// if we want to see data in a database
-	time.Sleep(time.Duration(viper.GetInt("buffer.flushwaitsec")+1) * time.Second)
+	time.Sleep(time.Duration(viper.GetInt(constants.VIPER_BUFFER_FLUSHWAITSEC)+1) * time.Second)
 	slices.Reverse(cancels)
 	for _, cancel := range cancels {
 		cancel()
@@ -85,5 +86,5 @@ func TestCreateWithClusters(t *testing.T) {
 	}
 	// Need to wait for the buffer to flush
 	// if we want to see data in a database
-	time.Sleep(time.Duration(viper.GetInt("buffer.flushwaitsec")+1) * time.Second)
+	time.Sleep(time.Duration(viper.GetInt(constants.VIPER_BUFFER_FLUSHWAITSEC)+1) * time.Second)
 }

@@ -21,8 +21,8 @@ import (
 )
 
 func SetupRouter(params types.ServeParams) (*gin.Engine, []context.CancelFunc) {
-	bufferLength := viper.GetInt("buffer.length")
-	bufferFlushWaitSec := viper.GetInt("buffer.flushwaitsec")
+	bufferLength := viper.GetInt(constants.VIPER_BUFFER_LENGTH)
+	bufferFlushWaitSec := viper.GetInt(constants.VIPER_BUFFER_FLUSHWAITSEC)
 	log.Printf("buffer length: %d flushwaitsec: %d\n", bufferLength, bufferFlushWaitSec)
 
 	// Build the process network for buffering and
@@ -47,6 +47,8 @@ func SetupRouter(params types.ServeParams) (*gin.Engine, []context.CancelFunc) {
 	// If we're in debug mode, include the profiling tools.
 	// Note these are wide open. Do not run in production.
 	if params.Mode == "debug" {
+		zap.L().Debug("enabling pprof debugging support",
+			zap.String("params.mode", params.Mode))
 		pprof.Register(engine, "debug/pprof")
 	}
 
@@ -62,8 +64,8 @@ func Serve(params types.ServeParams) {
 		zap.L().Error("validator setup failure", zap.Error(err))
 		panic("could not setup json validators")
 	}
-	host := viper.GetString("serve.host")
-	port := viper.GetString("serve.port")
+	host := viper.GetString(constants.VIPER_SERVE_HOST)
+	port := viper.GetString(constants.VIPER_SERVE_PORT)
 
 	// We have some contexts for the channels that handle log events.
 	// Those need to be canceled before exiting to prevent leaks.
@@ -90,7 +92,7 @@ func PourGin(chEvtOut chan<- *types.Event) *gin.Engine {
 	}
 
 	// See https://gin-gonic.com/en/docs/deployment/
-	router.SetTrustedProxies(strings.Split(viper.GetString("proxies"), ","))
+	router.SetTrustedProxies(strings.Split(viper.GetString(constants.VIPER_PROXIES), ","))
 
 	log.Println("Setting default CORS handling")
 	router.Use(cors.New(cors.Config{
