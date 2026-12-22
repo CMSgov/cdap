@@ -20,12 +20,12 @@ WORKDIR /app
 
 USER root
 
-RUN mkdir -p /etc/datadog/certs
-COPY --from=builder /build/ /etc/datadog/certs/
-RUN chown -R dog:dog /etc/datadog
+COPY --from=builder --chown=dog:dog /build/ /etc/datadog/certs/
 
 ENV DATADOG_WORKER_ENABLE_STATUS_PROBES=true
 ENV DATADOG_ENABLE_DEFAULT_BLOCKED_IP_RANGES=true
+
+USER dog
 
 EXPOSE 8080
 
