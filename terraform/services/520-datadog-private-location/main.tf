@@ -154,10 +154,6 @@ module "ecs_datadog_synthetics_ca" {
     timeout     = 5
   }
 
-
-  # No ALB needed as this service makes outbound calls only
-  alb_listener_arn = null
-
   # No inbound ports needed, Datadog private location is a pull based service
   port_mappings = null
 
@@ -167,11 +163,4 @@ module "ecs_datadog_synthetics_ca" {
     enable   = true
     rollback = true # Auto-rollback is safe here — no stateful issues
   }
-}
-
-resource "aws_ssm_parameter" "task_security_group_id_ca" {
-  name        = "/cdap/${var.env}/datadog/nonsensitive/private_location_task_security_group_id_ca"
-  value       = module.ecs_datadog_synthetics_ca.task_security_group_id
-  type        = "String"
-  description = "Security group ID for the Datadog private location ECS task"
 }

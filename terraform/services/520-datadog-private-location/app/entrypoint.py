@@ -1,33 +1,71 @@
 import boto3
+from botocore.exceptions import ClientError, CredentialRetrievalError, NoCredentialsError, PartialCredentialsError
 
-ram_client = boto3.client('ram')
-pca_client = boto3.client('acm-pca')
+# Set default region
+session = boto3.Session(region_name="us-east-1")
 
-# Lookup pace-ca-g1 shared resource from RAM, Assumes there will only be one pace-ca-g1 shared resource
-shares = ram_client.get_resource_shares(
-    resourceOwner='OTHER-ACCOUNTS',
-    name='pace-ca-g1',
-    resourceShareStatus='ACTIVE'
-)['resourceShares']
+ram_client = session.client('ram')
+pca_client = session.client('acm-pca')
 
-share_arn = shares[0]['resourceShareArn']
+# Name of RAM resource to lookup
+SHARE_NAME = "pace-ca-g1"
 
-# Get the PCA ARN
-resources = ram_client.list_resources(
-    resourceOwner='OTHER-ACCOUNTS',
-    resourceShareArns=[share_arn],
-    resourceType='acm-pca:certificate-authority'
-)['resources']
+# Validate if AWS credentials are configured
+try:
+    credentials = session.get_credentials()
+    if credentials is None:
+        raise RuntimeError("No AWS credentials found. Configure environment variables, an AWS profile, or an IAM role.")
+    credentials.get_frozen_credentials()
+except (NoCredentialsError, PartialCredentialsError, CredentialRetrievalError) as e:
+    raise RuntimeError(f"Invalid or missing AWS credentials: {e}") from e
 
-pca_arn = resources[0]['arn']
+try:
+    # 1. Lookup shared resource from RAM
+    shares = ram_client.get_resource_shares(
+        resourceOwner="OTHER-ACCOUNTS",
+        name=SHARE_NAME,
+        resourceShareStatus="ACTIVE",
+    ).get("resourceShares", [])
 
-# Get the CA certificate and chain from PCA
-ca_response = pca_client.get_certificate_authority_certificate(
-    CertificateAuthorityArn=pca_arn
-)
+    if not shares:
+        raise RuntimeError(f"No active RAM resource share found with name '{SHARE_NAME}'.")
+    if len(shares) > 1:
+        raise RuntimeError(f"Expected 1 active RAM share named '{SHARE_NAME}', found {len(shares)}.")
 
-ca_cert = ca_response['Certificate']
-cert_chain = ca_response.get('CertificateChain')
+    share_arn = shares[0]["resourceShareArn"]
+
+    # 2. Get the PCA ARN
+    resources = ram_client.list_resources(
+        resourceOwner="OTHER-ACCOUNTS",
+        resourceShareArns=[share_arn],
+        resourceType="acm-pca:certificate-authority",
+    ).get("resources", [])
+
+    if not resources:
+        raise RuntimeError(f"No ACM PCA resources found in share '{share_arn}'.")
+    if len(resources) > 1:
+        raise RuntimeError(f"Expected 1 ACM PCA resource in share '{share_arn}', found {len(resources)}.")
+
+    pca_arn = resources[0]["arn"]
+
+    # 3. Get the CA certificate and chain from PCA
+    ca_response = pca_client.get_certificate_authority_certificate(
+        CertificateAuthorityArn=pca_arn
+    )
+
+    ca_cert = ca_response.get("Certificate", "").strip()
+    if not ca_cert:
+        raise RuntimeError(f"Empty certificate returned for PCA '{pca_arn}'.")
+
+    cert_chain = ca_response.get("CertificateChain", "").strip()
+
+except (NoCredentialsError, PartialCredentialsError, CredentialRetrievalError) as e:
+    raise RuntimeError(f"AWS credential error during API call: {e}") from e
+except ClientError as e:
+    error_code = e.response.get("Error", {}).get("Code", "")
+    if error_code in {"ExpiredToken", "ExpiredTokenException", "InvalidClientTokenId", "UnrecognizedClientException"}:
+        raise RuntimeError(f"AWS credentials are expired or invalid ({error_code}): {e}") from e
+    raise RuntimeError(f"AWS API error while fetching PCA certificate: {e}") from e
 
 # Write CA certificate to datadog certificate directory
 ca_bundle = f"{ca_cert}\n{cert_chain}\n" if cert_chain else f"{ca_cert}\n"
