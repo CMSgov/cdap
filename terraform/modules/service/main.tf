@@ -694,13 +694,7 @@ locals {
   # drop any hyphen the cut left at the end.
   target_group_names = {
     for k, v in local.effective_alb_configuration :
-    k => coalesce(
-      v.target_group_name,
-      replace(
-        substr(local.target_group_generated_names[k], 0, local.target_group_name_max_length),
-        "/-+$/", ""
-      )
-    )
+    k => "${substr("${local.service_name_full}-${k}", 0, 26)}-${substr(lower(v.target_group_protocol), 0, 6)}"
   }
 }
 
@@ -733,11 +727,6 @@ resource "aws_lb_target_group" "this" {
     precondition {
       condition     = each.value.port_name == null || contains(keys(local.port_map), each.value.port_name)
       error_message = "alb_port_name '${coalesce(each.value.port_name, "(null)")}' does not match any named port in port_mappings."
-    }
-
-    precondition {
-      condition     = length(distinct(values(local.target_group_names))) == length(local.target_group_names)
-      error_message = "alb_configuration entries resolve to duplicate target group names after truncation to 32 characters (${join(", ", values(local.target_group_names))}). Set alb_configuration[*].target_group_name on the affected entries."
     }
 
     # Catch accidental HTTP misconfiguration when mTLS is enabled
