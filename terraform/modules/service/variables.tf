@@ -277,10 +277,12 @@ variable "alb_configuration" {
     priority                - Listener rule priority (1-50000), unique per entry
     path_patterns           - Path pattern conditions for the listener rule
     target_group_protocol   - Protocol for the target group (HTTP or HTTPS)
-    target_group_name       - Explicit target group name (max 32 chars). Defaults to
-                              "{app}-{env}-{service}-{protocol}" truncated from the end
-                              to 32 characters. Required when multiple entries would
-                              otherwise generate the same default name.
+    target_group_name       - Explicit target group name (max 32 chars). Defaults to 
+                              "{app}-{env}-{service}-{protocol}" for a single entry, or
+                              "{app}-{env}-{service}-{key}-{protocol}" when the service
+                              has several entries, truncated from the end to 32 characters.
+                              Only needed if two long default names truncate to the same
+                              string.
     security_group_id       - Security group ID for the ALB
     health_check            - Target group health check settings
   EOT
