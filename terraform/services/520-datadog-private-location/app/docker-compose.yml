@@ -1,8 +1,9 @@
 services:
-  app:
+  datadog-private-location:
     build:
       context: .
       dockerfile: Dockerfile
+    container_name: datadog-synthetics-worker
     working_dir: /app
     volumes:
       - ./coverage:/app/coverage
@@ -16,4 +17,3 @@ services:
       timeout: 5s
       retries: 3
       start_period: 60s
-      

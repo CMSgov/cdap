@@ -31,6 +31,6 @@ cert_chain = ca_response.get('CertificateChain')
 
 # Write CA certificate to datadog certificate directory
 ca_bundle = f"{ca_cert}\n{cert_chain}\n" if cert_chain else f"{ca_cert}\n"
-datadog_path = "/etc/datadog/certs/pace-ca.pem"
-with open(datadog_path, 'w', encoding='utf-8') as f:
+cert_path = "/build/pace-ca.pem"
+with open(cert_path, 'w', encoding='utf-8') as f:
     f.write(ca_bundle)
