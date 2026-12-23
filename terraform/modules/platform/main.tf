@@ -129,10 +129,6 @@ data "aws_security_group" "this" {
   name = each.key
 }
 
-data "aws_ssm_parameter" "platform_cidr" {
-  name            = "/cdap/sensitive/mgmt-vpc/cidr"
-  with_decryption = true
-}
 
 data "aws_iam_role" "this" {
   for_each = toset(local.aws_iam_role_names)

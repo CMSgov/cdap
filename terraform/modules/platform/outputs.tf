@@ -103,12 +103,6 @@ output "security_groups" {
   value       = data.aws_security_group.this
 }
 
-output "platform_cidr" {
-  description = "The CIDR-range for the CDAP-managed VPC for CI and other administrative functions."
-  sensitive   = true
-  value       = data.aws_ssm_parameter.platform_cidr.value
-}
-
 output "vpc_cidr" {
   description = "The CIDR-range for the VPC."
   sensitive   = true
