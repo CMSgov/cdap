@@ -17,7 +17,7 @@ COPY tests/ ./tests/
 FROM public.ecr.aws/amazonlinux/amazonlinux:2023 AS pyroot
 
 # Install python in rootfs
-RUN dnf install -y --forcearch=x86_64 --installroot=/rootfs --releasever=latest --setopt=install_weak_deps=False \
+RUN dnf install -y --forcearch=x86_64 --installroot=/rootfs --releasever=latest --setopt=install_weak_deps=False --setopt=tsflags=noscripts \
     python3.15 python3.15-pip && \
     dnf clean all --installroot=/rootfs
 
