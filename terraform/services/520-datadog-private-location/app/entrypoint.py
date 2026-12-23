@@ -69,6 +69,6 @@ except ClientError as e:
 
 # Write CA certificate to datadog certificate directory
 ca_bundle = f"{ca_cert}\n{cert_chain}\n" if cert_chain else f"{ca_cert}\n"
-cert_path = "/build/pace-ca.pem"
+cert_path = "pace-ca.pem"
 with open(cert_path, 'w', encoding='utf-8') as f:
     f.write(ca_bundle)
