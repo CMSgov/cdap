@@ -277,6 +277,12 @@ variable "alb_configuration" {
     priority                - Listener rule priority (1-50000), unique per entry
     path_patterns           - Path pattern conditions for the listener rule
     target_group_protocol   - Protocol for the target group (HTTP or HTTPS)
+    target_group_name       - Explicit target group name (max 32 chars). Defaults to 
+                              "{app}-{env}-{service}-{protocol}" for a single entry, or
+                              "{app}-{env}-{service}-{key}-{protocol}" when the service
+                              has several entries, truncated from the end to 32 characters.
+                              Only needed if two long default names truncate to the same
+                              string.
     security_group_id       - Security group ID for the ALB
     health_check            - Target group health check settings
   EOT
@@ -287,6 +293,7 @@ variable "alb_configuration" {
     priority              = number
     path_patterns         = optional(list(string), ["/*"])
     target_group_protocol = optional(string, "HTTP")
+    target_group_name     = optional(string, null)
     security_group_id     = optional(string, null)
 
     health_check = optional(object({
@@ -313,6 +320,14 @@ variable "alb_configuration" {
   validation {
     condition     = length(distinct([for k, v in var.alb_configuration : v.priority])) == length(var.alb_configuration)
     error_message = "alb_configuration priorities must be unique across all entries."
+  }
+
+  validation {
+    condition = alltrue([
+      for k, v in var.alb_configuration :
+      v.target_group_name == null || can(regex("^[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,30}[a-zA-Z0-9])?$", v.target_group_name))
+    ])
+    error_message = "alb_configuration[*].target_group_name must be 1-32 alphanumeric characters or hyphens and must not begin or end with a hyphen."
   }
 
   validation {
