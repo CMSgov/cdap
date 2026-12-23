@@ -45,9 +45,6 @@ COPY --from=builder --chown=dog:dog /app/deps ./deps
 COPY --from=builder --chown=dog:dog /app/entrypoint.py /etc/datadog/certs/
 COPY --from=builder --chown=dog:dog /app/tests ./tests/
 
-RUN printf '#!/bin/sh\nexec /opt/al2023/lib64/ld-linux-x86-64.so.2 --library-path /opt/al2023/lib64:/opt/al2023/usr/lib64 /opt/al2023/usr/bin/python3.15 "$@"\n' > /usr/local/bin/python && \
-    chmod +x /usr/local/bin/python
-
 ENV PYTHONPATH="/app/deps"
 ENV DATADOG_WORKER_ENABLE_STATUS_PROBES=true
 ENV DATADOG_ENABLE_DEFAULT_BLOCKED_IP_RANGES=true
