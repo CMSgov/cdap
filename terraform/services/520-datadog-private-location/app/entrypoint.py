@@ -1,74 +1,85 @@
+import os
+import sys
 import boto3
 from botocore.exceptions import ClientError, CredentialRetrievalError, NoCredentialsError, PartialCredentialsError
 
-# Set default region
-session = boto3.Session(region_name="us-east-1")
-
-ram_client = session.client('ram')
-pca_client = session.client('acm-pca')
-
 # Name of RAM resource to lookup
+DEFAULT_REGION = "us-east-1"
 SHARE_NAME = "pace-ca-g1"
+CERT_PATH = "/etc/datadog/certs/pace-ca.pem"
+DATADOG_ENTRYPOINT = "/home/dog/scripts/s6-init.sh"
 
-# Validate if AWS credentials are configured
-try:
-    credentials = session.get_credentials()
-    if credentials is None:
-        raise RuntimeError("No AWS credentials found. Configure environment variables, an AWS profile, or an IAM role.")
-    credentials.get_frozen_credentials()
-except (NoCredentialsError, PartialCredentialsError, CredentialRetrievalError) as e:
-    raise RuntimeError(f"Invalid or missing AWS credentials: {e}") from e
+def fetch_ca_certificate() -> None:
+    session = boto3.Session(region_name=DEFAULT_REGION)
+    ram_client = session.client('ram')
+    pca_client = session.client('acm-pca')
 
-try:
-    # 1. Lookup shared resource from RAM
-    shares = ram_client.get_resource_shares(
-        resourceOwner="OTHER-ACCOUNTS",
-        name=SHARE_NAME,
-        resourceShareStatus="ACTIVE",
-    ).get("resourceShares", [])
+    # Validate if AWS credentials are configured
+    try:
+        credentials = session.get_credentials()
+        if credentials is None:
+            raise RuntimeError("No AWS credentials found. Configure environment variables, an AWS profile, or an IAM role.")
+        credentials.get_frozen_credentials()
+    except (NoCredentialsError, PartialCredentialsError, CredentialRetrievalError) as e:
+        raise RuntimeError(f"Invalid or missing AWS credentials: {e}") from e
 
-    if not shares:
-        raise RuntimeError(f"No active RAM resource share found with name '{SHARE_NAME}'.")
-    if len(shares) > 1:
-        raise RuntimeError(f"Expected 1 active RAM share named '{SHARE_NAME}', found {len(shares)}.")
+    try:
+        # 1. Lookup shared resource from RAM
+        shares = ram_client.get_resource_shares(
+            resourceOwner="OTHER-ACCOUNTS",
+            name=SHARE_NAME,
+            resourceShareStatus="ACTIVE",
+        ).get("resourceShares", [])
 
-    share_arn = shares[0]["resourceShareArn"]
+        if not shares:
+            raise RuntimeError(f"No active RAM resource share found with name '{SHARE_NAME}'.")
+        if len(shares) > 1:
+            raise RuntimeError(f"Expected 1 active RAM share named '{SHARE_NAME}', found {len(shares)}.")
 
-    # 2. Get the PCA ARN
-    resources = ram_client.list_resources(
-        resourceOwner="OTHER-ACCOUNTS",
-        resourceShareArns=[share_arn],
-        resourceType="acm-pca:certificate-authority",
-    ).get("resources", [])
+        share_arn = shares[0]["resourceShareArn"]
 
-    if not resources:
-        raise RuntimeError(f"No ACM PCA resources found in share '{share_arn}'.")
-    if len(resources) > 1:
-        raise RuntimeError(f"Expected 1 ACM PCA resource in share '{share_arn}', found {len(resources)}.")
+        # 2. Get the PCA ARN
+        resources = ram_client.list_resources(
+            resourceOwner="OTHER-ACCOUNTS",
+            resourceShareArns=[share_arn],
+            resourceType="acm-pca:certificate-authority",
+        ).get("resources", [])
 
-    pca_arn = resources[0]["arn"]
+        if not resources:
+            raise RuntimeError(f"No ACM PCA resources found in share '{share_arn}'.")
+        if len(resources) > 1:
+            raise RuntimeError(f"Expected 1 ACM PCA resource in share '{share_arn}', found {len(resources)}.")
 
-    # 3. Get the CA certificate and chain from PCA
-    ca_response = pca_client.get_certificate_authority_certificate(
-        CertificateAuthorityArn=pca_arn
-    )
+        pca_arn = resources[0]["arn"]
 
-    ca_cert = ca_response.get("Certificate", "").strip()
-    if not ca_cert:
-        raise RuntimeError(f"Empty certificate returned for PCA '{pca_arn}'.")
+        # 3. Get the CA certificate and chain from PCA
+        ca_response = pca_client.get_certificate_authority_certificate(
+            CertificateAuthorityArn=pca_arn
+        )
 
-    cert_chain = ca_response.get("CertificateChain", "").strip()
+        ca_cert = ca_response.get("Certificate", "").strip()
+        if not ca_cert:
+            raise RuntimeError(f"Empty certificate returned for PCA '{pca_arn}'.")
 
-except (NoCredentialsError, PartialCredentialsError, CredentialRetrievalError) as e:
-    raise RuntimeError(f"AWS credential error during API call: {e}") from e
-except ClientError as e:
-    error_code = e.response.get("Error", {}).get("Code", "")
-    if error_code in {"ExpiredToken", "ExpiredTokenException", "InvalidClientTokenId", "UnrecognizedClientException"}:
-        raise RuntimeError(f"AWS credentials are expired or invalid ({error_code}): {e}") from e
-    raise RuntimeError(f"AWS API error while fetching PCA certificate: {e}") from e
+        cert_chain = ca_response.get("CertificateChain", "").strip()
 
-# Write CA certificate to datadog certificate directory
-ca_bundle = f"{ca_cert}\n{cert_chain}\n" if cert_chain else f"{ca_cert}\n"
-cert_path = "pace-ca.pem"
-with open(cert_path, 'w', encoding='utf-8') as f:
-    f.write(ca_bundle)
+    except (NoCredentialsError, PartialCredentialsError, CredentialRetrievalError) as e:
+        raise RuntimeError(f"AWS credential error during API call: {e}") from e
+    except ClientError as e:
+        error_code = e.response.get("Error", {}).get("Code", "")
+        if error_code in {"ExpiredToken", "ExpiredTokenException", "InvalidClientTokenId", "UnrecognizedClientException"}:
+            raise RuntimeError(f"AWS credentials are expired or invalid ({error_code}): {e}") from e
+        raise RuntimeError(f"AWS API error while fetching PCA certificate: {e}") from e
+
+    # Write CA certificate to datadog certificate directory
+    ca_bundle = f"{ca_cert}\n{cert_chain}\n" if cert_chain else f"{ca_cert}\n"
+    with open(CERT_PATH, 'w', encoding='utf-8') as f:
+        f.write(ca_bundle)
+
+def main() -> None:
+    fetch_ca_certificate()
+    os.execv(DATADOG_ENTRYPOINT, [DATADOG_ENTRYPOINT, *sys.argv[1:]])
+
+
+if __name__ == "__main__":
+    main()

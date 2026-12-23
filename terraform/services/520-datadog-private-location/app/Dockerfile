@@ -41,7 +41,7 @@ COPY --from=pyroot /rootfs/lib64 /opt/al2023/lib64
 COPY --from=pyroot /tmp/python /usr/local/bin/python
 
 # Copy files from builder
-COPY --from=builder --chown=dog:dog /app/deps ./deps
+COPY --from=builder --chown=dog:dog /app/deps ./deps/
 COPY --from=builder --chown=dog:dog /app/entrypoint.py /etc/datadog/certs/
 COPY --from=builder --chown=dog:dog /app/tests ./tests/
 
@@ -50,8 +50,8 @@ ENV DATADOG_WORKER_ENABLE_STATUS_PROBES=true
 ENV DATADOG_ENABLE_DEFAULT_BLOCKED_IP_RANGES=true
 
 USER dog
+WORKDIR /home/dog
 
-WORKDIR /etc/datadog/certs/
 ENTRYPOINT ["python", "/etc/datadog/certs/entrypoint.py"]
 
 EXPOSE 8080
