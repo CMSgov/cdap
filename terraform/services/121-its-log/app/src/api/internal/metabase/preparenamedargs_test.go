@@ -6,7 +6,6 @@ import (
 	"time"
 
 	"github.com/CMSgov/cdap/terraform/services/121-its-log/app/src/api/internal/embedfs"
-	"github.com/CMSgov/cdap/terraform/services/121-its-log/app/src/api/internal/types"
 	_ "github.com/duckdb/duckdb-go/v2" // DuckDB SQL driver
 )
 
@@ -32,7 +31,7 @@ var tgnat = []struct {
 	{"insert into test (data) values ($v)",
 		[]embedfs.EmbeddedParam{{
 			Name: "v",
-			Value: types.M{
+			Value: map[string]any{
 				"hello": "goodbye",
 			},
 			Type: embedfs.EmbeddedJson,

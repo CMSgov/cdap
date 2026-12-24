@@ -1,7 +1,7 @@
 info:
   name: summary create
   type: http
-  seq: 4
+  seq: 7
 
 http:
   method: POST
@@ -18,9 +18,17 @@ http:
         "operation": "total count",
         "tags": ["a", "b"],
         "data": [{"three": 3}, {"five": 5}],
-        "ymd": "{{YMD}}"
+        "year": {{year}},
+        "month": {{month}},
+        "day": {{day}}
       }
   auth: inherit
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "201"
 
 settings:
   encodeUrl: true

@@ -1,13 +1,13 @@
+import sys
+import time
+
+import requests
+
+from .consolidate import consolidate
 from .create_etl import create_etl
 from .log_create import log_create
 from .run_etl import run_etl
 from .summary_read import summary_read
-from .consolidate import consolidate
-
-import requests
-import json
-import sys
-import time
 
 
 def test_pocketchange(params, body):
@@ -22,7 +22,7 @@ def test_pocketchange(params, body):
         existing_pennies = js["data"]["count"]
         print(f"🟢 found {existing_pennies} pennies pre-existing")
     else:
-        print(f"🟢 found no pennies")
+        print("🟢 found no pennies")
 
     counter = 0
     for _ in range(NUMBER_OF_PENNIES):
@@ -33,7 +33,7 @@ def test_pocketchange(params, body):
             print("🔴 failed to insert penny")
             res.close()
             sys.exit(-1)
-    res.close()
+        res.close()
     print(f"🔵 added {counter} pennies")
 
     # We have to wait until the buffer flushes to count the pennies.

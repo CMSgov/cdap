@@ -21,7 +21,7 @@ var scts = []struct {
 		"admin",
 		"/v1/summary/create",
 		http.StatusCreated,
-		types.M{
+		map[string]any{
 			"data":                    42,
 			"consolidation_timeframe": "daily",
 			"operation":               "just.42",
@@ -36,8 +36,8 @@ var scts = []struct {
 		"admin",
 		"/v1/summary/create",
 		http.StatusCreated,
-		types.M{
-			"data":                    types.M{"count": 42},
+		map[string]any{
+			"data":                    map[string]any{"count": 42},
 			"consolidation_timeframe": "daily",
 			"operation":               "map.42",
 			"tags":                    []string{"a", "b"},
@@ -51,8 +51,8 @@ var scts = []struct {
 		"admin",
 		"/v1/summary/create",
 		http.StatusCreated,
-		types.M{
-			"data":                    types.M{},
+		map[string]any{
+			"data":                    map[string]any{},
 			"consolidation_timeframe": "daily",
 			"operation":               "empty.object",
 			"tags":                    []string{"x", "y", "z"},

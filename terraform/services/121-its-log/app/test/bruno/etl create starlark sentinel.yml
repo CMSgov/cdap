@@ -1,7 +1,7 @@
 info:
   name: etl create starlark sentinel
   type: http
-  seq: 8
+  seq: 13
 
 http:
   method: POST
@@ -17,7 +17,9 @@ http:
         "language": "starlark",
         "destination": "summary",
         "name": "starlark-sentinel",
-        "ymd": "{{YMD}}",
+        "year": {{year}},
+        "month": {{month}},
+        "day": {{day}},
         "b64": "{{B64}}"
       }
   auth: inherit
@@ -44,6 +46,10 @@ runtime:
             ]`
         encoded = btoa(sql.trim())
         bru.setVar("B64", encoded);
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
 
 settings:
   encodeUrl: true
