@@ -80,4 +80,8 @@ debug: prep-local
 	dlv debug -- serve
 
 bruno-local:
-	bru run --sandbox='developer' --delay 1200 test/bruno
+	cd test/bruno && bru run --sandbox='developer' --delay 1200
+
+prune:
+	$(CONTAINER_CMD) system prune -a -f --volumes
+	$(CONTAINER_CMD) rm -f $(podman ps -a --storage -q)
