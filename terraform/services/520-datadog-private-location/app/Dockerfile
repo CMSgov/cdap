@@ -14,6 +14,12 @@ COPY entrypoint.py .
 
 COPY tests/ ./tests/
 
+FROM builder AS testing
+
+RUN python3.15 -m pip install --no-cache-dir pytest pytest-cov
+
+ENV PYTHONPATH="/app/deps:/app"
+
 FROM public.ecr.aws/amazonlinux/amazonlinux:2023 AS pyroot
 
 # Install python in rootfs
@@ -43,7 +49,6 @@ COPY --from=pyroot /tmp/python /usr/local/bin/python
 # Copy files from builder
 COPY --from=builder --chown=dog:dog /app/deps ./deps/
 COPY --from=builder --chown=dog:dog /app/entrypoint.py /etc/datadog/certs/
-COPY --from=builder --chown=dog:dog /app/tests ./tests/
 
 ENV PYTHONPATH="/app/deps"
 ENV DATADOG_WORKER_ENABLE_STATUS_PROBES=true
