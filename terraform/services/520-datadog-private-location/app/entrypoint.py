@@ -3,14 +3,17 @@ import sys
 import boto3
 from botocore.exceptions import ClientError, CredentialRetrievalError, NoCredentialsError, PartialCredentialsError
 
+# Get AWS Region, set to us-east-1 if not found
+GET_REGION = os.environ.get("AWS_DEFAULT_REGION", "us-east-1")
 # Name of RAM resource to lookup
-DEFAULT_REGION = "us-east-1"
 SHARE_NAME = "pace-ca-g1"
-CERT_PATH = "/etc/datadog/certs/pace-ca.pem"
+# Path to DD Entrypoint file
 DATADOG_ENTRYPOINT = "/home/dog/scripts/s6-init.sh"
+# Path to DD cert
+CERT_PATH = "/etc/datadog/certs/pace-ca.pem"
 
 def fetch_ca_certificate() -> None:
-    session = boto3.Session(region_name=DEFAULT_REGION)
+    session = boto3.Session(region_name=GET_REGION)
     ram_client = session.client('ram')
     pca_client = session.client('acm-pca')
 
@@ -78,7 +81,7 @@ def fetch_ca_certificate() -> None:
 
 def main() -> None:
     fetch_ca_certificate()
-    os.execv(DATADOG_ENTRYPOINT, [DATADOG_ENTRYPOINT, *sys.argv[1:]])
+    os.execv(DATADOG_ENTRYPOINT, [DATADOG_ENTRYPOINT])
 
 
 if __name__ == "__main__":

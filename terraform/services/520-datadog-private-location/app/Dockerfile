@@ -32,7 +32,13 @@ RUN dnf install -y \
     python3.15 python3.15-pip && \
     dnf clean all --installroot=/rootfs
 
-RUN printf '#!/bin/sh\nexport PYTHONHOME=/opt/al2023/usr\nexec /opt/al2023/lib64/ld-linux-x86-64.so.2 --library-path /opt/al2023/lib64:/opt/al2023/usr/lib64 /opt/al2023/usr/bin/python3.15 "$@"\n' > /tmp/python && \
+RUN printf '%s\n' \
+        '#!/bin/sh' \
+        'export PYTHONHOME=/opt/al2023/usr' \
+        'exec /opt/al2023/lib64/ld-linux-x86-64.so.2 \' \
+        '  --library-path /opt/al2023/lib64:/opt/al2023/usr/lib64 \' \
+        '  /opt/al2023/usr/bin/python3.15 "$@"' \
+    > /tmp/python && \
     chmod 755 /tmp/python
 
 FROM --platform=linux/amd64 datadog/synthetics-private-location-worker:1.68.0 AS final
