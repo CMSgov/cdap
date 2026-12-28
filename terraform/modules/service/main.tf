@@ -669,9 +669,29 @@ resource "aws_ecs_service" "this" {
 # ALB and Networking
 # -------------------------------------------------------
 locals {
-  # AWS target group name limit is 32 characters.
-  # Also requires a unique name, meaning we must account
-  # for each alb_configuration passed into the module.
+  # AWS target group names are limited to 32 characters and must not end
+  # with a hyphen. Callers may pin an exact name via
+  # alb_configuration[*].target_group_name. Otherwise the module generates one.
+  target_group_name_max_length = 32
+
+  # When a service has more than one alb_configuration entry, the map key is
+  # part of the name so each entry gets a distinct one.
+  target_group_name_includes_key = length(local.effective_alb_configuration) > 1
+
+  # Full generated name, before the length limit is applied.
+  #   one entry:       {app}-{env}-{service}-{protocol}
+  #   several entries: {app}-{env}-{service}-{key}-{protocol}
+  target_group_generated_names = {
+    for k, v in local.effective_alb_configuration :
+    k => (
+      local.target_group_name_includes_key
+      ? "${local.service_name_full}-${k}-${lower(v.target_group_protocol)}"
+      : "${local.service_name_full}-${lower(v.target_group_protocol)}"
+    )
+  }
+
+  # Cut from the end so the result is predictable across environments, then
+  # drop any hyphen the cut left at the end.
   target_group_names = {
     for k, v in local.effective_alb_configuration :
     k => "${substr("${local.service_name_full}-${k}", 0, 26)}-${substr(lower(v.target_group_protocol), 0, 6)}"
