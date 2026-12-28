@@ -47,6 +47,7 @@ func serveCmd(cmd *cobra.Command, args []string) {
 
 	zap.L().Info("storage path", zap.String(constants.VIPER_STORAGE_PATH, viper.GetString(constants.VIPER_STORAGE_PATH)))
 	zap.L().Info("archive path", zap.String(constants.VIPER_ARCHIVE_PATH, viper.GetString(constants.VIPER_ARCHIVE_PATH)))
+	zap.L().Info("export path", zap.String(constants.VIPER_EXPORT_PATH, viper.GetString(constants.VIPER_EXPORT_PATH)))
 	// Randomize the instance if we are debugging, and it is the right shape.
 	// If there is no instance ID, we need to grab it from the env.
 	// This has a particular shape in Fargate.

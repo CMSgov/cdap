@@ -8,6 +8,7 @@ import (
 	"github.com/CMSgov/cdap/terraform/services/121-its-log/app/src/api/internal/embedfs"
 	"github.com/CMSgov/cdap/terraform/services/121-its-log/app/src/api/internal/metabase"
 	"github.com/CMSgov/cdap/terraform/services/121-its-log/app/src/api/internal/types"
+	"github.com/elliotchance/orderedmap/v3"
 	starjson "go.starlark.net/lib/json"
 	starmath "go.starlark.net/lib/math"
 	startime "go.starlark.net/lib/time"
@@ -64,7 +65,7 @@ func RunStarlark(m *metabase.Metabase, etlb RunEtlBody, row types.EtlRow) ([]typ
 
 	for elem := range v.(*starlark.List).Elements() {
 		// srjs := types.EtlRunResult{}
-		srjs := make(types.M, 0)
+		srjs := orderedmap.NewOrderedMap[string, any]()
 		for _, k := range elem.(*starlark.Dict).Keys() {
 			s, _ := starlark.AsString(k)
 			data, found, _ := elem.(*starlark.Dict).Get(k)
@@ -73,7 +74,7 @@ func RunStarlark(m *metabase.Metabase, etlb RunEtlBody, row types.EtlRow) ([]typ
 				if err != nil {
 					return nil, err
 				}
-				srjs[s] = data
+				srjs.Set(s, data)
 			}
 		}
 		summaries = append(summaries, srjs)
@@ -128,7 +129,7 @@ func queryFun(m *metabase.Metabase, etlb RunEtlBody) func(_ *starlark.Thread, _ 
 		for _, m := range maps {
 			// Create a new Starlark dictionary
 			d := starlark.NewDict(8)
-			for k, v := range m {
+			for k, v := range m.AllFromFront() {
 				conv, err := GolangToStarlark(v)
 				if err != nil {
 					zap.L().Info("error in starlark conversion from db")

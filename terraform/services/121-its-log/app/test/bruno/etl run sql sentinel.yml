@@ -1,7 +1,7 @@
 info:
   name: run sentinel etl
   type: http
-  seq: 7
+  seq: 20
 
 http:
   method: POST
@@ -15,10 +15,17 @@ http:
       {
         "consolidation_timeframe": "daily",
         "name": "sentinel",
-        "destination": "summary",
-        "ymd": "{{YMD}}"
+        "year": {{year}},
+        "month": {{month}},
+        "day": {{day}}
       }
   auth: inherit
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
 
 settings:
   encodeUrl: true

@@ -1,4 +1,4 @@
-SELECT name, language, body
+SELECT name, language, destination, body
 FROM etl
 WHERE
   name = $name

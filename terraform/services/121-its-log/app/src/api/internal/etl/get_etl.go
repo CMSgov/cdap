@@ -2,17 +2,21 @@ package etl
 
 import (
 	"database/sql"
+	"encoding/csv"
 	"errors"
 	"fmt"
+	"os"
+	"slices"
 
 	"github.com/CMSgov/cdap/terraform/services/121-its-log/app/src/api/internal/base"
 	"github.com/CMSgov/cdap/terraform/services/121-its-log/app/src/api/internal/embedfs"
 	"github.com/CMSgov/cdap/terraform/services/121-its-log/app/src/api/internal/metabase"
 	"github.com/CMSgov/cdap/terraform/services/121-its-log/app/src/api/internal/types"
+	"github.com/elliotchance/orderedmap/v3"
 	"go.uber.org/zap"
 )
 
-func RunAndInsertEtl(m *metabase.Metabase, etlb RunEtlBody) (int, error) {
+func RunAndWriteEtl(m *metabase.Metabase, etlb RunEtlBody) (int, error) {
 	var er types.EtlRow
 	row := metabase.QueryRow(m,
 		embedfs.EmbeddedEndpoints.GetOrPanic("read_etl"),
@@ -22,39 +26,110 @@ func RunAndInsertEtl(m *metabase.Metabase, etlb RunEtlBody) (int, error) {
 	if row.Err() != nil {
 		return -1, fmt.Errorf("RAIE read_etl row.Err: %s", row.Err().Error())
 	}
-	scanErr := row.Scan(&er.Name, &er.Language, &er.Body)
+	scanErr := row.Scan(&er.Name, &er.Language, &er.Destination, &er.Body)
 	if scanErr != nil {
 		return -1, fmt.Errorf("RAIE read_etl scan.Err: %s", scanErr.Error())
 	}
 
 	// Now, we have the ETL. Run it.
-	var summaries []types.M
+	var output []types.M
 	var err error
-	summaries, err = RunAndReturnRows(m, etlb, er)
+	output, err = RunAndReturnRows(m, etlb, er)
 	if err != nil {
 		return -1, fmt.Errorf("RAIE RaRR: %s", err.Error())
 	}
 
+	return OUTPUT_FUNCS[er.Destination](m, output, etlb)
+}
+
+var OUTPUT_FUNCS = map[string]func(*metabase.Metabase, []types.M, RunEtlBody) (int, error){
+	"summary": insertEtlSummaryRows,
+	"csv":     writeEtlCsvRows,
+}
+
+func insertEtlSummaryRows(m *metabase.Metabase, output []types.M, etlb RunEtlBody) (int, error) {
 	// Write the rows back to the summary table.
-	m.Lock("RunAndInsertEtl")
-	defer m.Unlock("RunAndInsertEtl")
-	for _, summary := range summaries {
+	m.Lock("insertEtlSummaryRows")
+	defer m.Unlock("insertEtlSummaryRows")
+	for _, summary := range output {
+		date, ok := summary.Get("date")
+		if !ok {
+			return -1, fmt.Errorf("missing date")
+		}
+		operation, ok := summary.Get("operation")
+		if !ok {
+			return -1, fmt.Errorf("missing operation")
+		}
+		tags, ok := summary.Get("tags")
+		if !ok {
+			tags = nil
+		}
+		data, ok := summary.Get("data")
+		if !ok {
+			return -1, fmt.Errorf("missing data")
+		}
+
 		_, err := metabase.ExecNoLock(m,
 			embedfs.EmbeddedEndpoints.GetOrPanic("create_summary"),
 			[]embedfs.EmbeddedParam{
-				{Name: "date", Value: summary["date"], Type: embedfs.EmbeddedString},
+				{Name: "date", Value: date, Type: embedfs.EmbeddedString},
 				{Name: "key_id", Value: etlb.App.KeyId, Type: embedfs.EmbeddedString},
-				{Name: "operation", Value: summary["operation"], Type: embedfs.EmbeddedString},
-				{Name: "tags", Value: summary["tags"], Type: embedfs.EmbeddedJson},
-				{Name: "data", Value: summary["data"], Type: embedfs.EmbeddedJson},
+				{Name: "operation", Value: operation, Type: embedfs.EmbeddedString},
+				{Name: "tags", Value: tags, Type: embedfs.EmbeddedJson},
+				{Name: "data", Value: data, Type: embedfs.EmbeddedJson},
 			})
 		if err != nil {
 			return -1, fmt.Errorf("RAIE ENL: %s", err.Error())
 		}
 	}
 
-	return len(summaries), nil
+	return len(output), nil
+}
 
+func writeEtlCsvRows(m *metabase.Metabase, output []types.M, etlb RunEtlBody) (int, error) {
+	// TODO could probably use more validation
+	csvFullPath := m.MakeDestinationFilename(true, "csv", etlb.Name)
+
+	file, err := os.Create(csvFullPath)
+	if err != nil {
+		return -1, fmt.Errorf("could not create CSV: %s", csvFullPath)
+	}
+	defer file.Close()
+
+	writer := csv.NewWriter(file)
+	defer writer.Flush()
+
+	if len(output) > 0 {
+		columns := slices.Collect(output[0].Keys())
+
+		err := writer.Write(columns)
+		if err != nil {
+			return -1, fmt.Errorf("could not write columns: %s", columns)
+		}
+
+		for _, row := range output {
+			csvRow := make([]string, row.Len())
+
+			for i, k := range columns {
+				v, ok := row.Get(k)
+				if !ok {
+					return -1, fmt.Errorf("missing key %s in row", k)
+				}
+				if v == nil {
+					csvRow[i] = ""
+				} else {
+					csvRow[i] = fmt.Sprintf("%v", v)
+				}
+			}
+
+			err := writer.Write(csvRow)
+			if err != nil {
+				return -1, fmt.Errorf("could not write row: %v", row)
+			}
+		}
+	}
+
+	return len(output), nil
 }
 
 func userTypeToInternalType(t string) embedfs.EmbeddedParamType {
@@ -136,13 +211,13 @@ func scanRowsToMaps(rows *sql.Rows) ([]types.M, error) {
 		if err := rows.Scan(valuePtrs...); err != nil {
 			return nil, err
 		}
-		rowMap := make(types.M, len(cols))
+		rowMap := orderedmap.NewOrderedMapWithCapacity[string, any](len(cols))
 		for i, colName := range cols {
 			val := values[i]
 			if b, ok := val.([]byte); ok {
-				rowMap[colName] = string(b)
+				rowMap.Set(colName, string(b))
 			} else {
-				rowMap[colName] = val
+				rowMap.Set(colName, val)
 			}
 		}
 		results = append(results, rowMap)

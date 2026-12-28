@@ -43,6 +43,12 @@ e2e: container-api container-e2e
 	up \
 	--abort-on-container-exit
 
+bruno: container-api
+	$(CONTAINER_CMD) compose \
+	-f src/ops/containers/docker-compose-bruno.yaml \
+	up \
+	--abort-on-container-exit
+
 k6: container-api container-k6
 	$(CONTAINER_CMD) compose \
 	-f src/ops/containers/docker-compose-k6.yaml \
@@ -55,3 +61,27 @@ run: container-api
 	-f src/ops/containers/docker-compose.yaml \
 	up \
 	--abort-on-container-exit
+
+debug: prep-local
+	cd src/api && \
+	ITSLOG_SERVE_HOST="localhost" \
+	ITSLOG_SERVE_PORT="8888" \
+	ITSLOG_APIKEY_PUPPERLOG="{\"app_id\": \"pupper\", \"key_id\": \"pup_logging\", \"permission\": \"log\", \"key\": \"1234567890123456123456789012345612345678901234561234567890123456\"}" \
+	ITSLOG_APIKEY_PUPPERADMIN="{\"app_id\": \"pupper\", \"key_id\": \"pup_admin\", \"permission\": \"admin\", \"key\": \"abcdefghabcdefghabcdefghabcdefghabcdefghabcdefghabcdefghabcdefgh\"}" \
+	ITSLOG_BUFFER_FLUSHWAITSEC="1" \
+	ITSLOG_BUFFER_LENGTH="2000" \
+	ITSLOG_GINMODE="debug" \
+	ITSLOG_ZAPMODE="debug" \
+	ITSLOG_HASH_SEED="42" \
+	ITSLOG_PROXIES_TRUSTED="TBD" \
+	ITSLOG_STORAGE_PATH="${HOME}/.its-log/data" \
+	ITSLOG_ARCHIVE_PATH="${HOME}/.its-log/archive" \
+	ITSLOG_EXPORT_PATH="${HOME}/.its-log/export" \
+	dlv debug -- serve
+
+bruno-local:
+	cd test/bruno && bru run --sandbox='developer' --delay 1200
+
+prune:
+	$(CONTAINER_CMD) system prune -a -f --volumes
+	$(CONTAINER_CMD) rm -f $(podman ps -a --storage -q)

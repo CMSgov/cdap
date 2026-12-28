@@ -1,7 +1,7 @@
 info:
   name: etl run global-metrics
   type: http
-  seq: 16
+  seq: 25
 
 http:
   method: POST
@@ -20,6 +20,12 @@ http:
         "year": 2026
       }
   auth: inherit
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
 
 settings:
   encodeUrl: true

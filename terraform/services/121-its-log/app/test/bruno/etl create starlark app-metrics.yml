@@ -15,8 +15,11 @@ http:
       {
         "consolidation_timeframe": "full",
         "language": "starlark",
+        "destination": "summary",
         "name": "app-metrics",
-        "ymd": "{{YMD}}",
+        "year": {{year}},
+        "month": {{month}},
+        "day": {{day}},
         "b64": "{{B64}}"
       }
   auth: inherit
@@ -25,6 +28,13 @@ runtime:
   scripts:
     - type: before-request
       code: |-
+        // Check if running in Safe Mode
+        // https://docs.usebruno.com/get-started/configure/javascript-sandbox#detecting-sandbox-mode-in-scripts
+        if (bru.isSafeMode()) {
+          console.log('⚠️ This collection requires Developer Mode.');
+          console.log('Please switch to Developer Mode to use filesystem and external packages.');
+        }
+
         const fs = require('fs');
         const path = require('path');
 
@@ -35,6 +45,10 @@ runtime:
         const star = fs.readFileSync(filePath, { encoding: 'base64' });
         const encoded = Buffer.from(star.trim().toString('base64'));
         bru.setVar("B64", encoded.toString());
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
 
 settings:
   encodeUrl: true

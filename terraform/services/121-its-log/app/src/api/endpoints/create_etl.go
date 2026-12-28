@@ -19,6 +19,7 @@ type CreateETLPostBody struct {
 	B64                    string `json:"b64" binding:"required,validateB64"`
 	ConsolidationTimeframe string `json:"consolidation_timeframe" binding:"required,oneof=daily monthly yearly full"`
 	Language               string `json:"language" binding:"required,oneof=sql starlark"`
+	Destination            string `json:"destination" binding:"required,oneof=summary csv"`
 	Name                   string `json:"name" binding:"required"`
 	Year                   int    `json:"year" binding:"omitempty,gte=2000"`
 	Month                  int    `json:"month" binding:"omitempty,gte=1,lte=12"`
@@ -95,6 +96,7 @@ func CreateEtl(c *gin.Context) {
 		[]embedfs.EmbeddedParam{
 			{Name: "key_id", Value: app.KeyId, Type: embedfs.EmbeddedString},
 			{Name: "language", Value: body.Language, Type: embedfs.EmbeddedString},
+			{Name: "destination", Value: body.Destination, Type: embedfs.EmbeddedString},
 			{Name: "name", Value: body.Name, Type: embedfs.EmbeddedString},
 			{Name: "body", Value: etl, Type: embedfs.EmbeddedString},
 		})

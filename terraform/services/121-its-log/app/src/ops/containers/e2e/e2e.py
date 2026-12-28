@@ -1,15 +1,16 @@
-import click
-from pathlib import Path
 from datetime import datetime
+
+import click
 from tests import (
     Params,
-    test_create_etl,
-    test_run_etl,
-    test_pocketchange,
-    wait_for_healthcheck,
-    test_sequential_event_logging,
     test_consolidate,
+    test_create_etl,
+    test_csv_export,
     test_numerical_events,
+    test_pocketchange,
+    test_run_etl,
+    test_sequential_event_logging,
+    wait_for_healthcheck,
 )
 
 # Waits until the its-log healthcheck returns a good value.
@@ -53,6 +54,7 @@ def main(env):
 
     test_create_etl(params, 'sql/sentinel.sql', {
         "consolidation_timeframe": "daily",
+        "destination": "summary",
         "year": now.year,
         "month": now.month,
         "day": now.day,
@@ -65,6 +67,7 @@ def main(env):
     })
     test_create_etl(params, 'sql/sentinel.sql', {
         "consolidation_timeframe": "monthly",
+        "destination": "summary",
         "year": now.year,
         "month": now.month,
     })
@@ -72,7 +75,8 @@ def main(env):
         "consolidation_timeframe": "monthly",
     })
     test_create_etl(params, 'sql/count-total.sql', {
-        "consolidation_timeframe": "full"
+        "consolidation_timeframe": "full",
+        "destination": "summary",
     })
     test_run_etl(params, "count-total", {
         "consolidation_timeframe": "full",
@@ -80,6 +84,7 @@ def main(env):
 
     test_create_etl(params, 'starlark/total-summary-count.star', {
         "consolidation_timeframe": "daily",
+        "destination": "summary",
         "year": now.year,
         "month": now.month,
         "day": now.day,
@@ -95,6 +100,23 @@ def main(env):
     # and then fetches the result to check if it is right.
     test_pocketchange(params, {
         "consolidation_timeframe": "daily",
+        "destination": "summary",
+        "year": now.year,
+        "month": now.month,
+        "day": now.day,
+    })
+
+    test_csv_export(params, 'sql/csv-sentinel.sql', {
+        "consolidation_timeframe": "daily",
+        "destination": "csv",
+        "year": now.year,
+        "month": now.month,
+        "day": now.day,
+    })
+
+    test_csv_export(params, 'starlark/csv-sentinel.star', {
+        "consolidation_timeframe": "daily",
+        "destination": "csv",
         "year": now.year,
         "month": now.month,
         "day": now.day,

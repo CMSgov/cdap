@@ -1,7 +1,7 @@
 info:
   name: etl run starlark total-summary
   type: http
-  seq: 10
+  seq: 23
 
 http:
   method: POST
@@ -14,14 +14,19 @@ http:
     data: |-
       {
         "consolidation_timeframe": "daily",
-        "language": "starlark",
-        "destination": "summary",
         "name": "total-summary",
-        "ymd": "{{YMD}}",
-        "b64": "{{B64}}"
+        "year": {{year}},
+        "month": {{month}},
+        "day": {{day}}
       }
   auth: inherit
   
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+
 settings:
   encodeUrl: true
   timeout: 0

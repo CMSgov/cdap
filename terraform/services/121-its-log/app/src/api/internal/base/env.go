@@ -26,6 +26,7 @@ var minimum = []string{
 	"ITSLOG_SERVE_PORT",
 	"ITSLOG_STORAGE_PATH",
 	"ITSLOG_ARCHIVE_PATH",
+	"ITSLOG_EXPORT_PATH",
 }
 
 func ConfirmEnvVars() error {

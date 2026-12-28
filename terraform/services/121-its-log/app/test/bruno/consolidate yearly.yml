@@ -1,0 +1,40 @@
+info:
+  name: consolidate
+  type: http
+  seq: 5
+
+http:
+  method: POST
+  url: "{{scheme}}://{{host}}:{{port}}/v1/consolidate"
+  headers:
+    - name: x-api-key
+      value: "{{api-key-admin}}"
+  body:
+    type: json
+    data: |-
+      {
+        "consolidation_timeframe": "yearly",
+        "year": {{year}},
+        "month": {{month}},
+        "day": {{day}}
+      }
+  auth: inherit
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+    - expression: res.body.status
+      operator: eq
+      value: "ok"
+    - expression: res.body.message
+      operator: eq
+      value: "archive created"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

@@ -5,12 +5,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/CMSgov/cdap/terraform/services/121-its-log/app/src/api/internal/types"
 	"github.com/stretchr/testify/assert"
 	"go.starlark.net/starlark"
 )
-
-type M types.M
 
 var tests = []struct {
 	value any
@@ -20,12 +17,12 @@ var tests = []struct {
 	{"hello"},
 	{42.42},
 	{map[string]any{"life": int64(64)}},
-	{types.M{"hello": "goodbye"}},
-	{types.M{"hello": "\"goodbye\""}},
-	{types.M{"hello": "goodbye", "one": "two"}},
-	{types.M{"hello": "goodbye", "one": 42.42}},
-	{types.M{"hello": types.M{"deeper": int64(42)}}},
-	{types.M{"hello": types.M{"deeper": types.M{"hello": types.M{"deeper": 42.42}}}}},
+	{map[string]any{"hello": "goodbye"}},
+	{map[string]any{"hello": "\"goodbye\""}},
+	{map[string]any{"hello": "goodbye", "one": "two"}},
+	{map[string]any{"hello": "goodbye", "one": 42.42}},
+	{map[string]any{"hello": map[string]any{"deeper": int64(42)}}},
+	{map[string]any{"hello": map[string]any{"deeper": map[string]any{"hello": map[string]any{"deeper": 42.42}}}}},
 	{[]string{"hello", "goodbye"}},
 	// We have no way, when coming bask from Starlark, of knowing
 	// that a list of only strings is of "any" type. So, this is an impossible

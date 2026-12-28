@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 
-mkdir -p ${HOME}/.its-log/data
+mkdir -p "${HOME}/.its-log/data"
+mkdir -p "${HOME}/.its-log/archive"
+mkdir -p "${HOME}/.its-log/export"
 
 # These values would be set in a secrets manager
 # in a deployment context.
@@ -27,6 +29,8 @@ export ITSLOG_PROXIES_TRUSTED="TBD"
 export ITSLOG_SERVE_HOST="localhost"
 export ITSLOG_SERVE_PORT="8888"
 export ITSLOG_STORAGE_PATH="${HOME}/.its-log/data"
+export ITSLOG_ARCHIVE_PATH="${HOME}/.its-log/archive"
+export ITSLOG_EXPORT_PATH="${HOME}/.its-log/export"
 
 # export SOPS=$(<../containers/e2e/secrets/itslog-local.yaml)
 # echo $SOPS

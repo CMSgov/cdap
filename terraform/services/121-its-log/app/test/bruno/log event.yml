@@ -20,6 +20,10 @@ runtime:
   variables:
     - name: tags
       value: '["v3", "EoB", "PupperFound"]'
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
 
 settings:
   encodeUrl: true

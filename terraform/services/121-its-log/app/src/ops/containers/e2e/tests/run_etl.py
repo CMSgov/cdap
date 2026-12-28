@@ -1,8 +1,9 @@
-import requests
 import sys
+from datetime import datetime
+
+import requests
 
 from .dates import yyyymmdd
-from datetime import datetime
 
 
 def run_etl(params, etl, body={}):
@@ -11,7 +12,6 @@ def run_etl(params, etl, body={}):
     url = f'{params.base()}/v1/etl/run'
     default = {
         "name": etl,
-        "ymd": yyyymmdd(),
         "year": now.year,
         "month": now.month,
         "destination": "summary"

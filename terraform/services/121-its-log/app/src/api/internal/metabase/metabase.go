@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"os"
 	"path"
+	"strings"
 	"sync"
 
 	"github.com/CMSgov/cdap/terraform/services/121-its-log/app/src/api/internal/constants"
@@ -113,48 +114,52 @@ func (M *Metabase) GetDB() *sql.DB {
 	return M.db
 }
 
-func (M *Metabase) FullFilename() string {
+func (M *Metabase) MakeDestinationFilename(export bool, extension string, suffix string) string {
+	segments := []string{}
+
+	segments = append(segments, M.config.GetApp().AppId)
+
 	switch M.ConsolidationTimeframe {
 	case Instance:
-		filename := fmt.Sprintf("%s_instance_%s_%s.%s",
-			M.config.GetApp().AppId,
-			M.config.(*InstanceParams).instanceId,
-			M.config.(*InstanceParams).YYYYMMDD,
-			DUCKDB_EXTENSION,
-		)
-		return path.Join(M.path, filename)
+		segments = append(segments, "instance")
+		segments = append(segments, M.config.(*InstanceParams).instanceId)
+		segments = append(segments, M.config.(*InstanceParams).YYYYMMDD)
 	case Daily:
-		filename := fmt.Sprintf("%s_daily_%s.%s",
-			M.config.GetApp().AppId,
-			M.config.(*DailyParams).YYYYMMDD,
-			DUCKDB_EXTENSION,
-		)
-		return path.Join(M.path, filename)
+		segments = append(segments, "daily")
+		segments = append(segments, M.config.(*DailyParams).YYYYMMDD)
 	case Monthly:
-		filename := fmt.Sprintf("%s_monthly_%d-%02d.%s",
-			M.config.GetApp().AppId,
+		segments = append(segments, "monthly")
+		segments = append(segments, fmt.Sprintf("%d-%02d",
 			M.config.(*MonthlyParams).YearNumber,
 			M.config.(*MonthlyParams).MonthNumber,
-			DUCKDB_EXTENSION,
-		)
-		return path.Join(M.path, filename)
+		))
 	case Yearly:
-		filename := fmt.Sprintf("%s_yearly_%d.%s",
-			M.config.GetApp().AppId,
+		segments = append(segments, "yearly")
+		segments = append(segments, fmt.Sprintf("%d",
 			M.config.(*YearlyParams).YearNumber,
-			DUCKDB_EXTENSION,
-		)
-		return path.Join(M.path, filename)
+		))
 	case Full:
-		filename := fmt.Sprintf("%s_full.%s",
-			M.config.GetApp().AppId,
-			DUCKDB_EXTENSION,
-		)
-		return path.Join(M.path, filename)
+		segments = append(segments, "full")
 	default:
 		panic("cannot get filename of unknown MetabaseConsolidationTimeframe")
 	}
 
+	if suffix != "" {
+		segments = append(segments, suffix)
+	}
+
+	filename := strings.Join(segments, "_") + "." + extension
+
+	p := M.path
+	if export {
+		p = viper.GetString(constants.VIPER_EXPORT_PATH)
+	}
+
+	return path.Join(p, filename)
+}
+
+func (M *Metabase) FullFilename() string {
+	return M.MakeDestinationFilename(false, DUCKDB_EXTENSION, "")
 }
 
 func (M *Metabase) CheckExists() bool {

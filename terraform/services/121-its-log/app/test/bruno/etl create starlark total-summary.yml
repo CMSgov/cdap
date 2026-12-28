@@ -1,7 +1,7 @@
 info:
   name: etl create starlark total-summary
   type: http
-  seq: 11
+  seq: 14
 
 http:
   method: POST
@@ -17,7 +17,9 @@ http:
         "language": "starlark",
         "destination": "summary",
         "name": "total-summary",
-        "ymd": "{{YMD}}",
+        "year": {{year}},
+        "month": {{month}},
+        "day": {{day}},
         "b64": "{{B64}}"
       }
   auth: inherit
@@ -49,6 +51,10 @@ runtime:
         `
         encoded = btoa(sql.trim())
         bru.setVar("B64", encoded);
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
 
 settings:
   encodeUrl: true

@@ -1,7 +1,7 @@
 info:
-  name: etl run pocketchange
+  name: etl run starlark csv sentinel
   type: http
-  seq: 12
+  seq: 23
 
 http:
   method: POST
@@ -14,15 +14,22 @@ http:
     data: |-
       {
         "consolidation_timeframe": "daily",
-        "language": "starlark",
-        "destination": "summary",
-        "name": "sum-pocket-change",
-        "ymd": "{{YMD}}"
+        "name": "starlark-csv-sentinel",
+        "year": {{year}},
+        "month": {{month}},
+        "day": {{day}}
       }
   auth: inherit
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
 
 settings:
   encodeUrl: true
   timeout: 0
   followRedirects: true
   maxRedirects: 5
+  forwardAuthorizationHeader: true

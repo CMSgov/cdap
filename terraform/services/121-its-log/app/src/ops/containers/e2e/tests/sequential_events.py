@@ -26,7 +26,7 @@ def test_sequential_event_logging(PARAMS, id):
 
     time.sleep(PARAMS.get("TIMEOUT"))
     create_N_events(PARAMS, 1, "", ["version"], {"count": 1})
-    print(f"🟢 created 1 event")
+    print("🟢 created 1 event")
 
     time.sleep(PARAMS.get("TIMEOUT"))
 

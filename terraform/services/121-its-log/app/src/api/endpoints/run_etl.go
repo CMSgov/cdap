@@ -59,17 +59,12 @@ func RunEtl(c *gin.Context) {
 	// we would be storing it to either the summary table in the DB
 	// or to a CSV in the `export` pathway.
 
-	switch body.Destination {
-	case "summary":
-		inserted, err := etl.RunAndInsertEtl(destination, body)
-		if err != nil {
-			ServerError(c, err, "could not run etl and insert summary rows")
-			return
-		}
-		zap.L().Info("summaries inserted", zap.Int("rows", inserted))
-	case "csv":
-		// pass
+	inserted, err := etl.RunAndWriteEtl(destination, body)
+	if err != nil {
+		ServerError(c, err, "could not run etl and write result")
+		return
 	}
+	zap.L().Info("rows written", zap.Int("rows", inserted))
 	runtime.GC()
 	StatusOk(c, "etl ran")
 }

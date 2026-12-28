@@ -25,7 +25,7 @@ request:
     - name: api-key-logging
       value: "1234567890123456123456789012345612345678901234561234567890123456"
     - name: api-key-admin
-      value: abcdefghabcdefghabcdefghabcdefghabcdefghabcdefghabcdefghabcdefgh
+      value: "abcdefghabcdefghabcdefghabcdefghabcdefghabcdefghabcdefghabcdefgh"
   scripts:
     - type: before-request
       code: |-
@@ -44,6 +44,9 @@ request:
 
         var date = new Date();
         bru.setVar("YMD", date.yyyymmdd());
+        bru.setVar("year", date.getFullYear());
+        bru.setVar("month", date.getMonth() + 1);
+        bru.setVar("day", date.getDate());
 
 docs:
   content: |+
