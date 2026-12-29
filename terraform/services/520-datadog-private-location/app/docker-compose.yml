@@ -1,19 +1,39 @@
 services:
   datadog-private-location:
+    platform: linux/amd64
     build:
       context: .
       dockerfile: Dockerfile
+      target: final
     container_name: datadog-synthetics-worker
-    working_dir: /app
-    volumes:
-      - ./coverage:/app/coverage
     ports:
       - "8080:8080"
     environment:
       - DATADOG_ENABLE_DEFAULT_BLOCKED_IP_RANGES=true
+      - AWS_ACCESS_KEY_ID
+      - AWS_SECRET_ACCESS_KEY
+      - AWS_SESSION_TOKEN
+      - AWS_DEFAULT_REGION
     healthcheck:
       test: ["CMD", "wget", "-O", "/dev/null", "-q", "http://localhost:8080/liveness"]
       interval: 30s
       timeout: 5s
       retries: 3
       start_period: 60s
+
+  tests:
+    profiles: ["test"]
+    platform: linux/amd64
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: testing
+    working_dir: /app
+    entrypoint: []
+    environment:
+      - DD_TRACE_ENABLED=false
+      - AWS_ACCESS_KEY_ID=test
+      - AWS_SECRET_ACCESS_KEY=test
+      - AWS_DEFAULT_REGION=us-east-1
+    volumes:
+      - ./coverage:/app/coverage

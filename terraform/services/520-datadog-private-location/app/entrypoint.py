@@ -12,6 +12,38 @@ DATADOG_ENTRYPOINT = "/home/dog/scripts/s6-init.sh"
 # Path to DD cert
 CERT_PATH = "/etc/datadog/certs/pace-ca.pem"
 
+import os
+import sys
+import tempfile
+import boto3
+from botocore.exceptions import ClientError, CredentialRetrievalError, NoCredentialsError, PartialCredentialsError
+
+# Get AWS Region, set to us-east-1 if not found
+GET_REGION = os.environ.get("AWS_DEFAULT_REGION", "us-east-1")
+# Name of RAM resource to lookup
+SHARE_NAME = "pace-ca-g1"
+# Path to DD Entrypoint file
+DATADOG_ENTRYPOINT = "/home/dog/scripts/s6-init.sh"
+# Path to DD cert (must be writable by the dog user; must match SSL_CERT_FILE in the Dockerfile)
+CERT_DIR = os.environ.get("CERT_DIR", "/tmp/certs")
+CERT_PATH = os.path.join(CERT_DIR, "pace-ca.pem")
+
+
+def write_ca_bundle(ca_bundle: str) -> None:
+    os.makedirs(CERT_DIR, mode=0o755, exist_ok=True)
+    # Write to a temp file in the same directory, then atomically replace
+    fd, tmp_path = tempfile.mkstemp(dir=CERT_DIR, prefix=".pace-ca-")
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            f.write(ca_bundle)
+        os.chmod(tmp_path, 0o644)  # public CA certs are not secret
+        os.replace(tmp_path, CERT_PATH)
+    except Exception:
+        if os.path.exists(tmp_path):
+            os.remove(tmp_path)
+        raise
+
+        
 def fetch_ca_certificate() -> None:
     session = boto3.Session(region_name=GET_REGION)
     ram_client = session.client('ram')
@@ -76,13 +108,11 @@ def fetch_ca_certificate() -> None:
 
     # Write CA certificate to datadog certificate directory
     ca_bundle = f"{ca_cert}\n{cert_chain}\n" if cert_chain else f"{ca_cert}\n"
-    with open(CERT_PATH, 'w', encoding='utf-8') as f:
-        f.write(ca_bundle)
+    write_ca_bundle(ca_bundle)
 
 def main() -> None:
     fetch_ca_certificate()
-    os.execv(DATADOG_ENTRYPOINT, [DATADOG_ENTRYPOINT])
-
+    os.execv(DATADOG_ENTRYPOINT, [DATADOG_ENTRYPOINT, *sys.argv[1:]])
 
 if __name__ == "__main__":
     main()

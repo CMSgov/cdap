@@ -12,6 +12,8 @@ ENV                ?= test
 SERVICE_NAME       := datadog-private-location
 IMAGE_TAG          ?= $(shell git rev-parse HEAD)
 CLUSTER_NAME       := cdap-test-datadog
+TEST_SERVICE := tests
+PLATFORM     ?= linux/amd64
 
 # Only evaluated by targets that use them
 AWS_ACCOUNT_ID = $(shell aws sts get-caller-identity --query Account --output text)
@@ -48,7 +50,7 @@ logs:
 
 ## Tail app logs only
 logs-app:
-	docker compose -f $(COMPOSE_FILE) logs -f app
+	docker compose -f $(COMPOSE_FILE) logs -f $(SERVICE_NAME)
 
 ## Tail datadog agent logs only
 logs-agent:
@@ -56,7 +58,7 @@ logs-agent:
 
 ## Open a shell in the app container
 shell:
-	docker compose -f $(COMPOSE_FILE) run --rm app /bin/sh
+	docker compose -f $(COMPOSE_FILE) run --rm --entrypoint /bin/sh $(SERVICE_NAME)
 
 ## Remove containers, images, and volumes
 clean:
@@ -72,22 +74,19 @@ test-local:
 
 ## Run tests inside a fresh container (rebuilds first to pick up code changes)
 test:
-	docker compose -f $(COMPOSE_FILE) down --remove-orphans
-	docker compose -f $(COMPOSE_FILE) build
-	docker compose -f $(COMPOSE_FILE) run --rm \
-	  -e DD_TRACE_ENABLED=false \
-	  app pytest src/tests/ -v
+	docker compose -f $(COMPOSE_FILE) --profile test build $(TEST_SERVICE)
+	docker compose -f $(COMPOSE_FILE) --profile test run --rm \
+	  $(TEST_SERVICE) python3.15 -m pytest tests/ -v
 
-## Run tests with coverage report (rebuilds first)
 test-coverage:
-	docker compose -f $(COMPOSE_FILE) down --remove-orphans
-	docker compose -f $(COMPOSE_FILE) build
-	docker compose -f $(COMPOSE_FILE) run --rm \
-	  -e DD_TRACE_ENABLED=false \
-	  app pytest src/tests/ \
-	    --cov=src \
+	@mkdir -p coverage
+	docker compose -f $(COMPOSE_FILE) --profile test build $(TEST_SERVICE)
+	docker compose -f $(COMPOSE_FILE) --profile test run --rm \
+	  $(TEST_SERVICE) python3.15 -m pytest tests/ -v \
+	    --cov=entrypoint \
 	    --cov-report=term-missing \
 	    --cov-report=xml:/app/coverage/coverage.xml
+
 
 # -------------------------------------------------------
 # Dependency management
@@ -122,10 +121,13 @@ push: ecr-login
 	    echo "WARNING: Pushing from branch $$BRANCH (not main)"; \
 	    read -p "Continue? [y/N] " confirm && [ "$$confirm" = "y" ] || exit 1; \
 	  fi
-	DOCKER_BUILDKIT=0 docker build \
-	  -t $(ECR_REGISTRY)/$(ECR_REPOSITORY):$(IMAGE_TAG) \
-	  -f Dockerfile \
-	  .
+	  docker buildx build \
+		--platform $(PLATFORM) \
+		--target final \
+		--load \
+		-t $(ECR_REGISTRY)/$(ECR_REPOSITORY):$(IMAGE_TAG) \
+		-f Dockerfile .
+		
 	docker push $(ECR_REGISTRY)/$(ECR_REPOSITORY):$(IMAGE_TAG)
 	@aws ssm put-parameter \
 	  --name "/cdap/$(ENV)/nonsensitive/$(SERVICE_NAME)/image-tag" \
