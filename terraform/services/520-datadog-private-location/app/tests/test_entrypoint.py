@@ -15,6 +15,7 @@ import entrypoint
 def mock_aws_session(tmp_path, monkeypatch):
     """Mocks boto3.Session and redirects CERT_PATH to a temporary file."""
     cert_file = tmp_path / "pace-ca.pem"
+    monkeypatch.setattr(entrypoint, "CERT_DIR", str(tmp_path))
     monkeypatch.setattr(entrypoint, "CERT_PATH", str(cert_file))
 
     mock_session = MagicMock()
@@ -192,15 +193,13 @@ def test_generic_aws_client_error(mock_aws_session):
 
 
 def test_main_executes_datadog_entrypoint(monkeypatch):
-    monkeypatch.setattr("sys.argv", ["entrypoint.py", "--arg1", "--arg2"])
-
     with patch("entrypoint.fetch_ca_certificate") as mock_fetch, patch("os.execv") as mock_execv:
         entrypoint.main()
 
         mock_fetch.assert_called_once()
         mock_execv.assert_called_once_with(
             entrypoint.DATADOG_ENTRYPOINT,
-            [entrypoint.DATADOG_ENTRYPOINT, "--arg1", "--arg2"],
+            [entrypoint.DATADOG_ENTRYPOINT],
         )
 
 

@@ -31,16 +31,8 @@ CERT_PATH = os.path.join(CERT_DIR, "pace-ca.pem")
 
 def write_ca_bundle(ca_bundle: str) -> None:
     # Directory is created and owned by dog in the image; do not create it here
-    fd, tmp_path = tempfile.mkstemp(dir=CERT_DIR, prefix=".pace-ca-")
-    try:
-        with os.fdopen(fd, "w", encoding="utf-8") as f:
-            f.write(ca_bundle)
-        os.chmod(tmp_path, 0o644)
-        os.replace(tmp_path, CERT_PATH)
-    except Exception:
-        if os.path.exists(tmp_path):
-            os.remove(tmp_path)
-        raise
+    with open(CERT_PATH, "w", encoding="utf-8") as f: 
+        f.write(ca_bundle)
         
 def fetch_ca_certificate() -> None:
     session = boto3.Session(region_name=GET_REGION)
@@ -114,3 +106,4 @@ def main() -> None:
     
 if __name__ == "__main__":
     main()
+

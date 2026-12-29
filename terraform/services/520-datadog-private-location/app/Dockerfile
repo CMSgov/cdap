@@ -9,7 +9,9 @@ RUN dnf install -y python3.15 python3.15-pip \
 WORKDIR /app
 COPY requirements.txt .
 
-RUN python3.15 -m pip install --no-cache-dir --target=/app/deps -r requirements.txt
+RUN python3.15 -m pip install --no-cache-dir \
+    --platform manylinux2014_x86_64 --only-binary=:all: \
+    --target=/app/deps -r requirements.txt
 
 COPY entrypoint.py .
 COPY tests/ ./tests/
@@ -40,8 +42,6 @@ RUN printf '%s\n' \
     > /tmp/python && \
     chmod 755 /tmp/python
 
-# Empty directory only, so the RUN never needs x86 emulation in final
-FROM public.ecr.aws/amazonlinux/amazonlinux:2023 AS certdir
 RUN mkdir -p /certs && chmod 0700 /certs
 
 FROM --platform=linux/amd64 datadog/synthetics-private-location-worker:1.68.0 AS final
@@ -55,10 +55,10 @@ COPY --from=pyroot /tmp/python /usr/local/bin/python
 
 # Code: root-owned, so dog can run it but not modify it
 COPY --from=builder --chown=root:root /app/deps /app/deps
-COPY --from=builder --chown=root:root /app/entrypoint.py /app/entrypoint.py
+COPY --chown=root:root entrypoint.py /app/entrypoint.py
 
 # Empty cert directory dog can write to at runtime (no code lives here)
-COPY --from=certdir --chown=dog:dog /certs /etc/datadog/certs
+COPY --from=pyroot --chown=dog:dog /certs /etc/datadog/certs
 
 ENV PYTHONPATH="/app/deps"
 ENV PYTHONDONTWRITEBYTECODE=1
