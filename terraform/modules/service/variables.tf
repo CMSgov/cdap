@@ -552,6 +552,12 @@ variable "crowdstrike_falcon_image_digest" {
   }
 }
 
+variable "crowdstrike_falcon_patch_datadog_agent" {
+  description = "When enable_crowdstrike_falcon and enable_datadog_agent are both true, also run the Falcon sensor in the datadog-agent sidecar (CMS requires the sensor in every container). Set to false only as a temporary rollback if the sidecar fails to start."
+  type        = bool
+  default     = true
+}
+
 variable "entry_point" {
   description = <<-EOT
     The app image's original ENTRYPOINT. Only used when enable_crowdstrike_falcon is true, because
