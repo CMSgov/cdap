@@ -76,6 +76,10 @@ module "ecs_datadog_synthetics" {
 
   enable_datadog_agent = false # Don't run a DD agent sidecar inside the DD agent itself
 
+  # CrowdStrike Falcon (CLDSPT-117168): runs in cdap-test-datadog and cdap-prod-datadog.
+  enable_crowdstrike_falcon = true
+  entry_point               = ["/home/dog/scripts/s6-init.sh"]
+
   deployment_circuit_breaker = {
     enable   = true
     rollback = true # Auto-rollback is safe here — no stateful issues

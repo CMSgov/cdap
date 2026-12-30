@@ -163,11 +163,19 @@ locals {
   falcon_private_init_path   = "/tmp/CrowdStrike-private-${local.service_name}"
   falcon_private_app_path    = "/tmp/CrowdStrike-private"
 
+  # The Datadog agent sidecar gets the sensor too (CMS: every container in the task). It has its own
+  # writable workspace so the two sensors don't share one directory.
+  falcon_patch_datadog          = var.enable_crowdstrike_falcon && var.enable_datadog_agent && var.crowdstrike_falcon_patch_datadog_agent
+  falcon_dd_private_volume_name = "crowdstrike-private-${local.service_name}-datadog"
+  falcon_dd_private_init_path   = "/tmp/CrowdStrike-private-${local.service_name}-datadog"
+  falcon_private_chmod_paths    = join(" ", concat([local.falcon_private_init_path], local.falcon_patch_datadog ? [local.falcon_dd_private_init_path] : []))
+  datadog_original_cmd          = ["/bin/entrypoint.sh"]
+
   # Init command per CPU architecture, from the CMS patching utility output (falcon-container 7.40.0-7903 and 8.12.0-8207).
   # ARM64 also copies the aarch64 loader into rootfs/lib, which the ARM64 entrypoint prefix calls.
   falcon_init_commands = {
-    ARM64  = "chmod u+rwx ${local.falcon_mount_path} && mkdir -p ${local.falcon_mount_path}/rootfs/lib && cp /lib/ld-linux-aarch64.so.1 ${local.falcon_mount_path}/rootfs/lib/ && cp -r /bin /etc /lib64 /usr /entrypoint-ecs.sh ${local.falcon_mount_path}/rootfs && chmod -R a=rX ${local.falcon_mount_path} && chmod -R a=rwX ${local.falcon_private_init_path}"
-    X86_64 = "chmod u+rwx ${local.falcon_mount_path} && mkdir -p ${local.falcon_mount_path}/rootfs && cp -r /bin /etc /lib64 /usr /entrypoint-ecs.sh ${local.falcon_mount_path}/rootfs && chmod -R a=rX ${local.falcon_mount_path} && chmod -R a=rwX ${local.falcon_private_init_path}"
+    ARM64  = "chmod u+rwx ${local.falcon_mount_path} && mkdir -p ${local.falcon_mount_path}/rootfs/lib && cp /lib/ld-linux-aarch64.so.1 ${local.falcon_mount_path}/rootfs/lib/ && cp -r /bin /etc /lib64 /usr /entrypoint-ecs.sh ${local.falcon_mount_path}/rootfs && chmod -R a=rX ${local.falcon_mount_path} && chmod -R a=rwX ${local.falcon_private_chmod_paths}"
+    X86_64 = "chmod u+rwx ${local.falcon_mount_path} && mkdir -p ${local.falcon_mount_path}/rootfs && cp -r /bin /etc /lib64 /usr /entrypoint-ecs.sh ${local.falcon_mount_path}/rootfs && chmod -R a=rX ${local.falcon_mount_path} && chmod -R a=rwX ${local.falcon_private_chmod_paths}"
   }
   falcon_repo = var.enable_crowdstrike_falcon ? data.aws_ecr_repository.crowdstrike_falcon[0].repository_url : ""
   falcon_image = (var.crowdstrike_falcon_image_digest != null
@@ -210,10 +218,12 @@ locals {
     readonlyRootFilesystem = true # writes only to the shared volume
     user                   = "0:0"
     entryPoint             = ["/bin/bash", "-c", lookup(local.falcon_init_commands, var.cpu_architecture, "")]
-    mountPoints = [
+    mountPoints = concat([
       { sourceVolume = local.falcon_volume_name, containerPath = local.falcon_mount_path, readOnly = false },
       { sourceVolume = local.falcon_private_volume_name, containerPath = local.falcon_private_init_path, readOnly = false },
-    ]
+      ], local.falcon_patch_datadog ? [
+      { sourceVolume = local.falcon_dd_private_volume_name, containerPath = local.falcon_dd_private_init_path, readOnly = false },
+    ] : [])
     logConfiguration = {
       logDriver = "awslogs"
       options = {
@@ -385,6 +395,24 @@ locals {
 
     secrets = [{ name = "DD_API_KEY", valueFrom = data.aws_ssm_parameter.datadog_api_key.name }]
   }
+
+  # Same Falcon patch as the app container. Every key resolves to the unpatched value when disabled.
+  datadog_container_final = merge(local.datadog_container, {
+    entryPoint = local.falcon_patch_datadog ? concat(coalesce(local.falcon_entrypoint_prefix, []), local.datadog_original_cmd) : null
+    mountPoints = local.falcon_patch_datadog ? concat(local.datadog_container.mountPoints, [
+      { sourceVolume = local.falcon_volume_name, containerPath = local.falcon_mount_path, readOnly = true },
+      { sourceVolume = local.falcon_dd_private_volume_name, containerPath = local.falcon_private_app_path, readOnly = false },
+    ]) : local.datadog_container.mountPoints
+    linuxParameters = local.falcon_patch_datadog ? { capabilities = { add = ["SYS_PTRACE"] } } : null
+    dependsOn       = local.falcon_patch_datadog ? [{ containerName = local.falcon_init_name, condition = "SUCCESS" }] : null
+    secrets = concat(local.datadog_container.secrets, local.falcon_patch_datadog ? [
+      { name = local.falcon_env_cid, valueFrom = data.aws_ssm_parameter.crowdstrike_cid[0].arn },
+      { name = local.falcon_env_token, valueFrom = data.aws_ssm_parameter.crowdstrike_provisioning_token[0].arn },
+    ] : [])
+    environment = concat(local.datadog_container.environment, local.falcon_patch_datadog ? [
+      { name = local.falcon_env_tags, value = "${local.falcon_tags},datadog-agent" },
+    ] : [])
+  })
 }
 
 check "alb_configuration_port_names_resolvable" {
@@ -463,7 +491,7 @@ resource "aws_ecs_task_definition" "this" {
     concat(
       var.enable_crowdstrike_falcon ? [local.falcon_init_container] : [],
       [local.app_container_final],
-      var.enable_datadog_agent ? [local.datadog_container] : [],
+      var.enable_datadog_agent ? [local.datadog_container_final] : [],
       local.enable_mtls_sidecar ? [local.proxy_container] : [] # ← missing
     )
   ))
@@ -486,7 +514,10 @@ resource "aws_ecs_task_definition" "this" {
   }
 
   dynamic "volume" {
-    for_each = var.enable_crowdstrike_falcon ? [local.falcon_volume_name, local.falcon_private_volume_name] : []
+    for_each = var.enable_crowdstrike_falcon ? concat(
+      [local.falcon_volume_name, local.falcon_private_volume_name],
+      local.falcon_patch_datadog ? [local.falcon_dd_private_volume_name] : []
+    ) : []
     content {
       name = volume.value
     }

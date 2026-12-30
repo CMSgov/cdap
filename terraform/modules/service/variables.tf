@@ -539,7 +539,7 @@ variable "enable_crowdstrike_falcon" {
 variable "crowdstrike_falcon_image_tag" {
   description = "Tag of the Falcon container sensor image in the account's cdap-crowdstrike-falcon ECR repo, mirrored from CMS Artifactory (crowdstrike-remote/falcon-container/release). Use the tag CMS currently recommends on the onboarding ticket."
   type        = string
-  default     = "8.12.0-8207"
+  default     = "8.13.0-8303"
 }
 
 variable "crowdstrike_falcon_image_digest" {
@@ -550,6 +550,12 @@ variable "crowdstrike_falcon_image_digest" {
     condition     = var.crowdstrike_falcon_image_digest == null || can(regex("^sha256:[0-9a-f]{64}$", var.crowdstrike_falcon_image_digest))
     error_message = "crowdstrike_falcon_image_digest must look like sha256:<64 hex characters>."
   }
+}
+
+variable "crowdstrike_falcon_patch_datadog_agent" {
+  description = "When enable_crowdstrike_falcon and enable_datadog_agent are both true, also run the Falcon sensor in the datadog-agent sidecar (CMS requires the sensor in every container). Set to false only as a temporary rollback if the sidecar fails to start."
+  type        = bool
+  default     = true
 }
 
 variable "entry_point" {
