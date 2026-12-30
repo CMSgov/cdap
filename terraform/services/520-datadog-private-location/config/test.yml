@@ -6,3 +6,11 @@ vpcs:
   - cdap-east-test
   - dpc-east-test
   - dpc-east-dev
+
+image:
+  enabled: true
+  docker_target: testing
+  test_command: >-
+    pytest tests/
+    --cov=entrypoint
+    --cov-report=xml:/app/coverage/coverage.xml
