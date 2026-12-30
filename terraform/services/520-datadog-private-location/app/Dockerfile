@@ -1,15 +1,19 @@
-FROM public.ecr.aws/amazonlinux/amazonlinux:2023 AS builder
+ARG PYTHON_VERSION=3.15
+
+FROM public.ecr.aws/amazonlinux/amazonlinux:2023.12.20261219.0 AS builder
+
+ARG PYTHON_VERSION
 
 USER root
 
 # Install python in rootfs
-RUN dnf install -y python3.15 python3.15-pip \
+RUN dnf install -y python${PYTHON_VERSION} python${PYTHON_VERSION}-pip \
     && dnf clean all
 
 WORKDIR /app
 COPY requirements.txt .
 
-RUN python3.15 -m pip install --no-cache-dir \
+RUN python${PYTHON_VERSION} -m pip install --no-cache-dir \
     --platform manylinux2014_x86_64 --only-binary=:all: \
     --target=/app/deps -r requirements.txt
 
@@ -18,11 +22,15 @@ COPY tests/ ./tests/
 
 FROM builder AS testing
 
-RUN python3.15 -m pip install --no-cache-dir pytest pytest-cov
+ARG PYTHON_VERSION
+
+RUN python${PYTHON_VERSION} -m pip install --no-cache-dir pytest pytest-cov
 
 ENV PYTHONPATH="/app/deps:/app"
 
-FROM public.ecr.aws/amazonlinux/amazonlinux:2023 AS pyroot
+FROM public.ecr.aws/amazonlinux/amazonlinux:2023.12.20261219.0 AS pyroot
+
+ARG PYTHON_VERSION
 
 RUN dnf install -y \
     --forcearch=x86_64 \
@@ -30,7 +38,7 @@ RUN dnf install -y \
     --releasever=latest \
     --setopt=install_weak_deps=False \
     --setopt=tsflags=noscripts \
-    python3.15 python3.15-pip && \
+    python${PYTHON_VERSION} python${PYTHON_VERSION}-pip && \
     dnf clean all --installroot=/rootfs
 
 RUN printf '%s\n' \
@@ -38,7 +46,7 @@ RUN printf '%s\n' \
     'export PYTHONHOME=/opt/al2023/usr' \
     'exec /opt/al2023/lib64/ld-linux-x86-64.so.2 \' \
     '  --library-path /opt/al2023/lib64:/opt/al2023/usr/lib64 \' \
-    '  /opt/al2023/usr/bin/python3.15 "$@"' \
+    "  /opt/al2023/usr/bin/python${PYTHON_VERSION} \"\$@\"" \
     > /tmp/python && \
     chmod 755 /tmp/python
 
@@ -58,14 +66,13 @@ COPY --from=builder --chown=root:root /app/deps /app/deps
 COPY --chown=root:root entrypoint.py /app/entrypoint.py
 
 # Empty cert directory dog can write to at runtime (no code lives here)
-COPY --from=pyroot --chown=dog:dog /certs /etc/datadog/certs
+COPY --from=pyroot --chown=root:root /certs /etc/datadog/certs
 
 ENV PYTHONPATH="/app/deps"
 ENV PYTHONDONTWRITEBYTECODE=1
 ENV DATADOG_WORKER_ENABLE_STATUS_PROBES=true
 ENV DATADOG_ENABLE_DEFAULT_BLOCKED_IP_RANGES=true
 
-USER dog
 WORKDIR /home/dog
 
 ENTRYPOINT ["python", "/app/entrypoint.py"]

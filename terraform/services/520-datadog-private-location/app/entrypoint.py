@@ -1,33 +1,20 @@
 import os
-import sys
-import boto3
-from botocore.exceptions import ClientError, CredentialRetrievalError, NoCredentialsError, PartialCredentialsError
-
-# Get AWS Region, set to us-east-1 if not found
-GET_REGION = os.environ.get("AWS_DEFAULT_REGION", "us-east-1")
-# Name of RAM resource to lookup
-SHARE_NAME = "pace-ca-g1"
-# Path to DD Entrypoint file
-DATADOG_ENTRYPOINT = "/home/dog/scripts/s6-init.sh"
-# Path to DD cert
-CERT_PATH = "/etc/datadog/certs/pace-ca.pem"
-
-import os
+import pwd
 import sys
 import tempfile
 import boto3
 from botocore.exceptions import ClientError, CredentialRetrievalError, NoCredentialsError, PartialCredentialsError
 
 # Get AWS Region, set to us-east-1 if not found
-GET_REGION = os.environ.get("AWS_DEFAULT_REGION", "us-east-1")
+GET_REGION = os.environ.get("AWS_REGION") or os.environ.get("AWS_DEFAULT_REGION") or "us-east-1"
 # Name of RAM resource to lookup
 SHARE_NAME = "pace-ca-g1"
 # Path to DD Entrypoint file
 DATADOG_ENTRYPOINT = "/home/dog/scripts/s6-init.sh"
+TARGET_USER = "dog"
 # Path to DD cert (must be writable by the dog user; must match SSL_CERT_FILE in the Dockerfile)
 CERT_DIR = os.environ.get("CERT_DIR", "/etc/datadog/certs")
 CERT_PATH = os.path.join(CERT_DIR, "pace-ca.pem")
-
 
 def write_ca_bundle(ca_bundle: str) -> None:
     # Directory is created and owned by dog in the image; do not create it here
@@ -100,8 +87,28 @@ def fetch_ca_certificate() -> None:
     ca_bundle = f"{ca_cert}\n{cert_chain}\n" if cert_chain else f"{ca_cert}\n"
     write_ca_bundle(ca_bundle)
 
+def switch_to_user(username: str) -> None:
+    """Drop root privileges and switch to the specified user."""
+    pw_record = pwd.getpwnam(username)
+    
+    # 1. Set supplementary groups and primary GID (must be done before setuid)
+    os.initgroups(username, pw_record.pw_gid)
+    os.setgid(pw_record.pw_gid)
+    
+    # 2. Drop root UID
+    os.setuid(pw_record.pw_uid)
+    
+    # 3. Update environment variables so Datadog/s6 scripts find the right home/user
+    os.environ["HOME"] = pw_record.pw_dir
+    os.environ["USER"] = username
+    os.environ["LOGNAME"] = username
+
 def main() -> None:
     fetch_ca_certificate()
+
+    # Only drop privileges if currently running as root
+    if os.geteuid() == 0:
+        switch_to_user(TARGET_USER)
     os.execv(DATADOG_ENTRYPOINT, [DATADOG_ENTRYPOINT])
     
 if __name__ == "__main__":
