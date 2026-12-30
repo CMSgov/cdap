@@ -1,5 +1,4 @@
 import os
-import pwd
 import sys
 import tempfile
 import boto3
@@ -87,28 +86,8 @@ def fetch_ca_certificate() -> None:
     ca_bundle = f"{ca_cert}\n{cert_chain}\n" if cert_chain else f"{ca_cert}\n"
     write_ca_bundle(ca_bundle)
 
-def switch_to_user(username: str) -> None:
-    """Drop root privileges and switch to the specified user."""
-    pw_record = pwd.getpwnam(username)
-    
-    # 1. Set supplementary groups and primary GID (must be done before setuid)
-    os.initgroups(username, pw_record.pw_gid)
-    os.setgid(pw_record.pw_gid)
-    
-    # 2. Drop root UID
-    os.setuid(pw_record.pw_uid)
-    
-    # 3. Update environment variables so Datadog/s6 scripts find the right home/user
-    os.environ["HOME"] = pw_record.pw_dir
-    os.environ["USER"] = username
-    os.environ["LOGNAME"] = username
-
 def main() -> None:
     fetch_ca_certificate()
-
-    # Only drop privileges if currently running as root
-    if os.geteuid() == 0:
-        switch_to_user(TARGET_USER)
     os.execv(DATADOG_ENTRYPOINT, [DATADOG_ENTRYPOINT])
     
 if __name__ == "__main__":

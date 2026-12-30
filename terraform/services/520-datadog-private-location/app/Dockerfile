@@ -4,16 +4,14 @@ FROM public.ecr.aws/amazonlinux/amazonlinux:2023.12.20261219.0 AS builder
 
 ARG PYTHON_VERSION
 
-USER root
-
 # Install python in rootfs
-RUN dnf install -y python${PYTHON_VERSION} python${PYTHON_VERSION}-pip \
+RUN dnf install -y "python${PYTHON_VERSION}" "python${PYTHON_VERSION}-pip" \
     && dnf clean all
 
 WORKDIR /app
 COPY requirements.txt .
 
-RUN python${PYTHON_VERSION} -m pip install --no-cache-dir \
+RUN "python${PYTHON_VERSION}" -m pip install --no-cache-dir \
     --platform manylinux2014_x86_64 --only-binary=:all: \
     --target=/app/deps -r requirements.txt
 
@@ -24,7 +22,7 @@ FROM builder AS testing
 
 ARG PYTHON_VERSION
 
-RUN python${PYTHON_VERSION} -m pip install --no-cache-dir pytest pytest-cov
+RUN "python${PYTHON_VERSION}" -m pip install --no-cache-dir pytest pytest-cov
 
 ENV PYTHONPATH="/app/deps:/app"
 
@@ -38,7 +36,7 @@ RUN dnf install -y \
     --releasever=latest \
     --setopt=install_weak_deps=False \
     --setopt=tsflags=noscripts \
-    python${PYTHON_VERSION} python${PYTHON_VERSION}-pip && \
+    "python${PYTHON_VERSION}" "python${PYTHON_VERSION}-pip" && \
     dnf clean all --installroot=/rootfs
 
 RUN printf '%s\n' \
@@ -50,11 +48,10 @@ RUN printf '%s\n' \
     > /tmp/python && \
     chmod 755 /tmp/python
 
-RUN mkdir -p /certs && chmod 0700 /certs
+RUN mkdir -p /datadog && chmod 0755 /datadog
+RUN mkdir -p /certs && chmod 0755 /certs
 
 FROM --platform=linux/amd64 datadog/synthetics-private-location-worker:1.68.0 AS final
-
-USER root
 
 # Python runtime
 COPY --from=pyroot /rootfs/usr /opt/al2023/usr
@@ -66,7 +63,8 @@ COPY --from=builder --chown=root:root /app/deps /app/deps
 COPY --chown=root:root entrypoint.py /app/entrypoint.py
 
 # Empty cert directory dog can write to at runtime (no code lives here)
-COPY --from=pyroot --chown=root:root /certs /etc/datadog/certs
+COPY --from=pyroot --chown=root:root /datadog /etc/datadog/
+COPY --from=pyroot --chown=dog:dog /certs /etc/datadog/certs
 
 ENV PYTHONPATH="/app/deps"
 ENV PYTHONDONTWRITEBYTECODE=1
@@ -74,8 +72,9 @@ ENV DATADOG_WORKER_ENABLE_STATUS_PROBES=true
 ENV DATADOG_ENABLE_DEFAULT_BLOCKED_IP_RANGES=true
 
 WORKDIR /home/dog
+USER dog
 
-ENTRYPOINT ["python", "/app/entrypoint.py"]
+ENTRYPOINT ["/usr/local/bin/python", "/app/entrypoint.py"]
 
 EXPOSE 8080
 
