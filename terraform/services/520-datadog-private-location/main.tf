@@ -77,9 +77,8 @@ module "ecs_datadog_synthetics" {
   enable_datadog_agent = false # Don't run a DD agent sidecar inside the DD agent itself
 
   # CrowdStrike Falcon (CLDSPT-117168): runs in cdap-test-datadog and cdap-prod-datadog.
-  enable_crowdstrike_falcon    = true
-  crowdstrike_falcon_image_tag = "8.13.0-8303"
-  entry_point                  = ["/home/dog/scripts/s6-init.sh"]
+  enable_crowdstrike_falcon = true
+  entry_point               = ["/home/dog/scripts/s6-init.sh"]
 
   deployment_circuit_breaker = {
     enable   = true
