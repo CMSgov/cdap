@@ -169,7 +169,7 @@ locals {
   falcon_dd_private_volume_name = "crowdstrike-private-${local.service_name}-datadog"
   falcon_dd_private_init_path   = "/tmp/CrowdStrike-private-${local.service_name}-datadog"
   falcon_private_chmod_paths    = join(" ", concat([local.falcon_private_init_path], local.falcon_patch_datadog ? [local.falcon_dd_private_init_path] : []))
-  datadog_original_cmd = ["/bin/entrypoint.sh"]
+  datadog_original_cmd          = ["/bin/entrypoint.sh"]
 
   # Init command per CPU architecture, from the CMS patching utility output (falcon-container 7.40.0-7903 and 8.12.0-8207).
   # ARM64 also copies the aarch64 loader into rootfs/lib, which the ARM64 entrypoint prefix calls.

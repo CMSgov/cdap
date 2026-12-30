@@ -78,7 +78,7 @@ module "ecs_datadog_synthetics" {
 
   # CrowdStrike Falcon (CLDSPT-117168): runs in cdap-test-datadog and cdap-prod-datadog.
   enable_crowdstrike_falcon = true
-  entry_point = ["/home/dog/scripts/s6-init.sh"]
+  entry_point               = ["/home/dog/scripts/s6-init.sh"]
 
   deployment_circuit_breaker = {
     enable   = true
