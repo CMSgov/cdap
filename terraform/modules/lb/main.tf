@@ -53,6 +53,14 @@ resource "aws_lb" "this" {
 
   tags = { Name = local.alb_name }
 
+  dynamic "access_logs" {
+    for_each = !var.internal ? [1] : []
+    content {
+      bucket  = var.platform.splunk_logging_bucket.id
+      enabled = true
+    }
+  }
+
   lifecycle {
     create_before_destroy = true
   }
