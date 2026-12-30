@@ -14,8 +14,12 @@ variable "platform" {
     private_subnets    = map(object({ id = string }))
     public_subnets     = map(object({ id = string }))
     service            = string
-    vpc_cidr           = string
-    vpc_id             = string
+    splunk_logging_bucket = object({
+      id  = string
+      arn = string
+    })
+    vpc_cidr = string
+    vpc_id   = string
     security_groups = map(object({
       id   = string
       arn  = string
